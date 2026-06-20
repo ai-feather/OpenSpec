@@ -1,6 +1,6 @@
 /**
- * Legacy cleanup module for detecting and removing OpenSpec artifacts
- * from previous init versions during the migration to the skill-based workflow.
+ * 遗留清理模块，用于在迁移到基于技能的工作流期间
+ * 检测并移除先前 init 版本的 OpenSpec 制品。
  */
 
 import path from 'path';
@@ -10,8 +10,8 @@ import { FileSystemUtils, removeMarkerBlock as removeMarkerBlockUtil } from '../
 import { OPENSPEC_MARKERS } from './config.js';
 
 /**
- * Legacy config file names from the old ToolRegistry.
- * These were config files created at project root with OpenSpec markers.
+ * 旧版 ToolRegistry 的遗留配置文件名。
+ * 这些是在项目根目录使用 OpenSpec 标记创建的配置文件。
  */
 export const LEGACY_CONFIG_FILES = [
   'CLAUDE.md',
@@ -20,17 +20,17 @@ export const LEGACY_CONFIG_FILES = [
   'COSTRICT.md',
   'QODER.md',
   'IFLOW.md',
-  'AGENTS.md', // root AGENTS.md (not openspec/AGENTS.md)
+  'AGENTS.md', // 根目录 AGENTS.md（非 openspec/AGENTS.md）
   'QWEN.md',
 ] as const;
 
 /**
- * Legacy slash command patterns from the old SlashCommandRegistry.
- * These map toolId to the path pattern where legacy commands were created.
- * Some tools used a directory structure, others used individual files.
+ * 旧版 SlashCommandRegistry 的遗留斜杠命令路径模式。
+ * 这些将 toolId 映射到遗留命令创建位置的路径模式。
+ * 某些工具使用目录结构，其他使用独立文件。
  */
 export const LEGACY_SLASH_COMMAND_PATHS: Record<string, LegacySlashCommandPattern> = {
-  // Directory-based: .tooldir/commands/openspec/ or .tooldir/commands/openspec/*.md
+  // 基于目录: .tooldir/commands/openspec/ 或 .tooldir/commands/openspec/*.md
   'claude': { type: 'directory', path: '.claude/commands/openspec' },
   'codebuddy': { type: 'directory', path: '.codebuddy/commands/openspec' },
   'qoder': { type: 'directory', path: '.qoder/commands/openspec' },
@@ -39,7 +39,7 @@ export const LEGACY_SLASH_COMMAND_PATHS: Record<string, LegacySlashCommandPatter
   'gemini': { type: 'directory', path: '.gemini/commands/openspec' },
   'costrict': { type: 'directory', path: '.cospec/openspec/commands' },
 
-  // File-based: individual openspec-*.md files in a commands/workflows/prompts folder
+  // 基于文件: commands/workflows/prompts 文件夹中的独立 openspec-*.md 文件
   'cursor': { type: 'files', pattern: '.cursor/commands/openspec-*.md' },
   'windsurf': { type: 'files', pattern: '.windsurf/workflows/openspec-*.md' },
   'kilocode': { type: 'files', pattern: '.kilocode/workflows/openspec-*.md' },
@@ -60,41 +60,41 @@ export const LEGACY_SLASH_COMMAND_PATHS: Record<string, LegacySlashCommandPatter
 };
 
 /**
- * Pattern types for legacy slash commands
+ * 遗留斜杠命令的模式类型
  */
 export interface LegacySlashCommandPattern {
   type: 'directory' | 'files';
-  path?: string; // For directory type
-  pattern?: string | string[]; // For files type (glob pattern or array of patterns)
+  path?: string; // 用于 directory 类型
+  pattern?: string | string[]; // 用于 files 类型（glob 模式或模式数组）
 }
 
 /**
- * Result of legacy artifact detection
+ * 遗留制品检测结果
  */
 export interface LegacyDetectionResult {
-  /** Config files with OpenSpec markers detected */
+  /** 检测到带有 OpenSpec 标记的配置文件 */
   configFiles: string[];
-  /** Config files to update (remove markers only, never delete) */
+  /** 要更新的配置文件（仅移除标记，永不删除） */
   configFilesToUpdate: string[];
-  /** Legacy slash command directories found */
+  /** 发现的遗留斜杠命令目录 */
   slashCommandDirs: string[];
-  /** Legacy slash command files found (for file-based tools) */
+  /** 发现的遗留斜杠命令文件（用于基于文件的工具） */
   slashCommandFiles: string[];
-  /** Whether openspec/AGENTS.md exists */
+  /** openspec/AGENTS.md 是否存在 */
   hasOpenspecAgents: boolean;
-  /** Whether openspec/project.md exists (preserved, migration hint only) */
+  /** openspec/project.md 是否存在（保留，仅显示迁移提示） */
   hasProjectMd: boolean;
-  /** Whether root AGENTS.md has OpenSpec markers */
+  /** 根目录 AGENTS.md 是否包含 OpenSpec 标记 */
   hasRootAgentsWithMarkers: boolean;
-  /** Whether any legacy artifacts were found */
+  /** 是否发现了任何遗留制品 */
   hasLegacyArtifacts: boolean;
 }
 
 /**
- * Detects all legacy OpenSpec artifacts in a project.
+ * 检测项目中所有遗留的 OpenSpec 制品。
  *
- * @param projectPath - The root path of the project
- * @returns Detection result with all found legacy artifacts
+ * @param projectPath - 项目的根路径
+ * @returns 包含所有找到的遗留制品的检测结果
  */
 export async function detectLegacyArtifacts(
   projectPath: string
@@ -110,23 +110,23 @@ export async function detectLegacyArtifacts(
     hasLegacyArtifacts: false,
   };
 
-  // Detect legacy config files
+  // 检测遗留配置文件
   const configResult = await detectLegacyConfigFiles(projectPath);
   result.configFiles = configResult.allFiles;
   result.configFilesToUpdate = configResult.filesToUpdate;
 
-  // Detect legacy slash commands
+  // 检测遗留斜杠命令
   const slashResult = await detectLegacySlashCommands(projectPath);
   result.slashCommandDirs = slashResult.directories;
   result.slashCommandFiles = slashResult.files;
 
-  // Detect legacy structure files
+  // 检测遗留结构文件
   const structureResult = await detectLegacyStructureFiles(projectPath);
   result.hasOpenspecAgents = structureResult.hasOpenspecAgents;
   result.hasProjectMd = structureResult.hasProjectMd;
   result.hasRootAgentsWithMarkers = structureResult.hasRootAgentsWithMarkers;
 
-  // Determine if any legacy artifacts exist
+  // 判断是否存在任何遗留制品
   result.hasLegacyArtifacts =
     result.configFiles.length > 0 ||
     result.slashCommandDirs.length > 0 ||
@@ -139,12 +139,12 @@ export async function detectLegacyArtifacts(
 }
 
 /**
- * Detects legacy config files with OpenSpec markers.
- * All config files with markers are candidates for update (marker removal only).
- * Config files are NEVER deleted - they belong to the user's project root.
+ * 检测带有 OpenSpec 标记的遗留配置文件。
+ * 所有带标记的配置文件都是更新候选（仅移除标记）。
+ * 配置文件永远不会被删除 - 它们属于用户的项目根目录。
  *
- * @param projectPath - The root path of the project
- * @returns Object with all files found and files to update
+ * @param projectPath - 项目的根路径
+ * @returns 包含所有找到的文件和待更新文件的对象
  */
 export async function detectLegacyConfigFiles(
   projectPath: string
@@ -163,7 +163,7 @@ export async function detectLegacyConfigFiles(
 
       if (hasOpenSpecMarkers(content)) {
         allFiles.push(fileName);
-        filesToUpdate.push(fileName); // Always update, never delete config files
+        filesToUpdate.push(fileName); // 始终更新，永不删除配置文件
       }
     }
   }
@@ -172,10 +172,10 @@ export async function detectLegacyConfigFiles(
 }
 
 /**
- * Detects legacy slash command directories and files.
+ * 检测遗留斜杠命令目录和文件。
  *
- * @param projectPath - The root path of the project
- * @returns Object with directories and individual files found
+ * @param projectPath - 项目的根路径
+ * @returns 包含找到的目录和独立文件的对象
  */
 export async function detectLegacySlashCommands(
   projectPath: string
@@ -193,7 +193,7 @@ export async function detectLegacySlashCommands(
         directories.push(pattern.path);
       }
     } else if (pattern.type === 'files' && pattern.pattern) {
-      // For file-based patterns, check for individual files
+      // 对于基于文件的模式，检查独立文件
       const patterns = Array.isArray(pattern.pattern) ? pattern.pattern : [pattern.pattern];
       for (const p of patterns) {
         const foundFiles = await findLegacySlashCommandFiles(projectPath, p);
@@ -206,11 +206,11 @@ export async function detectLegacySlashCommands(
 }
 
 /**
- * Finds legacy slash command files matching a glob pattern.
+ * 查找匹配 glob 模式的遗留斜杠命令文件。
  *
- * @param projectPath - The root path of the project
- * @param pattern - Glob pattern like '.cursor/commands/openspec-*.md'
- * @returns Array of matching file paths relative to projectPath
+ * @param projectPath - 项目的根路径
+ * @param pattern - Glob 模式，如 '.cursor/commands/openspec-*.md'
+ * @returns 相对于 projectPath 的匹配文件路径数组
  */
 async function findLegacySlashCommandFiles(
   projectPath: string,
@@ -218,8 +218,8 @@ async function findLegacySlashCommandFiles(
 ): Promise<string[]> {
   const foundFiles: string[] = [];
 
-  // Extract directory and file pattern from glob
-  // Handle both forward and backward slashes for Windows compatibility
+  // 从 glob 中提取目录和文件模式
+  // 处理正斜杠和反斜杠以兼容 Windows
   const lastForwardSlash = pattern.lastIndexOf('/');
   const lastBackSlash = pattern.lastIndexOf('\\');
   const lastSeparator = Math.max(lastForwardSlash, lastBackSlash);
@@ -235,34 +235,34 @@ async function findLegacySlashCommandFiles(
   try {
     const entries = await fs.readdir(dirPath);
 
-    // Convert glob pattern to regex
+    // 将 glob 模式转换为正则表达式
     // openspec-*.md -> /^openspec-.*\.md$/
     // openspec-*.prompt.md -> /^openspec-.*\.prompt\.md$/
     // openspec-*.toml -> /^openspec-.*\.toml$/
     const regexPattern = filePart
-      .replace(/[.+^${}()|[\]\\]/g, '\\$&') // Escape regex special chars except *
-      .replace(/\*/g, '.*'); // Replace * with .*
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&') // 转义正则特殊字符，但保留 *
+      .replace(/\*/g, '.*'); // 将 * 替换为 .*
     const regex = new RegExp(`^${regexPattern}$`);
 
     for (const entry of entries) {
       if (regex.test(entry)) {
-        // Use forward slashes for consistency in relative paths (cross-platform)
+        // 使用正斜杠以保持相对路径的一致性（跨平台）
         const normalizedDir = dirPart.replace(/\\/g, '/');
         foundFiles.push(`${normalizedDir}/${entry}`);
       }
     }
   } catch {
-    // Directory doesn't exist or can't be read
+    // 目录不存在或无法读取
   }
 
   return foundFiles;
 }
 
 /**
- * Detects legacy OpenSpec structure files (AGENTS.md and project.md).
+ * 检测遗留的 OpenSpec 结构文件（AGENTS.md 和 project.md）。
  *
- * @param projectPath - The root path of the project
- * @returns Object with detection results for structure files
+ * @param projectPath - 项目的根路径
+ * @returns 包含结构文件检测结果的对象
  */
 export async function detectLegacyStructureFiles(
   projectPath: string
@@ -275,15 +275,15 @@ export async function detectLegacyStructureFiles(
   let hasProjectMd = false;
   let hasRootAgentsWithMarkers = false;
 
-  // Check for openspec/AGENTS.md
+  // 检查 openspec/AGENTS.md
   const openspecAgentsPath = FileSystemUtils.joinPath(projectPath, 'openspec', 'AGENTS.md');
   hasOpenspecAgents = await FileSystemUtils.fileExists(openspecAgentsPath);
 
-  // Check for openspec/project.md (for migration messaging, not deleted)
+  // 检查 openspec/project.md（用于迁移提示，不会被删除）
   const projectMdPath = FileSystemUtils.joinPath(projectPath, 'openspec', 'project.md');
   hasProjectMd = await FileSystemUtils.fileExists(projectMdPath);
 
-  // Check for root AGENTS.md with OpenSpec markers
+  // 检查根目录 AGENTS.md 是否包含 OpenSpec 标记
   const rootAgentsPath = FileSystemUtils.joinPath(projectPath, 'AGENTS.md');
   if (await FileSystemUtils.fileExists(rootAgentsPath)) {
     const content = await FileSystemUtils.readFile(rootAgentsPath);
@@ -294,10 +294,10 @@ export async function detectLegacyStructureFiles(
 }
 
 /**
- * Checks if content contains OpenSpec markers.
+ * 检查内容是否包含 OpenSpec 标记。
  *
- * @param content - File content to check
- * @returns True if both start and end markers are present
+ * @param content - 要检查的文件内容
+ * @returns 如果同时存在开始和结束标记则返回 true
  */
 export function hasOpenSpecMarkers(content: string): boolean {
   return (
@@ -306,10 +306,10 @@ export function hasOpenSpecMarkers(content: string): boolean {
 }
 
 /**
- * Checks if file content is 100% OpenSpec content (only markers and whitespace outside).
+ * 检查文件内容是否 100% 为 OpenSpec 内容（标记外仅有空白字符）。
  *
- * @param content - File content to check
- * @returns True if content outside markers is only whitespace
+ * @param content - 要检查的文件内容
+ * @returns 如果标记外的内容仅为空白字符则返回 true
  */
 export function isOnlyOpenSpecContent(content: string): boolean {
   const startIndex = content.indexOf(OPENSPEC_MARKERS.start);
@@ -326,40 +326,40 @@ export function isOnlyOpenSpecContent(content: string): boolean {
 }
 
 /**
- * Removes the OpenSpec marker block from file content.
- * Only removes markers that are on their own lines (ignores inline mentions).
- * Cleans up double blank lines that may result from removal.
+ * 从文件内容中移除 OpenSpec 标记块。
+ * 仅移除位于独立行上的标记（忽略行内提及）。
+ * 清理移除后可能产生的双空行。
  *
- * @param content - File content with OpenSpec markers
- * @returns Content with marker block removed
+ * @param content - 包含 OpenSpec 标记的文件内容
+ * @returns 移除标记块后的内容
  */
 export function removeMarkerBlock(content: string): string {
   return removeMarkerBlockUtil(content, OPENSPEC_MARKERS.start, OPENSPEC_MARKERS.end);
 }
 
 /**
- * Result of cleanup operation
+ * 清理操作结果
  */
 export interface CleanupResult {
-  /** Files that were deleted entirely */
+  /** 被完整删除的文件 */
   deletedFiles: string[];
-  /** Files that had marker blocks removed */
+  /** 被移除标记块的文件 */
   modifiedFiles: string[];
-  /** Directories that were deleted */
+  /** 被删除的目录 */
   deletedDirs: string[];
-  /** Whether project.md exists and needs manual migration */
+  /** project.md 是否存在且需要手动迁移 */
   projectMdNeedsMigration: boolean;
-  /** Error messages if any operations failed */
+  /** 如果有操作失败，包含错误消息 */
   errors: string[];
 }
 
 /**
- * Cleans up legacy OpenSpec artifacts from a project.
- * Preserves openspec/project.md (shows migration hint instead of deleting).
+ * 从项目中清理遗留的 OpenSpec 制品。
+ * 保留 openspec/project.md（显示迁移提示而非删除）。
  *
- * @param projectPath - The root path of the project
- * @param detection - Detection result from detectLegacyArtifacts
- * @returns Cleanup result with summary of actions taken
+ * @param projectPath - 项目的根路径
+ * @param detection - detectLegacyArtifacts 的检测结果
+ * @returns 包含操作摘要的清理结果
  */
 export async function cleanupLegacyArtifacts(
   projectPath: string,
@@ -373,44 +373,44 @@ export async function cleanupLegacyArtifacts(
     errors: [],
   };
 
-  // Remove marker blocks from config files (NEVER delete config files)
-  // Config files like CLAUDE.md, AGENTS.md belong to the user's project root
+  // 从配置文件中移除标记块（永远不删除配置文件）
+  // 如 CLAUDE.md、AGENTS.md 等配置文件属于用户的项目根目录
   for (const fileName of detection.configFilesToUpdate) {
     const filePath = FileSystemUtils.joinPath(projectPath, fileName);
     try {
       const content = await FileSystemUtils.readFile(filePath);
       const newContent = removeMarkerBlock(content);
-      // Always write the file, even if empty - never delete user config files
+      // 始终写入文件，即使为空 - 永远不删除用户配置文件
       await FileSystemUtils.writeFile(filePath, newContent);
       result.modifiedFiles.push(fileName);
     } catch (error: any) {
-      result.errors.push(`Failed to modify ${fileName}: ${error.message}`);
+      result.errors.push(`修改 ${fileName} 失败: ${error.message}`);
     }
   }
 
-  // Delete legacy slash command directories (these are 100% OpenSpec-managed)
+  // 删除遗留斜杠命令目录（这些 100% 由 OpenSpec 管理）
   for (const dirPath of detection.slashCommandDirs) {
     const fullPath = FileSystemUtils.joinPath(projectPath, dirPath);
     try {
       await fs.rm(fullPath, { recursive: true, force: true });
       result.deletedDirs.push(dirPath);
     } catch (error: any) {
-      result.errors.push(`Failed to delete directory ${dirPath}: ${error.message}`);
+      result.errors.push(`删除目录 ${dirPath} 失败: ${error.message}`);
     }
   }
 
-  // Delete legacy slash command files (these are 100% OpenSpec-managed)
+  // 删除遗留斜杠命令文件（这些 100% 由 OpenSpec 管理）
   for (const filePath of detection.slashCommandFiles) {
     const fullPath = FileSystemUtils.joinPath(projectPath, filePath);
     try {
       await fs.unlink(fullPath);
       result.deletedFiles.push(filePath);
     } catch (error: any) {
-      result.errors.push(`Failed to delete ${filePath}: ${error.message}`);
+      result.errors.push(`删除 ${filePath} 失败: ${error.message}`);
     }
   }
 
-  // Delete openspec/AGENTS.md (this is inside openspec/, it's OpenSpec-managed)
+  // 删除 openspec/AGENTS.md（位于 openspec/ 内，由 OpenSpec 管理）
   if (detection.hasOpenspecAgents) {
     const agentsPath = FileSystemUtils.joinPath(projectPath, 'openspec', 'AGENTS.md');
     if (await FileSystemUtils.fileExists(agentsPath)) {
@@ -418,40 +418,40 @@ export async function cleanupLegacyArtifacts(
         await fs.unlink(agentsPath);
         result.deletedFiles.push('openspec/AGENTS.md');
       } catch (error: any) {
-        result.errors.push(`Failed to delete openspec/AGENTS.md: ${error.message}`);
+        result.errors.push(`删除 openspec/AGENTS.md 失败: ${error.message}`);
       }
     }
   }
 
-  // Handle root AGENTS.md with OpenSpec markers - remove markers only, NEVER delete
-  // Note: Root AGENTS.md is handled via configFilesToUpdate above (it's in LEGACY_CONFIG_FILES)
-  // This hasRootAgentsWithMarkers flag is just for detection, cleanup happens via configFilesToUpdate
+  // 处理根目录 AGENTS.md 中的 OpenSpec 标记 - 仅移除标记，永不删除
+  // 注意: 根目录 AGENTS.md 通过上方 configFilesToUpdate 处理（它在 LEGACY_CONFIG_FILES 中）
+  // hasRootAgentsWithMarkers 标志仅用于检测，清理通过 configFilesToUpdate 进行
 
   return result;
 }
 
 /**
- * Generates a cleanup summary message for display.
+ * 生成用于显示的清理摘要消息。
  *
- * @param result - Cleanup result from cleanupLegacyArtifacts
- * @returns Formatted summary string for console output
+ * @param result - cleanupLegacyArtifacts 的清理结果
+ * @returns 用于控制台输出的格式化摘要字符串
  */
 export function formatCleanupSummary(result: CleanupResult): string {
   const lines: string[] = [];
 
   if (result.deletedFiles.length > 0 || result.deletedDirs.length > 0 || result.modifiedFiles.length > 0) {
-    lines.push('Cleaned up legacy files:');
+    lines.push('已清理遗留文件:');
 
     for (const file of result.deletedFiles) {
-      lines.push(`  ✓ Removed ${file}`);
+      lines.push(`  ✓ 已移除 ${file}`);
     }
 
     for (const dir of result.deletedDirs) {
-      lines.push(`  ✓ Removed ${dir}/ (replaced by /opsx:*)`);
+      lines.push(`  ✓ 已移除 ${dir}/ (已由 /opsx:* 替代)`);
     }
 
     for (const file of result.modifiedFiles) {
-      lines.push(`  ✓ Removed OpenSpec markers from ${file}`);
+      lines.push(`  ✓ 已从 ${file} 中移除 OpenSpec 标记`);
     }
   }
 
@@ -466,7 +466,7 @@ export function formatCleanupSummary(result: CleanupResult): string {
     if (lines.length > 0) {
       lines.push('');
     }
-    lines.push('Errors during cleanup:');
+    lines.push('清理过程中的错误:');
     for (const error of result.errors) {
       lines.push(`  ⚠ ${error}`);
     }
@@ -476,63 +476,63 @@ export function formatCleanupSummary(result: CleanupResult): string {
 }
 
 /**
- * Build list of files to be removed with explanations.
- * Only includes OpenSpec-managed files (slash commands, openspec/AGENTS.md).
- * Config files like CLAUDE.md, AGENTS.md are NEVER deleted.
+ * 构建待移除文件列表及说明。
+ * 仅包含 OpenSpec 管理的文件（斜杠命令、openspec/AGENTS.md）。
+ * 如 CLAUDE.md、AGENTS.md 等配置文件永远不会被删除。
  *
- * @param detection - Detection result from detectLegacyArtifacts
- * @returns Array of objects with path and explanation
+ * @param detection - detectLegacyArtifacts 的检测结果
+ * @returns 包含路径和说明的对象数组
  */
 function buildRemovalsList(detection: LegacyDetectionResult): Array<{ path: string; explanation: string }> {
   const removals: Array<{ path: string; explanation: string }> = [];
 
-  // Slash command directories (these are 100% OpenSpec-managed)
+  // 斜杠命令目录（这些 100% 由 OpenSpec 管理）
   for (const dir of detection.slashCommandDirs) {
-    // Split on both forward and backward slashes for Windows compatibility
+    // 按正斜杠和反斜杠分割以兼容 Windows
     const toolDir = dir.split(/[\/\\]/)[0];
-    removals.push({ path: dir + '/', explanation: `replaced by ${toolDir}/skills/` });
+    removals.push({ path: dir + '/', explanation: `已由 ${toolDir}/skills/ 替代` });
   }
 
-  // Slash command files (these are 100% OpenSpec-managed)
+  // 斜杠命令文件（这些 100% 由 OpenSpec 管理）
   for (const file of detection.slashCommandFiles) {
-    removals.push({ path: file, explanation: 'replaced by skills/' });
+    removals.push({ path: file, explanation: '已由 skills/ 替代' });
   }
 
-  // openspec/AGENTS.md (inside openspec/, it's OpenSpec-managed)
+  // openspec/AGENTS.md（位于 openspec/ 内，由 OpenSpec 管理）
   if (detection.hasOpenspecAgents) {
-    removals.push({ path: 'openspec/AGENTS.md', explanation: 'obsolete workflow file' });
+    removals.push({ path: 'openspec/AGENTS.md', explanation: '已过时的工作流文件' });
   }
 
-  // Note: Config files (CLAUDE.md, AGENTS.md, etc.) are NEVER in the removals list
-  // They always go to the updates list where only markers are removed
+  // 注意: 配置文件（CLAUDE.md、AGENTS.md 等）永远不会出现在移除列表中
+  // 它们始终进入更新列表，仅移除标记
 
   return removals;
 }
 
 /**
- * Build list of files to be updated with explanations.
- * Includes ALL config files with markers - markers are removed, file is never deleted.
+ * 构建待更新文件列表及说明。
+ * 包含所有带标记的配置文件 - 移除标记，文件永不删除。
  *
- * @param detection - Detection result from detectLegacyArtifacts
- * @returns Array of objects with path and explanation
+ * @param detection - detectLegacyArtifacts 的检测结果
+ * @returns 包含路径和说明的对象数组
  */
 function buildUpdatesList(detection: LegacyDetectionResult): Array<{ path: string; explanation: string }> {
   const updates: Array<{ path: string; explanation: string }> = [];
 
-  // All config files with markers get updated (markers removed, file preserved)
+  // 所有带标记的配置文件都会被更新（移除标记，保留文件）
   for (const file of detection.configFilesToUpdate) {
-    updates.push({ path: file, explanation: 'removing OpenSpec markers' });
+    updates.push({ path: file, explanation: '移除 OpenSpec 标记' });
   }
 
   return updates;
 }
 
 /**
- * Generates a detection summary message for display before cleanup.
- * Groups files by action type: removals, updates, and manual migration.
+ * 生成清理前显示的检测摘要消息。
+ * 按操作类型分组文件: 移除、更新和手动迁移。
  *
- * @param detection - Detection result from detectLegacyArtifacts
- * @returns Formatted summary string showing what was found
+ * @param detection - detectLegacyArtifacts 的检测结果
+ * @returns 显示发现内容的格式化摘要字符串
  */
 export function formatDetectionSummary(detection: LegacyDetectionResult): string {
   const lines: string[] = [];
@@ -540,39 +540,38 @@ export function formatDetectionSummary(detection: LegacyDetectionResult): string
   const removals = buildRemovalsList(detection);
   const updates = buildUpdatesList(detection);
 
-  // If nothing to show, return empty
+  // 如果无需显示内容，返回空
   if (removals.length === 0 && updates.length === 0 && !detection.hasProjectMd) {
     return '';
   }
 
-  // Header - welcoming upgrade message
-  lines.push(chalk.bold('Upgrading to the new OpenSpec'));
+  // 标题 - 友好的升级消息
+  lines.push(chalk.bold('升级到新版 OpenSpec'));
   lines.push('');
-  lines.push('OpenSpec now uses agent skills, the emerging standard across coding');
-  lines.push('agents. This simplifies your setup while keeping everything working');
-  lines.push('as before.');
+  lines.push('OpenSpec 现在使用智能体技能，这是编程智能体的新兴标准。');
+  lines.push('这简化了您的设置，同时保持一切正常工作');
   lines.push('');
 
-  // Section 1: Files to remove (no user content to preserve)
+  // 第 1 部分: 待移除文件（无需保留用户内容）
   if (removals.length > 0) {
-    lines.push(chalk.bold('Files to remove'));
-    lines.push(chalk.dim('No user content to preserve:'));
+    lines.push(chalk.bold('待移除文件'));
+    lines.push(chalk.dim('无需保留用户内容:'));
     for (const { path } of removals) {
       lines.push(`  • ${path}`);
     }
   }
 
-  // Section 2: Files to update (markers removed, content preserved)
+  // 第 2 部分: 待更新文件（移除标记，保留内容）
   if (updates.length > 0) {
     if (removals.length > 0) lines.push('');
-    lines.push(chalk.bold('Files to update'));
-    lines.push(chalk.dim('OpenSpec markers will be removed, your content preserved:'));
+    lines.push(chalk.bold('待更新文件'));
+    lines.push(chalk.dim('将移除 OpenSpec 标记，您的内容将被保留:'));
     for (const { path } of updates) {
       lines.push(`  • ${path}`);
     }
   }
 
-  // Section 3: Manual migration (project.md)
+  // 第 3 部分: 手动迁移（project.md）
   if (detection.hasProjectMd) {
     if (removals.length > 0 || updates.length > 0) lines.push('');
     lines.push(formatProjectMdMigrationHint());
@@ -582,16 +581,16 @@ export function formatDetectionSummary(detection: LegacyDetectionResult): string
 }
 
 /**
- * Extract tool IDs from detected legacy artifacts.
- * Uses LEGACY_SLASH_COMMAND_PATHS to map paths back to tool IDs.
+ * 从检测到的遗留制品中提取工具 ID。
+ * 使用 LEGACY_SLASH_COMMAND_PATHS 将路径映射回工具 ID。
  *
- * @param detection - Detection result from detectLegacyArtifacts
- * @returns Array of tool IDs that had legacy artifacts
+ * @param detection - detectLegacyArtifacts 的检测结果
+ * @returns 拥有遗留制品的工具 ID 数组
  */
 export function getToolsFromLegacyArtifacts(detection: LegacyDetectionResult): string[] {
   const tools = new Set<string>();
 
-  // Match directories to tool IDs
+  // 将目录匹配到工具 ID
   for (const dir of detection.slashCommandDirs) {
     for (const [toolId, pattern] of Object.entries(LEGACY_SLASH_COMMAND_PATHS)) {
       if (pattern.type === 'directory' && pattern.path === dir) {
@@ -601,20 +600,20 @@ export function getToolsFromLegacyArtifacts(detection: LegacyDetectionResult): s
     }
   }
 
-  // Match files to tool IDs using glob patterns
+  // 使用 glob 模式将文件匹配到工具 ID
   for (const file of detection.slashCommandFiles) {
-    // Normalize file path to use forward slashes for consistent matching (Windows compatibility)
+    // 规范化文件路径使用正斜杠以保持一致匹配（兼容 Windows）
     const normalizedFile = file.replace(/\\/g, '/');
     for (const [toolId, pattern] of Object.entries(LEGACY_SLASH_COMMAND_PATHS)) {
       if (pattern.type === 'files' && pattern.pattern) {
-        // Convert glob pattern to regex for matching
-        // e.g., '.cursor/commands/openspec-*.md' -> /^\.cursor\/commands\/openspec-.*\.md$/
+        // 将 glob 模式转换为正则表达式进行匹配
+        // 例如 '.cursor/commands/openspec-*.md' -> /^\.cursor\/commands\/openspec-.*\.md$/
         const patterns = Array.isArray(pattern.pattern) ? pattern.pattern : [pattern.pattern];
         let matched = false;
         for (const p of patterns) {
           const regexPattern = p
-            .replace(/[.+^${}()|[\]\\]/g, '\\$&') // Escape regex special chars except *
-            .replace(/\*/g, '.*'); // Replace * with .*
+            .replace(/[.+^${}()|[\]\\]/g, '\\$&') // 转义正则特殊字符，但保留 *
+            .replace(/\*/g, '.*'); // 将 * 替换为 .*
           const regex = new RegExp(`^${regexPattern}$`);
           if (regex.test(normalizedFile)) {
             tools.add(toolId);
@@ -631,22 +630,22 @@ export function getToolsFromLegacyArtifacts(detection: LegacyDetectionResult): s
 }
 
 /**
- * Generates a migration hint message for project.md.
- * This is shown when project.md exists and needs manual migration to config.yaml.
+ * 生成 project.md 的迁移提示消息。
+ * 当 project.md 存在且需要手动迁移到 config.yaml 时显示。
  *
- * @returns Formatted migration hint string for console output
+ * @returns 用于控制台输出的格式化迁移提示字符串
  */
 export function formatProjectMdMigrationHint(): string {
   const lines: string[] = [];
-  lines.push(chalk.yellow.bold('Needs your attention'));
+  lines.push(chalk.yellow.bold('需要您的关注'));
   lines.push('  • openspec/project.md');
-  lines.push(chalk.dim('    We won\'t delete this file. It may contain useful project context.'));
+  lines.push(chalk.dim('    我们不会删除此文件。它可能包含有用的项目上下文。'));
   lines.push('');
-  lines.push(chalk.dim('    The new openspec/config.yaml has a "context:" section for planning'));
-  lines.push(chalk.dim('    context. This is included in every OpenSpec request and works more'));
-  lines.push(chalk.dim('    reliably than the old project.md approach.'));
+  lines.push(chalk.dim('    新的 openspec/config.yaml 有一个 "context:" 部分用于规划'));
+  lines.push(chalk.dim('    上下文。这包含在每个 OpenSpec 请求中，比旧的'));
+  lines.push(chalk.dim('    project.md 方式更可靠。'));
   lines.push('');
-  lines.push(chalk.dim('    Review project.md, move any useful content to config.yaml\'s context'));
-  lines.push(chalk.dim('    section, then delete the file when ready.'));
+  lines.push(chalk.dim('    请检查 project.md，将有用内容移至 config.yaml 的 context'));
+  lines.push(chalk.dim('    部分，准备好后删除该文件。'));
   return lines.join('\n');
 }

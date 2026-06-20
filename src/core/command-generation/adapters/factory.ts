@@ -1,16 +1,16 @@
 /**
- * Factory Droid Command Adapter
+ * Factory Droid 命令适配器
  *
- * Formats commands for Factory Droid following its frontmatter specification.
+ * 按照 Factory Droid 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Factory adapter for command generation.
- * File path: .factory/commands/opsx-<id>.md
- * Frontmatter: description, argument-hint
+ * Factory 命令生成适配器。
+ * 文件路径：.factory/commands/opsx-<id>.md
+ * 前置元数据：description, argument-hint
  */
 export const factoryAdapter: ToolCommandAdapter = {
   toolId: 'factory',

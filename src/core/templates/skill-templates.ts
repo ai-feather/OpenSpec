@@ -1,7 +1,7 @@
 /**
- * Agent Skill Templates
+ * 智能体技能模板
  *
- * Compatibility facade that re-exports split workflow template modules.
+ * 兼容门面，重新导出拆分后的工作流模板模块。
  */
 
 export type { SkillTemplate, CommandTemplate } from './types.js';

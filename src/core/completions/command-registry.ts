@@ -3,23 +3,23 @@ import type { CommandDefinition } from './types.js';
 export const COMMAND_REGISTRY: CommandDefinition[] = [
   {
     name: 'init',
-    description: 'Initialize OpenSpec in your project',
+    description: '在项目中初始化 OpenSpec',
     acceptsPositional: true,
     positionalType: 'path',
     positionals: [{ name: 'path', type: 'path', optional: true }],
     flags: [
       {
         name: 'tools',
-        description: 'Configure AI tools non-interactively (e.g., "all", "none", or comma-separated tool IDs)',
+        description: '非交互式配置 AI 工具（例如 "all"、"none" 或逗号分隔的工具 ID）',
         takesValue: true,
       },
       {
         name: 'force',
-        description: 'Auto-cleanup legacy files without prompting',
+        description: '自动清理遗留文件而不提示',
       },
       {
         name: 'profile',
-        description: 'Override global config profile (core or custom)',
+        description: '覆盖全局配置方案（core 或 custom）',
         takesValue: true,
         values: ['core', 'custom'],
       },
@@ -27,32 +27,32 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'update',
-    description: 'Update OpenSpec instruction files',
+    description: '更新 OpenSpec 指令文件',
     acceptsPositional: true,
     positionalType: 'path',
     positionals: [{ name: 'path', type: 'path', optional: true }],
     flags: [
       {
         name: 'force',
-        description: 'Force update even when tools are up to date',
+        description: '即使工具已是最新也强制更新',
       },
     ],
   },
   {
     name: 'list',
-    description: 'List items (changes by default, or specs with --specs)',
+    description: '列出项目（默认为变更，或使用 --specs 列出规格）',
     flags: [
       {
         name: 'specs',
-        description: 'List specs instead of changes',
+        description: '列出规格而非变更',
       },
       {
         name: 'changes',
-        description: 'List changes explicitly (default)',
+        description: '显式列出变更（默认）',
       },
       {
         name: 'sort',
-        description: 'Sort order: "recent" (default) or "name"',
+        description: '排序方式："recent"（默认）或 "name"',
         takesValue: true,
         values: ['recent', 'name'],
       },
@@ -61,34 +61,34 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'view',
-    description: 'Display an interactive dashboard of specs and changes',
+    description: '显示规格和变更的交互式仪表板',
     flags: [],
   },
   {
     name: 'validate',
-    description: 'Validate changes and specs',
+    description: '校验变更和规格',
     acceptsPositional: true,
     positionalType: 'change-or-spec-id',
     positionals: [{ name: 'item-name', type: 'change-or-spec-id', optional: true }],
     flags: [
       {
         name: 'all',
-        description: 'Validate all changes and specs',
+        description: '校验所有变更和规格',
       },
       {
         name: 'changes',
-        description: 'Validate all changes',
+        description: '校验所有变更',
       },
       {
         name: 'specs',
-        description: 'Validate all specs',
+        description: '校验所有规格',
       },
       COMMON_FLAGS.type,
       COMMON_FLAGS.strict,
       COMMON_FLAGS.jsonValidation,
       {
         name: 'concurrency',
-        description: 'Max concurrent validations (defaults to env OPENSPEC_CONCURRENCY or 6)',
+        description: '最大并发校验数（默认为环境变量 OPENSPEC_CONCURRENCY 或 6）',
         takesValue: true,
       },
       COMMON_FLAGS.noInteractive,
@@ -96,7 +96,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'show',
-    description: 'Show a change or spec',
+    description: '显示变更或规格',
     acceptsPositional: true,
     positionalType: 'change-or-spec-id',
     positionals: [{ name: 'item-name', type: 'change-or-spec-id', optional: true }],
@@ -106,31 +106,31 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       COMMON_FLAGS.noInteractive,
       {
         name: 'deltas-only',
-        description: 'Show only deltas (JSON only, change-specific)',
+        description: '仅显示增量（仅 JSON，变更特定）',
       },
       {
         name: 'requirements-only',
-        description: 'Alias for --deltas-only (deprecated, change-specific)',
+        description: '--deltas-only 的别名（已弃用，变更特定）',
       },
       {
         name: 'requirements',
-        description: 'Show only requirements, exclude scenarios (JSON only, spec-specific)',
+        description: '仅显示需求，排除场景（仅 JSON，规格特定）',
       },
       {
         name: 'no-scenarios',
-        description: 'Exclude scenario content (JSON only, spec-specific)',
+        description: '排除场景内容（仅 JSON，规格特定）',
       },
       {
         name: 'requirement',
         short: 'r',
-        description: 'Show specific requirement by ID (JSON only, spec-specific)',
+        description: '按 ID 显示特定需求（仅 JSON，规格特定）',
         takesValue: true,
       },
     ],
   },
   {
     name: 'archive',
-    description: 'Archive a completed change and update main specs',
+    description: '归档已完成的变更并更新主规格',
     acceptsPositional: true,
     positionalType: 'change-id',
     positionals: [{ name: 'change-name', type: 'change-id', optional: true }],
@@ -138,30 +138,30 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       {
         name: 'yes',
         short: 'y',
-        description: 'Skip confirmation prompts',
+        description: '跳过确认提示',
       },
       {
         name: 'skip-specs',
-        description: 'Skip spec update operations',
+        description: '跳过规格更新操作',
       },
       {
         name: 'no-validate',
-        description: 'Skip validation (not recommended)',
+        description: '跳过校验（不推荐）',
       },
     ],
   },
   {
     name: 'status',
-    description: 'Display artifact completion status for a change',
+    description: '显示变更的制品完成状态',
     flags: [
       {
         name: 'change',
-        description: 'Change name to show status for',
+        description: '要显示状态的变更名称',
         takesValue: true,
       },
       {
         name: 'schema',
-        description: 'Schema override',
+        description: '模式覆盖',
         takesValue: true,
       },
       COMMON_FLAGS.json,
@@ -169,18 +169,18 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'instructions',
-    description: 'Output enriched instructions for creating an artifact or applying tasks',
+    description: '输出用于创建制品或应用任务的富化指令',
     acceptsPositional: true,
     positionals: [{ name: 'artifact', optional: true }],
     flags: [
       {
         name: 'change',
-        description: 'Change name',
+        description: '变更名称',
         takesValue: true,
       },
       {
         name: 'schema',
-        description: 'Schema override',
+        description: '模式覆盖',
         takesValue: true,
       },
       COMMON_FLAGS.json,
@@ -188,11 +188,11 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'templates',
-    description: 'Show resolved template paths for all artifacts in a schema',
+    description: '显示模式中所有制品的已解析模板路径',
     flags: [
       {
         name: 'schema',
-        description: 'Schema to use',
+        description: '要使用的模式',
         takesValue: true,
       },
       COMMON_FLAGS.json,
@@ -200,55 +200,55 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'schemas',
-    description: 'List available workflow schemas with descriptions',
+    description: '列出可用的工作流模式及描述',
     flags: [
       COMMON_FLAGS.json,
     ],
   },
   {
     name: 'new',
-    description: 'Create new items',
+    description: '创建新项目',
     flags: [],
     subcommands: [
       {
         name: 'change',
-        description: 'Create a new change directory',
+        description: '创建新的变更目录',
         acceptsPositional: true,
         positionals: [{ name: 'name' }],
         flags: [
           {
             name: 'description',
-            description: 'Description to add to README.md',
+            description: '要添加到 README.md 的描述',
             takesValue: true,
           },
           {
             name: 'goal',
-            description: 'Workspace product goal to store with the change',
+            description: '与变更一起存储的工作区产品目标',
             takesValue: true,
           },
           {
             name: 'areas',
-            description: 'Comma-separated affected workspace link names',
+            description: '逗号分隔的受影响工作区链接名称',
             takesValue: true,
           },
           {
             name: 'initiative',
-            description: 'Link the repo-local change to an initiative',
+            description: '将仓库本地变更关联到计划',
             takesValue: true,
           },
           {
             name: 'store',
-            description: 'Context store id for --initiative',
+            description: '--initiative 的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root for --initiative',
+            description: '--initiative 的现有本地上下文存储根目录',
             takesValue: true,
           },
           {
             name: 'schema',
-            description: 'Workflow schema to use',
+            description: '要使用的工作流模式',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -258,29 +258,29 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'set',
-    description: 'Set checked-in OpenSpec metadata',
+    description: '设置已签入的 OpenSpec 元数据',
     flags: [],
     subcommands: [
       {
         name: 'change',
-        description: 'Set repo-local change metadata',
+        description: '设置仓库本地变更元数据',
         acceptsPositional: true,
         positionalType: 'change-id',
         positionals: [{ name: 'name', type: 'change-id' }],
         flags: [
           {
             name: 'initiative',
-            description: 'Link the repo-local change to an initiative',
+            description: '将仓库本地变更关联到计划',
             takesValue: true,
           },
           {
             name: 'store',
-            description: 'Context store id for --initiative',
+            description: '--initiative 的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root for --initiative',
+            description: '--initiative 的现有本地上下文存储根目录',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -290,32 +290,32 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'workspace',
-    description: 'Set up and inspect coordination workspaces',
+    description: '设置和检查协调工作区',
     flags: [],
     subcommands: [
       {
         name: 'setup',
-        description: 'Set up a workspace and link existing repos or folders',
+        description: '设置工作区并链接现有仓库或文件夹',
         flags: [
           {
             name: 'name',
-            description: 'Workspace name',
+            description: '工作区名称',
             takesValue: true,
           },
           {
             name: 'link',
-            description: 'Repo or folder link. Use <path> or <name>=<path>',
+            description: '仓库或文件夹链接。使用 <path> 或 <name>=<path>',
             takesValue: true,
           },
           {
             name: 'opener',
-            description: 'Preferred opener: codex-cli, claude, github-copilot, or editor',
+            description: '首选打开器：codex-cli、claude、github-copilot 或 editor',
             takesValue: true,
             values: ['codex-cli', 'claude', 'github-copilot', 'editor'],
           },
           {
             name: 'tools',
-            description: 'Install OpenSpec skills for agents (all, none, or comma-separated tool IDs)',
+            description: '为智能体安装 OpenSpec 技能（all、none 或逗号分隔的工具 ID）',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -324,21 +324,21 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'list',
-        description: 'List known OpenSpec workspaces',
+        description: '列出已知的 OpenSpec 工作区',
         flags: [
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'ls',
-        description: 'List known OpenSpec workspaces',
+        description: '列出已知的 OpenSpec 工作区',
         flags: [
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'link',
-        description: 'Link an existing repo or folder to a workspace',
+        description: '将现有仓库或文件夹链接到工作区',
         acceptsPositional: true,
         positionals: [
           { name: 'name-or-path', type: 'path', optional: true },
@@ -347,7 +347,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         flags: [
           {
             name: 'workspace',
-            description: 'Workspace name from local workspace views',
+            description: '来自本地工作区视图的工作区名称',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -356,7 +356,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'relink',
-        description: 'Update the local path for an existing workspace link',
+        description: '更新现有工作区链接的本地路径',
         acceptsPositional: true,
         positionals: [
           { name: 'name' },
@@ -365,7 +365,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
         flags: [
           {
             name: 'workspace',
-            description: 'Workspace name from local workspace views',
+            description: '来自本地工作区视图的工作区名称',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -374,11 +374,11 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'doctor',
-        description: 'Check what a workspace can resolve on this machine',
+        description: '检查工作区在此机器上可以解析什么',
         flags: [
           {
             name: 'workspace',
-            description: 'Workspace name from local workspace views',
+            description: '来自本地工作区视图的工作区名称',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -387,18 +387,18 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'update',
-        description: 'Refresh workspace-local OpenSpec guidance and agent skills',
+        description: '刷新工作区本地的 OpenSpec 指导和智能体技能',
         acceptsPositional: true,
         positionals: [{ name: 'name', optional: true }],
         flags: [
           {
             name: 'workspace',
-            description: 'Workspace name from local workspace views',
+            description: '来自本地工作区视图的工作区名称',
             takesValue: true,
           },
           {
             name: 'tools',
-            description: 'Select agents for workspace skills-only delivery; global profile selects workflows',
+            description: '为工作区选择仅技能交付的智能体；全局配置方案选择工作流',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -407,48 +407,48 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'open',
-        description: 'Open a workspace in an agent or VS Code editor',
+        description: '在智能体或 VS Code 编辑器中打开工作区',
         acceptsPositional: true,
         positionals: [{ name: 'name', optional: true }],
         flags: [
           {
             name: 'workspace',
-            description: 'Workspace name from local workspace views',
+            description: '来自本地工作区视图的工作区名称',
             takesValue: true,
           },
           {
             name: 'initiative',
-            description: 'Open an initiative as a local workspace view',
+            description: '将计划作为本地工作区视图打开',
             takesValue: true,
           },
           {
             name: 'store',
-            description: 'Context store id for --initiative',
+            description: '--initiative 的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root for --initiative',
+            description: '--initiative 的现有本地上下文存储根目录',
             takesValue: true,
           },
           {
             name: 'agent',
-            description: 'Use an agent for this session: codex-cli, claude, or github-copilot',
+            description: '为此会话使用智能体：codex-cli、claude 或 github-copilot',
             takesValue: true,
             values: ['codex-cli', 'claude', 'github-copilot'],
           },
           {
             name: 'editor',
-            description: 'Open the workspace in VS Code editor mode',
+            description: '在 VS Code 编辑器模式中打开工作区',
           },
           {
             name: 'prepare-only',
-            description: 'Unsupported: preview surfaces belong to a future context/query command',
+            description: '不支持：预览表面属于未来的上下文/查询命令',
           },
           COMMON_FLAGS.json,
           {
             name: 'change',
-            description: 'Unsupported: change-scoped open belongs to future workspace change planning',
+            description: '不支持：变更范围的打开属于未来的工作区变更规划',
             takesValue: true,
           },
           COMMON_FLAGS.noInteractive,
@@ -458,40 +458,40 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'context-store',
-    description: 'Set up and inspect context stores',
+    description: '设置和检查上下文存储',
     flags: [],
     subcommands: [
       {
         name: 'setup',
-        description: 'Create or register a local context store',
+        description: '创建或注册本地上下文存储',
         acceptsPositional: true,
         positionals: [{ name: 'id', optional: true }],
         flags: [
           {
             name: 'path',
-            description: 'Directory to use for the context store',
+            description: '用于上下文存储的目录',
             takesValue: true,
           },
           {
             name: 'init-git',
-            description: 'Initialize a Git repository in the context store',
+            description: '在上下文存储中初始化 Git 仓库',
           },
           {
             name: 'no-init-git',
-            description: 'Skip Git repository initialization',
+            description: '跳过 Git 仓库初始化',
           },
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'register',
-        description: 'Register an existing context store directory',
+        description: '注册现有的上下文存储目录',
         acceptsPositional: true,
         positionals: [{ name: 'path', type: 'path', optional: true }],
         flags: [
           {
             name: 'id',
-            description: 'Context store id',
+            description: '上下文存储 ID',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -499,7 +499,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'unregister',
-        description: 'Forget a local context-store registration without deleting files',
+        description: '忘记本地上下文存储注册而不删除文件',
         acceptsPositional: true,
         positionals: [{ name: 'id' }],
         flags: [
@@ -508,34 +508,34 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'remove',
-        description: 'Forget a local context-store registration and delete its local folder',
+        description: '忘记本地上下文存储注册并删除其本地文件夹',
         acceptsPositional: true,
         positionals: [{ name: 'id' }],
         flags: [
           {
             name: 'yes',
-            description: 'Confirm local context-store folder deletion',
+            description: '确认删除本地上下文存储文件夹',
           },
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'list',
-        description: 'List registered context stores',
+        description: '列出已注册的上下文存储',
         flags: [
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'ls',
-        description: 'List registered context stores',
+        description: '列出已注册的上下文存储',
         flags: [
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'doctor',
-        description: 'Check local context-store registration and metadata',
+        description: '检查本地上下文存储注册和元数据',
         acceptsPositional: true,
         positionals: [{ name: 'id', optional: true }],
         flags: [
@@ -546,33 +546,33 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'initiative',
-    description: 'Create and list coordinated initiatives',
+    description: '创建和列出协调计划',
     flags: [],
     subcommands: [
       {
         name: 'create',
-        description: 'Create an initiative in a context store',
+        description: '在上下文存储中创建计划',
         acceptsPositional: true,
         positionals: [{ name: 'id', optional: true }],
         flags: [
           {
             name: 'store',
-            description: 'Context store id from the local context-store registry',
+            description: '来自本地上下文存储注册表的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root',
+            description: '现有本地上下文存储根目录',
             takesValue: true,
           },
           {
             name: 'title',
-            description: 'Initiative title',
+            description: '计划标题',
             takesValue: true,
           },
           {
             name: 'summary',
-            description: 'Initiative summary',
+            description: '计划摘要',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -580,18 +580,18 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'show',
-        description: 'Show where an initiative lives and how to read it',
+        description: '显示计划所在位置及如何阅读',
         acceptsPositional: true,
         positionals: [{ name: 'id' }],
         flags: [
           {
             name: 'store',
-            description: 'Context store id from the local context-store registry',
+            description: '来自本地上下文存储注册表的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root',
+            description: '现有本地上下文存储根目录',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -599,16 +599,16 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'list',
-        description: 'List initiatives across registered context stores',
+        description: '列出跨已注册上下文存储的计划',
         flags: [
           {
             name: 'store',
-            description: 'Context store id from the local context-store registry',
+            description: '来自本地上下文存储注册表的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root',
+            description: '现有本地上下文存储根目录',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -616,16 +616,16 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'ls',
-        description: 'List initiatives across registered context stores',
+        description: '列出跨已注册上下文存储的计划',
         flags: [
           {
             name: 'store',
-            description: 'Context store id from the local context-store registry',
+            description: '来自本地上下文存储注册表的上下文存储 ID',
             takesValue: true,
           },
           {
             name: 'store-path',
-            description: 'Existing local context store root',
+            description: '现有本地上下文存储根目录',
             takesValue: true,
           },
           COMMON_FLAGS.json,
@@ -635,25 +635,25 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'feedback',
-    description: 'Submit feedback about OpenSpec',
+    description: '提交关于 OpenSpec 的反馈',
     acceptsPositional: true,
     positionals: [{ name: 'message' }],
     flags: [
       {
         name: 'body',
-        description: 'Detailed description for the feedback',
+        description: '反馈的详细描述',
         takesValue: true,
       },
     ],
   },
   {
     name: 'change',
-    description: 'Manage OpenSpec change proposals (deprecated)',
+    description: '管理 OpenSpec 变更提案（已弃用）',
     flags: [],
     subcommands: [
       {
         name: 'show',
-        description: 'Show a change proposal',
+        description: '显示变更提案',
         acceptsPositional: true,
         positionalType: 'change-id',
         positionals: [{ name: 'change-name', type: 'change-id', optional: true }],
@@ -661,29 +661,29 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'deltas-only',
-            description: 'Show only deltas (JSON only)',
+            description: '仅显示增量（仅 JSON）',
           },
           {
             name: 'requirements-only',
-            description: 'Alias for --deltas-only (deprecated)',
+            description: '--deltas-only 的别名（已弃用）',
           },
           COMMON_FLAGS.noInteractive,
         ],
       },
       {
         name: 'list',
-        description: 'List all active changes (deprecated)',
+        description: '列出所有活动变更（已弃用）',
         flags: [
           COMMON_FLAGS.json,
           {
             name: 'long',
-            description: 'Show id and title with counts',
+            description: '显示带计数的 ID 和标题',
           },
         ],
       },
       {
         name: 'validate',
-        description: 'Validate a change proposal',
+        description: '校验变更提案',
         acceptsPositional: true,
         positionalType: 'change-id',
         positionals: [{ name: 'change-name', type: 'change-id', optional: true }],
@@ -697,12 +697,12 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'spec',
-    description: 'Manage OpenSpec specifications',
+    description: '管理 OpenSpec 规格',
     flags: [],
     subcommands: [
       {
         name: 'show',
-        description: 'Show a specification',
+        description: '显示规格',
         acceptsPositional: true,
         positionalType: 'spec-id',
         positionals: [{ name: 'spec-id', type: 'spec-id', optional: true }],
@@ -710,16 +710,16 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'requirements',
-            description: 'Show only requirements, exclude scenarios (JSON only)',
+            description: '仅显示需求，排除场景（仅 JSON）',
           },
           {
             name: 'no-scenarios',
-            description: 'Exclude scenario content (JSON only)',
+            description: '排除场景内容（仅 JSON）',
           },
           {
             name: 'requirement',
             short: 'r',
-            description: 'Show specific requirement by ID (JSON only)',
+            description: '按 ID 显示特定需求（仅 JSON）',
             takesValue: true,
           },
           COMMON_FLAGS.noInteractive,
@@ -727,18 +727,18 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'list',
-        description: 'List all specifications',
+        description: '列出所有规格',
         flags: [
           COMMON_FLAGS.json,
           {
             name: 'long',
-            description: 'Show id and title with counts',
+            description: '显示带计数的 ID 和标题',
           },
         ],
       },
       {
         name: 'validate',
-        description: 'Validate a specification',
+        description: '校验规格',
         acceptsPositional: true,
         positionalType: 'spec-id',
         positionals: [{ name: 'spec-id', type: 'spec-id', optional: true }],
@@ -752,12 +752,12 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'completion',
-    description: 'Manage shell completions for OpenSpec CLI',
+    description: '管理 OpenSpec CLI 的 shell 自动补全',
     flags: [],
     subcommands: [
       {
         name: 'generate',
-        description: 'Generate completion script for a shell (outputs to stdout)',
+        description: '生成 shell 的自动补全脚本（输出到 stdout）',
         acceptsPositional: true,
         positionalType: 'shell',
         positionals: [{ name: 'shell', type: 'shell', optional: true }],
@@ -765,20 +765,20 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
       },
       {
         name: 'install',
-        description: 'Install completion script for a shell',
+        description: '安装 shell 的自动补全脚本',
         acceptsPositional: true,
         positionalType: 'shell',
         positionals: [{ name: 'shell', type: 'shell', optional: true }],
         flags: [
           {
             name: 'verbose',
-            description: 'Show detailed installation output',
+            description: '显示详细安装输出',
           },
         ],
       },
       {
         name: 'uninstall',
-        description: 'Uninstall completion script for a shell',
+        description: '卸载 shell 的自动补全脚本',
         acceptsPositional: true,
         positionalType: 'shell',
         positionals: [{ name: 'shell', type: 'shell', optional: true }],
@@ -786,7 +786,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           {
             name: 'yes',
             short: 'y',
-            description: 'Skip confirmation prompts',
+            description: '跳过确认提示',
           },
         ],
       },
@@ -794,11 +794,11 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'config',
-    description: 'View and modify global OpenSpec configuration',
+    description: '查看和修改全局 OpenSpec 配置',
     flags: [
       {
         name: 'scope',
-        description: 'Config scope (only "global" supported currently)',
+        description: '配置范围（目前仅支持 "global"）',
         takesValue: true,
         values: ['global'],
       },
@@ -806,69 +806,69 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
     subcommands: [
       {
         name: 'path',
-        description: 'Show config file location',
+        description: '显示配置文件位置',
         flags: [],
       },
       {
         name: 'list',
-        description: 'Show all current settings',
+        description: '显示所有当前设置',
         flags: [
           COMMON_FLAGS.json,
         ],
       },
       {
         name: 'get',
-        description: 'Get a specific value (raw, scriptable)',
+        description: '获取特定值（原始值，可脚本化）',
         acceptsPositional: true,
         positionals: [{ name: 'key' }],
         flags: [],
       },
       {
         name: 'set',
-        description: 'Set a value (auto-coerce types)',
+        description: '设置值（自动转换类型）',
         acceptsPositional: true,
         positionals: [{ name: 'key' }, { name: 'value' }],
         flags: [
           {
             name: 'string',
-            description: 'Force value to be stored as string',
+            description: '强制将值存储为字符串',
           },
           {
             name: 'allow-unknown',
-            description: 'Allow setting unknown keys',
+            description: '允许设置未知键',
           },
         ],
       },
       {
         name: 'unset',
-        description: 'Remove a key (revert to default)',
+        description: '移除键（恢复为默认值）',
         acceptsPositional: true,
         positionals: [{ name: 'key' }],
         flags: [],
       },
       {
         name: 'reset',
-        description: 'Reset configuration to defaults',
+        description: '将配置重置为默认值',
         flags: [
           {
             name: 'all',
-            description: 'Reset all configuration (required)',
+            description: '重置所有配置（必需）',
           },
           {
             name: 'yes',
             short: 'y',
-            description: 'Skip confirmation prompts',
+            description: '跳过确认提示',
           },
         ],
       },
       {
         name: 'edit',
-        description: 'Open config in $EDITOR',
+        description: '在 $EDITOR 中打开配置',
         flags: [],
       },
       {
         name: 'profile',
-        description: 'Configure workflow profile (interactive picker or preset shortcut)',
+        description: '配置工作流配置方案（交互式选择器或预设快捷方式）',
         acceptsPositional: true,
         positionals: [{ name: 'preset', optional: true }],
         flags: [],
@@ -877,12 +877,12 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
   },
   {
     name: 'schema',
-    description: 'Manage workflow schemas',
+    description: '管理工作流模式',
     flags: [],
     subcommands: [
       {
         name: 'which',
-        description: 'Show where a schema resolves from',
+        description: '显示模式的解析来源',
         acceptsPositional: true,
         positionalType: 'schema-name',
         positionals: [{ name: 'name', type: 'schema-name', optional: true }],
@@ -890,13 +890,13 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'all',
-            description: 'List all schemas with their resolution sources',
+            description: '列出所有模式及其解析来源',
           },
         ],
       },
       {
         name: 'validate',
-        description: 'Validate a schema structure and templates',
+        description: '校验模式结构和模板',
         acceptsPositional: true,
         positionalType: 'schema-name',
         positionals: [{ name: 'name', type: 'schema-name', optional: true }],
@@ -904,13 +904,13 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'verbose',
-            description: 'Show detailed validation steps',
+            description: '显示详细校验步骤',
           },
         ],
       },
       {
         name: 'fork',
-        description: 'Copy an existing schema to project for customization',
+        description: '将现有模式复制到项目以进行自定义',
         acceptsPositional: true,
         positionalType: 'schema-name',
         positionals: [
@@ -921,38 +921,38 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
           COMMON_FLAGS.json,
           {
             name: 'force',
-            description: 'Overwrite existing destination',
+            description: '覆盖现有目标',
           },
         ],
       },
       {
         name: 'init',
-        description: 'Create a new project-local schema',
+        description: '创建新的项目本地模式',
         acceptsPositional: true,
         positionals: [{ name: 'name' }],
         flags: [
           COMMON_FLAGS.json,
           {
             name: 'description',
-            description: 'Schema description',
+            description: '模式描述',
             takesValue: true,
           },
           {
             name: 'artifacts',
-            description: 'Comma-separated artifact IDs',
+            description: '逗号分隔的制品 ID',
             takesValue: true,
           },
           {
             name: 'default',
-            description: 'Set as project default schema',
+            description: '设置为项目默认模式',
           },
           {
             name: 'no-default',
-            description: 'Do not prompt to set as default',
+            description: '不提示设置为默认',
           },
           {
             name: 'force',
-            description: 'Overwrite existing schema',
+            description: '覆盖现有模式',
           },
         ],
       },

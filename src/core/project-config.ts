@@ -4,72 +4,72 @@ import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 
 /**
- * Zod schema for project configuration.
+ * 项目配置的 Zod 模式。
  *
- * Purpose:
- * 1. Documentation - clearly defines the config file structure
- * 2. Type safety - TypeScript infers ProjectConfig type from schema
- * 3. Runtime validation - uses safeParse() for resilient field-by-field validation
+ * 用途:
+ * 1. 文档 - 清晰定义配置文件结构
+ * 2. 类型安全 - TypeScript 从模式推断 ProjectConfig 类型
+ * 3. 运行时校验 - 使用 safeParse() 进行逐字段的弹性校验
  *
- * Why Zod over manual validation:
- * - Helps understand OpenSpec's data interfaces at a glance
- * - Single source of truth for type and validation
- * - Consistent with other OpenSpec schemas
+ * 为什么使用 Zod 而非手动校验:
+ * - 帮助一目了然地理解 OpenSpec 的数据接口
+ * - 类型和校验的单一来源
+ * - 与其他 OpenSpec 模式保持一致
  */
 export const ProjectConfigSchema = z.object({
-  // Required: which schema to use (e.g., "spec-driven", or project-local schema name)
+  // 必填: 使用哪个模式（例如 "spec-driven"，或项目本地模式名）
   schema: z
     .string()
     .min(1)
-    .describe('The workflow schema to use (e.g., "spec-driven")'),
+    .describe('要使用的工作流模式（例如 "spec-driven"）'),
 
-  // Optional: project context (injected into all artifact instructions)
-  // Max size: 50KB (enforced during parsing)
+  // 可选: 项目上下文（注入到所有制品指引中）
+  // 最大大小: 50KB（在解析时强制执行）
   context: z
     .string()
     .optional()
-    .describe('Project context injected into all artifact instructions'),
+    .describe('注入到所有制品指引中的项目上下文'),
 
-  // Optional: per-artifact rules (additive to schema's built-in guidance)
+  // 可选: 按制品类型的规则（对模式内置指引的补充）
   rules: z
     .record(
-      z.string(), // artifact ID
-      z.array(z.string()) // list of rules
+      z.string(), // 制品 ID
+      z.array(z.string()) // 规则列表
     )
     .optional()
-    .describe('Per-artifact rules, keyed by artifact ID'),
+    .describe('按制品 ID 为键的按制品规则'),
 });
 
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
 
-const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB hard limit
+const MAX_CONTEXT_SIZE = 50 * 1024; // 50KB 硬限制
 
 /**
- * Read and parse openspec/config.yaml from project root.
- * Uses resilient parsing - validates each field independently using Zod safeParse.
- * Returns null if file doesn't exist.
- * Returns partial config if some fields are invalid (with warnings).
+ * 从项目根目录读取并解析 openspec/config.yaml。
+ * 使用弹性校验 - 使用 Zod safeParse 独立校验每个字段。
+ * 如果文件不存在则返回 null。
+ * 如果某些字段无效则返回部分配置（附带警告）。
  *
- * Performance note (Jan 2025):
- * Benchmarks showed direct file reads are fast enough without caching:
- * - Typical config (1KB): ~0.5ms per read
- * - Large config (50KB): ~1.6ms per read
- * - Missing config: ~0.01ms per read
- * Config is read 1-2 times per command (schema resolution + instruction loading),
- * adding ~1-3ms total overhead. Caching would add complexity (mtime checks,
- * invalidation logic) for negligible benefit. Direct reads also ensure config
- * changes are reflected immediately without stale cache issues.
+ * 性能说明（2025 年 1 月）:
+ * 基准测试表明直接文件读取速度足够快，无需缓存:
+ * - 典型配置（1KB）: 每次读取约 0.5ms
+ * - 大型配置（50KB）: 每次读取约 1.6ms
+ * - 缺失配置: 每次读取约 0.01ms
+ * 配置每个命令读取 1-2 次（模式解析 + 指引加载），
+ * 总开销约 1-3ms。缓存会增加复杂性（mtime 检查、
+ * 失效逻辑）但收益甚微。直接读取还确保配置
+ * 更改立即反映，不会出现过期缓存问题。
  *
- * @param projectRoot - The root directory of the project (where `openspec/` lives)
- * @returns Parsed config or null if file doesn't exist
+ * @param projectRoot - 项目的根目录（`openspec/` 所在位置）
+ * @returns 解析后的配置，如果文件不存在则返回 null
  */
 export function readProjectConfig(projectRoot: string): ProjectConfig | null {
-  // Try both .yaml and .yml, prefer .yaml
+  // 尝试 .yaml 和 .yml，优先使用 .yaml
   let configPath = path.join(projectRoot, 'openspec', 'config.yaml');
   if (!existsSync(configPath)) {
     configPath = path.join(projectRoot, 'openspec', 'config.yml');
     if (!existsSync(configPath)) {
-      return null; // No config is OK
+      return null; // 没有配置是正常的
     }
   }
 
@@ -78,22 +78,22 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
     const raw = parseYaml(content);
 
     if (!raw || typeof raw !== 'object') {
-      console.warn(`openspec/config.yaml is not a valid YAML object`);
+      console.warn(`openspec/config.yaml 不是有效的 YAML 对象`);
       return null;
     }
 
     const config: Partial<ProjectConfig> = {};
 
-    // Parse schema field using Zod
+    // 使用 Zod 解析 schema 字段
     const schemaField = z.string().min(1);
     const schemaResult = schemaField.safeParse(raw.schema);
     if (schemaResult.success) {
       config.schema = schemaResult.data;
     } else if (raw.schema !== undefined) {
-      console.warn(`Invalid 'schema' field in config (must be non-empty string)`);
+      console.warn(`配置中的 'schema' 字段无效（必须为非空字符串）`);
     }
 
-    // Parse context field with size limit
+    // 解析 context 字段并施加大小限制
     if (raw.context !== undefined) {
       const contextField = z.string();
       const contextResult = contextField.safeParse(raw.context);
@@ -102,22 +102,22 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
         const contextSize = Buffer.byteLength(contextResult.data, 'utf-8');
         if (contextSize > MAX_CONTEXT_SIZE) {
           console.warn(
-            `Context too large (${(contextSize / 1024).toFixed(1)}KB, limit: ${MAX_CONTEXT_SIZE / 1024}KB)`
+            `上下文过大（${(contextSize / 1024).toFixed(1)}KB，限制: ${MAX_CONTEXT_SIZE / 1024}KB）`
           );
-          console.warn(`Ignoring context field`);
+          console.warn(`忽略 context 字段`);
         } else {
           config.context = contextResult.data;
         }
       } else {
-        console.warn(`Invalid 'context' field in config (must be string)`);
+        console.warn(`配置中的 'context' 字段无效（必须为字符串）`);
       }
     }
 
-    // Parse rules field using Zod
+    // 使用 Zod 解析 rules 字段
     if (raw.rules !== undefined) {
       const rulesField = z.record(z.string(), z.array(z.string()));
 
-      // First check if it's an object structure (guard against null since typeof null === 'object')
+      // 首先检查是否为对象结构（防止 null，因为 typeof null === 'object'）
       if (typeof raw.rules === 'object' && raw.rules !== null && !Array.isArray(raw.rules)) {
         const parsedRules: Record<string, string[]> = {};
         let hasValidRules = false;
@@ -126,7 +126,7 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
           const rulesArrayResult = z.array(z.string()).safeParse(rules);
 
           if (rulesArrayResult.success) {
-            // Filter out empty strings
+            // 过滤空字符串
             const validRules = rulesArrayResult.data.filter((r) => r.length > 0);
             if (validRules.length > 0) {
               parsedRules[artifactId] = validRules;
@@ -134,12 +134,12 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
             }
             if (validRules.length < rulesArrayResult.data.length) {
               console.warn(
-                `Some rules for '${artifactId}' are empty strings, ignoring them`
+                `'${artifactId}' 的某些规则为空字符串，已忽略`
               );
             }
           } else {
             console.warn(
-              `Rules for '${artifactId}' must be an array of strings, ignoring this artifact's rules`
+              `'${artifactId}' 的规则必须为字符串数组，已忽略此制品的规则`
             );
           }
         }
@@ -148,27 +148,27 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
           config.rules = parsedRules;
         }
       } else {
-        console.warn(`Invalid 'rules' field in config (must be object)`);
+        console.warn(`配置中的 'rules' 字段无效（必须为对象）`);
       }
     }
 
-    // Return partial config even if some fields failed
+    // 即使某些字段失败也返回部分配置
     return Object.keys(config).length > 0 ? (config as ProjectConfig) : null;
   } catch (error) {
-    console.warn(`Failed to parse openspec/config.yaml:`, error);
+    console.warn(`解析 openspec/config.yaml 失败:`, error);
     return null;
   }
 }
 
 /**
- * Validate artifact IDs in rules against a schema's artifacts.
- * Called during instruction loading (when schema is known).
- * Returns warnings for unknown artifact IDs.
+ * 根据模式的制品校验规则中的制品 ID。
+ * 在指引加载时调用（当模式已知时）。
+ * 对未知的制品 ID 返回警告。
  *
- * @param rules - The rules object from config
- * @param validArtifactIds - Set of valid artifact IDs from the schema
- * @param schemaName - Name of the schema for error messages
- * @returns Array of warning messages for unknown artifact IDs
+ * @param rules - 配置中的 rules 对象
+ * @param validArtifactIds - 模式中有效制品 ID 的集合
+ * @param schemaName - 用于错误消息的模式名
+ * @returns 未知制品 ID 的警告消息数组
  */
 export function validateConfigRules(
   rules: Record<string, string[]>,
@@ -181,8 +181,8 @@ export function validateConfigRules(
     if (!validArtifactIds.has(artifactId)) {
       const validIds = Array.from(validArtifactIds).sort().join(', ');
       warnings.push(
-        `Unknown artifact ID in rules: "${artifactId}". ` +
-          `Valid IDs for schema "${schemaName}": ${validIds}`
+        `规则中的未知制品 ID: "${artifactId}"。` +
+          `模式 "${schemaName}" 的有效 ID: ${validIds}`
       );
     }
   }
@@ -191,18 +191,18 @@ export function validateConfigRules(
 }
 
 /**
- * Suggest valid schema names when user provides invalid schema.
- * Uses fuzzy matching to find similar names.
+ * 当用户提供无效模式时建议有效的模式名。
+ * 使用模糊匹配查找相似名称。
  *
- * @param invalidSchemaName - The invalid schema name from config
- * @param availableSchemas - List of available schemas with their type (built-in or project-local)
- * @returns Error message with suggestions and available schemas
+ * @param invalidSchemaName - 配置中的无效模式名
+ * @param availableSchemas - 可用模式列表及其类型（内置或项目本地）
+ * @returns 包含建议和可用模式的错误消息
  */
 export function suggestSchemas(
   invalidSchemaName: string,
   availableSchemas: { name: string; isBuiltIn: boolean }[]
 ): string {
-  // Simple fuzzy match: Levenshtein distance
+  // 简单模糊匹配: Levenshtein 距离
   function levenshtein(a: string, b: string): number {
     const matrix: number[][] = [];
     for (let i = 0; i <= b.length; i++) {
@@ -227,7 +227,7 @@ export function suggestSchemas(
     return matrix[b.length][a.length];
   }
 
-  // Find closest matches (distance <= 3)
+  // 查找最接近的匹配（距离 <= 3）
   const suggestions = availableSchemas
     .map((s) => ({ ...s, distance: levenshtein(invalidSchemaName, s.name) }))
     .filter((s) => s.distance <= 3)
@@ -237,28 +237,28 @@ export function suggestSchemas(
   const builtIn = availableSchemas.filter((s) => s.isBuiltIn).map((s) => s.name);
   const projectLocal = availableSchemas.filter((s) => !s.isBuiltIn).map((s) => s.name);
 
-  let message = `Schema '${invalidSchemaName}' not found in openspec/config.yaml\n\n`;
+  let message = `在 openspec/config.yaml 中未找到模式 '${invalidSchemaName}'\n\n`;
 
   if (suggestions.length > 0) {
-    message += `Did you mean one of these?\n`;
+    message += `您是否指的是以下之一？\n`;
     suggestions.forEach((s) => {
-      const type = s.isBuiltIn ? 'built-in' : 'project-local';
+      const type = s.isBuiltIn ? '内置' : '项目本地';
       message += `  - ${s.name} (${type})\n`;
     });
     message += '\n';
   }
 
-  message += `Available schemas:\n`;
+  message += `可用模式:\n`;
   if (builtIn.length > 0) {
-    message += `  Built-in: ${builtIn.join(', ')}\n`;
+    message += `  内置: ${builtIn.join(', ')}\n`;
   }
   if (projectLocal.length > 0) {
-    message += `  Project-local: ${projectLocal.join(', ')}\n`;
+    message += `  项目本地: ${projectLocal.join(', ')}\n`;
   } else {
-    message += `  Project-local: (none found)\n`;
+    message += `  项目本地: (未找到)\n`;
   }
 
-  message += `\nFix: Edit openspec/config.yaml and change 'schema: ${invalidSchemaName}' to a valid schema name`;
+  message += `\n修复: 编辑 openspec/config.yaml 并将 'schema: ${invalidSchemaName}' 改为有效的模式名`;
 
   return message;
 }

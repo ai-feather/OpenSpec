@@ -72,8 +72,8 @@ async function readKnownWorkspaceContexts(
     try {
       return (await readWorkspaceViewState(entry.workspaceRoot)).context;
     } catch {
-      // Broken workspaces are surfaced by list/doctor; open target selection
-      // should not hide otherwise openable initiatives behind unreadable views.
+      // 损坏的工作区由 list/doctor 暴露；打开目标选择
+      // 不应因无法读取的视图而隐藏本可打开的计划。
       return null;
     }
   }));
@@ -208,17 +208,17 @@ export async function selectWorkspaceOpenTarget(
 
   const { select } = await import('@inquirer/prompts');
   const selected = await select<WorkspaceOpenChoice>({
-    message: 'Select workspace or initiative:',
+    message: '选择工作区或计划:',
     choices: [
       ...entries.map((entry) => ({
-        name: `Workspace: ${entry.name} (${entry.workspaceRoot})`,
+        name: `工作区: ${entry.name} (${entry.workspaceRoot})`,
         value: {
           kind: 'workspace' as const,
           entry,
         },
       })),
       ...listed.initiatives.map((initiative) => ({
-        name: `Initiative: ${initiative.store}/${initiative.id} - ${initiative.title} (create local workspace view)`,
+        name: `计划: ${initiative.store}/${initiative.id} - ${initiative.title} (创建本地工作区视图)`,
         value: {
           kind: 'initiative' as const,
           initiative,

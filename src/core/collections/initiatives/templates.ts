@@ -19,79 +19,79 @@ function withTrailingNewline(content: string): string {
 }
 
 export function buildInitiativeRequirementsTemplate(state: InitiativeState): string {
-  return withTrailingNewline(`# Requirements
+  return withTrailingNewline(`# 需求
 
-## Product Intent
+## 产品意图
 
 ${state.summary}
 
-## Accepted Requirements
+## 已接受需求
 
-- TBD
+- 待定
 
-## Out Of Scope
+## 不在范围内
 
-- TBD
+- 待定
 `);
 }
 
 export function buildInitiativeDesignTemplate(state: InitiativeState): string {
-  return withTrailingNewline(`# Design
+  return withTrailingNewline(`# 设计
 
-## Context
+## 背景
 
 ${state.summary}
 
-## Approach
+## 方案
 
-TBD
+待定
 
-## Affected Areas
+## 影响范围
 
-- TBD
+- 待定
 
-## Dependencies
+## 依赖
 
-- TBD
+- 待定
 
-## Risks
+## 风险
 
-- TBD
+- 待定
 `);
 }
 
 export function buildInitiativeDecisionsTemplate(state: InitiativeState): string {
-  return withTrailingNewline(`# Decisions
+  return withTrailingNewline(`# 决策
 
-## Accepted Decisions
+## 已接受决策
 
 ### ${state.created}: ${state.title}
 
-- Decision: TBD
-- Why: TBD
-- Implications: TBD
+- 决策：待定
+- 原因：待定
+- 影响：待定
 `);
 }
 
 export function buildInitiativeQuestionsTemplate(): string {
-  return withTrailingNewline(`# Questions
+  return withTrailingNewline(`# 问题
 
-## Open Questions
+## 开放问题
 
-- TBD
+- 待定
 
-## Resolved Questions
+## 已解决问题
 
-- TBD
+- 待定
 `);
 }
 
 export function buildInitiativeTasksTemplate(): string {
-  return withTrailingNewline(`# Tasks
+  return withTrailingNewline(`# 任务
 
-## Coordination Tasks
+## 协调任务
 
-- [ ] TBD
+- [ ] 待定
 `);
 }
 

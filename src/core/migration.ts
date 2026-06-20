@@ -1,8 +1,8 @@
 /**
- * Migration Utilities
+ * 迁移工具
  *
- * One-time migration logic for existing projects when profile system is introduced.
- * Called by both init and update commands before profile resolution.
+ * 引入配置方案系统时现有项目的一次性迁移逻辑。
+ * 由 init 和 update 命令在配置方案解析之前调用。
  */
 
 import type { AIToolOption } from './config.js';
@@ -63,8 +63,8 @@ function scanInstalledWorkflowArtifacts(
 }
 
 /**
- * Scans installed workflow files across all detected tools and returns
- * the union of installed workflow IDs.
+ * 扫描所有已检测工具中已安装的工作流文件，返回
+ * 已安装工作流 ID 的并集。
  */
 export function scanInstalledWorkflows(projectPath: string, tools: AIToolOption[]): string[] {
   return scanInstalledWorkflowArtifacts(projectPath, tools).workflows;
@@ -81,18 +81,18 @@ function inferDelivery(artifacts: InstalledWorkflowArtifacts): Delivery {
 }
 
 /**
- * Performs one-time migration if the global config does not yet have a profile field.
- * Called by both init and update before profile resolution.
+ * 如果全局配置尚无配置方案字段，则执行一次性迁移。
+ * 由 init 和 update 在配置方案解析之前调用。
  *
- * - If no profile field exists and workflows are installed: sets profile to 'custom'
- *   with the detected workflows, preserving the user's existing setup.
- * - If no profile field exists and no workflows are installed: no-op (defaults apply).
- * - If profile field already exists: no-op.
+ * - 如果没有配置方案字段且已安装工作流：将配置方案设置为 'custom'
+ *   并附带检测到的工作流，保留用户现有的设置。
+ * - 如果没有配置方案字段且未安装工作流：无操作（使用默认值）。
+ * - 如果配置方案字段已存在：无操作。
  */
 export function migrateIfNeeded(projectPath: string, tools: AIToolOption[]): void {
   const config = getGlobalConfig();
 
-  // Check raw config file for profile field presence
+  // 检查原始配置文件中是否存在配置方案字段
   const configPath = getGlobalConfigPath();
 
   let rawConfig: Record<string, unknown> = {};
@@ -101,24 +101,24 @@ export function migrateIfNeeded(projectPath: string, tools: AIToolOption[]): voi
       rawConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
     }
   } catch {
-    return; // Can't read config, skip migration
+    return; // 无法读取配置，跳过迁移
   }
 
-  // If profile is already explicitly set, no migration needed
+  // 如果配置方案已明确设置，则无需迁移
   if (rawConfig.profile !== undefined) {
     return;
   }
 
-  // Scan for installed workflows
+  // 扫描已安装的工作流
   const artifacts = scanInstalledWorkflowArtifacts(projectPath, tools);
   const installedWorkflows = artifacts.workflows;
 
   if (installedWorkflows.length === 0) {
-    // No workflows installed, new user — defaults will apply
+    // 未安装任何工作流，新用户 — 将使用默认值
     return;
   }
 
-  // Migrate: set profile to custom with detected workflows
+  // 迁移：将配置方案设置为 custom 并附带检测到的工作流
   config.profile = 'custom';
   config.workflows = installedWorkflows;
   if (rawConfig.delivery === undefined) {
@@ -126,6 +126,6 @@ export function migrateIfNeeded(projectPath: string, tools: AIToolOption[]): voi
   }
   saveGlobalConfig(config);
 
-  console.log(`Migrated: custom profile with ${installedWorkflows.length} workflows`);
-  console.log("New in this version: /opsx:propose. Try 'openspec config profile core' for the streamlined experience.");
+  console.log(`已迁移：自定义配置方案，包含 ${installedWorkflows.length} 个工作流`);
+  console.log("此版本新增：/opsx:propose。尝试 'openspec config profile core' 以体验精简版。");
 }

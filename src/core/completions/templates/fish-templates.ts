@@ -1,9 +1,9 @@
 /**
- * Static template strings for Fish completion scripts.
- * These are Fish-specific helper functions that never change.
+ * Fish 自动补全脚本的静态模板字符串。
+ * 这些是 Fish 特定的辅助函数，永远不会改变。
  */
 
-export const FISH_STATIC_HELPERS = `# Helper function to check if a subcommand is present
+export const FISH_STATIC_HELPERS = `# 辅助函数：检查是否存在子命令
 function __fish_openspec_using_subcommand
     set -l cmd (commandline -opc)
     set -e cmd[1]
@@ -20,7 +20,7 @@ function __fish_openspec_no_subcommand
     test (count $cmd) -eq 1
 end`;
 
-export const FISH_DYNAMIC_HELPERS = `# Dynamic completion helpers
+export const FISH_DYNAMIC_HELPERS = `# 动态补全辅助函数
 
 function __fish_openspec_changes
     openspec __complete changes 2>/dev/null | while read -l id desc

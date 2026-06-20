@@ -1,16 +1,16 @@
 /**
- * Crush Command Adapter
+ * Crush 命令适配器
  *
- * Formats commands for Crush following its frontmatter specification.
+ * 按照 Crush 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Crush adapter for command generation.
- * File path: .crush/commands/opsx/<id>.md
- * Frontmatter: name, description, category, tags
+ * Crush 命令生成适配器。
+ * 文件路径：.crush/commands/opsx/<id>.md
+ * 前置元数据：name, description, category, tags
  */
 export const crushAdapter: ToolCommandAdapter = {
   toolId: 'crush',

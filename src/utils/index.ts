@@ -1,8 +1,8 @@
-// Shared utilities
+// 共享工具
 export { validateChangeName, createChange } from './change-utils.js';
 export type { ValidationResult, CreateChangeOptions } from './change-utils.js';
 
-// Change metadata utilities
+// 变更元数据工具
 export {
   readChangeMetadata,
   writeChangeMetadata,
@@ -11,8 +11,8 @@ export {
   ChangeMetadataError,
 } from './change-metadata.js';
 
-// File system utilities
+// 文件系统工具
 export { FileSystemUtils, removeMarkerBlock } from './file-system.js';
 
-// Command reference utilities
+// 命令引用工具
 export { transformToHyphenCommands } from './command-references.js';

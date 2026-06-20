@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 /**
- * Zod schema for global OpenSpec configuration.
- * Uses passthrough() to preserve unknown fields for forward compatibility.
+ * OpenSpec 全局配置的 Zod 模式。
+ * 使用 passthrough() 保留未知字段以确保向前兼容。
  */
 export const GlobalConfigSchema = z
   .object({
@@ -27,7 +27,7 @@ export const GlobalConfigSchema = z
 export type GlobalConfigType = z.infer<typeof GlobalConfigSchema>;
 
 /**
- * Default configuration values.
+ * 默认配置值。
  */
 export const DEFAULT_CONFIG: GlobalConfigType = {
   featureFlags: {},
@@ -38,41 +38,41 @@ export const DEFAULT_CONFIG: GlobalConfigType = {
 const KNOWN_TOP_LEVEL_KEYS = new Set([...Object.keys(DEFAULT_CONFIG), 'workflows']);
 
 /**
- * Validate a config key path for CLI set operations.
- * Unknown top-level keys are rejected unless explicitly allowed by the caller.
+ * 校验 CLI set 操作的配置键路径。
+ * 除非调用方显式允许，否则拒绝未知的顶级键。
  */
 export function validateConfigKeyPath(path: string): { valid: boolean; reason?: string } {
   const rawKeys = path.split('.');
 
   if (rawKeys.length === 0 || rawKeys.some((key) => key.trim() === '')) {
-    return { valid: false, reason: 'Key path must not be empty' };
+    return { valid: false, reason: '键路径不能为空' };
   }
 
   const rootKey = rawKeys[0];
   if (!KNOWN_TOP_LEVEL_KEYS.has(rootKey)) {
-    return { valid: false, reason: `Unknown top-level key "${rootKey}"` };
+    return { valid: false, reason: `未知的顶级键 "${rootKey}"` };
   }
 
   if (rootKey === 'featureFlags') {
     if (rawKeys.length > 2) {
-      return { valid: false, reason: 'featureFlags values are booleans and do not support nested keys' };
+      return { valid: false, reason: 'featureFlags 值为布尔值，不支持嵌套键' };
     }
     return { valid: true };
   }
 
   if (rawKeys.length > 1) {
-    return { valid: false, reason: `"${rootKey}" does not support nested keys` };
+    return { valid: false, reason: `"${rootKey}" 不支持嵌套键` };
   }
 
   return { valid: true };
 }
 
 /**
- * Get a nested value from an object using dot notation.
+ * 使用点表示法从对象中获取嵌套值。
  *
- * @param obj - The object to access
- * @param path - Dot-separated path (e.g., "featureFlags.someFlag")
- * @returns The value at the path, or undefined if not found
+ * @param obj - 要访问的对象
+ * @param path - 点分隔的路径（例如 "featureFlags.someFlag"）
+ * @returns 路径处的值，如果未找到则返回 undefined
  */
 export function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
   const keys = path.split('.');
@@ -92,12 +92,12 @@ export function getNestedValue(obj: Record<string, unknown>, path: string): unkn
 }
 
 /**
- * Set a nested value in an object using dot notation.
- * Creates intermediate objects as needed.
+ * 使用点表示法在对象中设置嵌套值。
+ * 根据需要创建中间对象。
  *
- * @param obj - The object to modify (mutated in place)
- * @param path - Dot-separated path (e.g., "featureFlags.someFlag")
- * @param value - The value to set
+ * @param obj - 要修改的对象（原地修改）
+ * @param path - 点分隔的路径（例如 "featureFlags.someFlag"）
+ * @param value - 要设置的值
  */
 export function setNestedValue(obj: Record<string, unknown>, path: string, value: unknown): void {
   const keys = path.split('.');
@@ -116,11 +116,11 @@ export function setNestedValue(obj: Record<string, unknown>, path: string, value
 }
 
 /**
- * Delete a nested value from an object using dot notation.
+ * 使用点表示法从对象中删除嵌套值。
  *
- * @param obj - The object to modify (mutated in place)
- * @param path - Dot-separated path (e.g., "featureFlags.someFlag")
- * @returns true if the key existed and was deleted, false otherwise
+ * @param obj - 要修改的对象（原地修改）
+ * @param path - 点分隔的路径（例如 "featureFlags.someFlag"）
+ * @returns 如果键存在并被删除则返回 true，否则返回 false
  */
 export function deleteNestedValue(obj: Record<string, unknown>, path: string): boolean {
   const keys = path.split('.');
@@ -143,21 +143,21 @@ export function deleteNestedValue(obj: Record<string, unknown>, path: string): b
 }
 
 /**
- * Coerce a string value to its appropriate type.
- * - "true" / "false" -> boolean
- * - Numeric strings -> number
- * - Everything else -> string
+ * 将字符串值强制转换为其适当的类型。
+ * - "true" / "false" -> 布尔值
+ * - 数字字符串 -> 数字
+ * - 其他 -> 字符串
  *
- * @param value - The string value to coerce
- * @param forceString - If true, always return the value as a string
- * @returns The coerced value
+ * @param value - 要强制转换的字符串值
+ * @param forceString - 如果为 true，则始终以字符串形式返回值
+ * @returns 强制转换后的值
  */
 export function coerceValue(value: string, forceString: boolean = false): string | number | boolean {
   if (forceString) {
     return value;
   }
 
-  // Boolean coercion
+  // 布尔值强制转换
   if (value === 'true') {
     return true;
   }
@@ -165,7 +165,7 @@ export function coerceValue(value: string, forceString: boolean = false): string
     return false;
   }
 
-  // Number coercion - must be a valid finite number
+  // 数字强制转换 - 必须是有效的有限数字
   const num = Number(value);
   if (!isNaN(num) && isFinite(num) && value.trim() !== '') {
     return num;
@@ -175,11 +175,11 @@ export function coerceValue(value: string, forceString: boolean = false): string
 }
 
 /**
- * Format a value for YAML-like display.
+ * 为类 YAML 显示格式化值。
  *
- * @param value - The value to format
- * @param indent - Current indentation level
- * @returns Formatted string
+ * @param value - 要格式化的值
+ * @param indent - 当前缩进级别
+ * @returns 格式化后的字符串
  */
 export function formatValueYaml(value: unknown, indent: number = 0): string {
   const indentStr = '  '.repeat(indent);
@@ -223,10 +223,10 @@ export function formatValueYaml(value: unknown, indent: number = 0): string {
 }
 
 /**
- * Validate a configuration object against the schema.
+ * 根据模式校验配置对象。
  *
- * @param config - The configuration to validate
- * @returns Validation result with success status and optional error message
+ * @param config - 要校验的配置
+ * @returns 校验结果，包含成功状态和可选的错误消息
  */
 export function validateConfig(config: unknown): { success: boolean; error?: string } {
   try {
@@ -238,6 +238,6 @@ export function validateConfig(config: unknown): { success: boolean; error?: str
       const messages = zodError.issues.map((e) => `${e.path.join('.')}: ${e.message}`);
       return { success: false, error: messages.join('; ') };
     }
-    return { success: false, error: 'Unknown validation error' };
+    return { success: false, error: '未知的校验错误' };
   }
 }

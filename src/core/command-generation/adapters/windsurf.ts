@@ -1,22 +1,22 @@
 /**
- * Windsurf Command Adapter
+ * Windsurf 命令适配器
  *
- * Formats commands for Windsurf following its frontmatter specification.
- * Windsurf uses a similar format to Claude but may have different conventions.
+ * 按照 Windsurf 的前置元数据规范格式化命令。
+ * Windsurf 使用与 Claude 相似的格式，但可能有不同的约定。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Escapes a string value for safe YAML output.
- * Quotes the string if it contains special YAML characters.
+ * 对字符串值进行转义以安全输出为 YAML。
+ * 如果字符串包含特殊 YAML 字符，则用引号包裹。
  */
 function escapeYamlValue(value: string): string {
-  // Check if value needs quoting (contains special YAML characters or starts/ends with whitespace)
+  // 检查值是否需要引号（包含特殊 YAML 字符，或以空白字符开头/结尾）
   const needsQuoting = /[:\n\r#{}[\],&*!|>'"%@`]|^\s|\s$/.test(value);
   if (needsQuoting) {
-    // Use double quotes and escape internal double quotes and backslashes
+    // 使用双引号并转义内部的双引号和反斜杠
     const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
     return `"${escaped}"`;
   }
@@ -24,7 +24,7 @@ function escapeYamlValue(value: string): string {
 }
 
 /**
- * Formats a tags array as a YAML array with proper escaping.
+ * 将标签数组格式化为具有适当转义的 YAML 数组。
  */
 function formatTagsArray(tags: string[]): string {
   const escapedTags = tags.map((tag) => escapeYamlValue(tag));
@@ -32,9 +32,9 @@ function formatTagsArray(tags: string[]): string {
 }
 
 /**
- * Windsurf adapter for command generation.
- * File path: .windsurf/workflows/opsx-<id>.md
- * Frontmatter: name, description, category, tags
+ * Windsurf 命令生成适配器。
+ * 文件路径：.windsurf/workflows/opsx-<id>.md
+ * 前置元数据：name, description, category, tags
  */
 export const windsurfAdapter: ToolCommandAdapter = {
   toolId: 'windsurf',

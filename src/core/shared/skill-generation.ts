@@ -1,7 +1,7 @@
 /**
- * Skill Generation Utilities
+ * 技能生成工具
  *
- * Shared utilities for generating skill and command files.
+ * 用于生成技能与命令文件的共享工具。
  */
 
 import {
@@ -32,7 +32,7 @@ import {
 import type { CommandContent } from '../command-generation/index.js';
 
 /**
- * Skill template with directory name and workflow ID mapping.
+ * 技能模板，包含目录名称与工作流 ID 映射。
  */
 export interface SkillTemplateEntry {
   template: SkillTemplate;
@@ -41,7 +41,7 @@ export interface SkillTemplateEntry {
 }
 
 /**
- * Command template with ID mapping.
+ * 命令模板，包含 ID 映射。
  */
 export interface CommandTemplateEntry {
   template: ReturnType<typeof getOpsxExploreCommandTemplate>;
@@ -49,9 +49,9 @@ export interface CommandTemplateEntry {
 }
 
 /**
- * Gets skill templates with their directory names, optionally filtered by workflow IDs.
+ * 获取技能模板及其目录名称，可按工作流 ID 进行可选过滤。
  *
- * @param workflowFilter - If provided, only return templates whose workflowId is in this array
+ * @param workflowFilter - 若提供，则仅返回 workflowId 在该数组中的模板
  */
 export function getSkillTemplates(workflowFilter?: readonly string[]): SkillTemplateEntry[] {
   const all: SkillTemplateEntry[] = [
@@ -75,9 +75,9 @@ export function getSkillTemplates(workflowFilter?: readonly string[]): SkillTemp
 }
 
 /**
- * Gets command templates with their IDs, optionally filtered by workflow IDs.
+ * 获取命令模板及其 ID，可按工作流 ID 进行可选过滤。
  *
- * @param workflowFilter - If provided, only return templates whose id is in this array
+ * @param workflowFilter - 若提供，则仅返回 id 在该数组中的模板
  */
 export function getCommandTemplates(workflowFilter?: readonly string[]): CommandTemplateEntry[] {
   const all: CommandTemplateEntry[] = [
@@ -101,9 +101,9 @@ export function getCommandTemplates(workflowFilter?: readonly string[]): Command
 }
 
 /**
- * Converts command templates to CommandContent array, optionally filtered by workflow IDs.
+ * 将命令模板转换为 CommandContent 数组，可按工作流 ID 进行可选过滤。
  *
- * @param workflowFilter - If provided, only return contents whose id is in this array
+ * @param workflowFilter - 若提供，则仅返回 id 在该数组中的内容
  */
 export function getCommandContents(workflowFilter?: readonly string[]): CommandContent[] {
   const commandTemplates = getCommandTemplates(workflowFilter);
@@ -118,11 +118,11 @@ export function getCommandContents(workflowFilter?: readonly string[]): CommandC
 }
 
 /**
- * Generates skill file content with YAML frontmatter.
+ * 生成包含 YAML 前置元数据的技能文件内容。
  *
- * @param template - The skill template
- * @param generatedByVersion - The OpenSpec version to embed in the file
- * @param transformInstructions - Optional callback to transform the instructions content
+ * @param template - 技能模板
+ * @param generatedByVersion - 嵌入到文件中的 OpenSpec 版本号
+ * @param transformInstructions - 可选的指令内容转换回调
  */
 export function generateSkillContent(
   template: SkillTemplate,

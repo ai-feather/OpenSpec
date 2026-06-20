@@ -25,7 +25,7 @@ const WORKSPACE_OPENER_CHOICE_DEFINITIONS: Array<{
 }> = [
   {
     value: 'editor',
-    label: 'VS Code editor',
+    label: 'VS Code 编辑器',
     executable: 'code',
   },
   {
@@ -40,7 +40,7 @@ const WORKSPACE_OPENER_CHOICE_DEFINITIONS: Array<{
   },
   {
     value: 'github-copilot',
-    label: 'GitHub Copilot in VS Code',
+    label: 'VS Code 中的 GitHub Copilot',
     executable: 'code',
   },
 ];
@@ -127,11 +127,11 @@ export function getWorkspaceOpenerExecutable(opener: WorkspacePreferredOpener): 
 export function getWorkspaceOpenerLabel(opener: WorkspacePreferredOpener): string {
   const openerId = opener.id as string;
   if (opener.kind === 'editor') {
-    return 'VS Code editor';
+    return 'VS Code 编辑器';
   }
 
   if (openerId === 'github-copilot') {
-    return 'GitHub Copilot in VS Code';
+    return 'VS Code 中的 GitHub Copilot';
   }
 
   if (openerId === 'codex-cli' || openerId === 'codex') {
@@ -152,7 +152,7 @@ export function listWorkspaceOpenerChoices(
       opener: parseWorkspacePreferredOpenerValue(definition.value),
       executable: definition.executable,
       available,
-      unavailableNote: available ? null : `${definition.executable} not found on PATH`,
+      unavailableNote: available ? null : `在 PATH 中未找到 ${definition.executable}`,
     };
   });
 

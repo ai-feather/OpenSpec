@@ -2,20 +2,20 @@ import { CompletionGenerator, CommandDefinition, FlagDefinition } from '../types
 import { FISH_STATIC_HELPERS, FISH_DYNAMIC_HELPERS } from '../templates/fish-templates.js';
 
 /**
- * Generates Fish completion scripts for the OpenSpec CLI.
- * Follows Fish completion conventions using the complete command.
+ * 为 OpenSpec CLI 生成 Fish 自动补全脚本。
+ * 遵循 Fish 补全约定，使用 complete 命令。
  */
 export class FishGenerator implements CompletionGenerator {
   readonly shell = 'fish' as const;
 
   /**
-   * Generate a Fish completion script
+   * 生成 Fish 自动补全脚本
    *
-   * @param commands - Command definitions to generate completions for
-   * @returns Fish completion script as a string
+   * @param commands - 要为其生成补全的命令定义
+   * @returns Fish 自动补全脚本字符串
    */
   generate(commands: CommandDefinition[]): string {
-    // Build top-level commands using push() for loop clarity
+    // 使用 push() 构建顶层命令以增强循环清晰度
     const topLevelLines: string[] = [];
     for (const cmd of commands) {
       topLevelLines.push(`# ${cmd.name} command`);
@@ -25,7 +25,7 @@ export class FishGenerator implements CompletionGenerator {
     }
     const topLevelCommands = topLevelLines.join('\n');
 
-    // Build command-specific completions using push() for loop clarity
+    // 使用 push() 构建命令特定的补全以增强循环清晰度
     const commandCompletionLines: string[] = [];
     for (const cmd of commands) {
       commandCompletionLines.push(...this.generateCommandCompletions(cmd));
@@ -33,13 +33,13 @@ export class FishGenerator implements CompletionGenerator {
     }
     const commandCompletions = commandCompletionLines.join('\n');
 
-    // Static helper functions from template
+    // 来自模板的静态辅助函数
     const helperFunctions = FISH_STATIC_HELPERS;
 
-    // Dynamic completion helpers from template
+    // 来自模板的动态补全辅助函数
     const dynamicHelpers = FISH_DYNAMIC_HELPERS;
 
-    // Assemble final script with template literal
+    // 使用模板字面量组装最终脚本
     return `# Fish completion script for OpenSpec CLI
 # Auto-generated - do not edit manually
 
@@ -51,14 +51,14 @@ ${commandCompletions}`;
   }
 
   /**
-   * Generate completions for a specific command
+   * 为特定命令生成补全
    */
   private generateCommandCompletions(cmd: CommandDefinition): string[] {
     const lines: string[] = [];
 
-    // If command has subcommands
+    // 如果命令有子命令
     if (cmd.subcommands && cmd.subcommands.length > 0) {
-      // Add subcommand completions
+      // 添加子命令补全
       for (const subcmd of cmd.subcommands) {
         lines.push(
           `complete -c openspec -n '__fish_openspec_using_subcommand ${cmd.name}; and not __fish_openspec_using_subcommand ${subcmd.name}' -a '${subcmd.name}' -d '${this.escapeDescription(subcmd.description)}'`
@@ -66,31 +66,31 @@ ${commandCompletions}`;
       }
       lines.push('');
 
-      // Add flags for parent command
+      // 为父命令添加标志
       for (const flag of cmd.flags) {
         lines.push(...this.generateFlagCompletion(flag, `__fish_openspec_using_subcommand ${cmd.name}`));
       }
 
-      // Add completions for each subcommand
+      // 为每个子命令添加补全
       for (const subcmd of cmd.subcommands) {
         lines.push(`# ${cmd.name} ${subcmd.name} flags`);
         for (const flag of subcmd.flags) {
           lines.push(...this.generateFlagCompletion(flag, `__fish_openspec_using_subcommand ${cmd.name}; and __fish_openspec_using_subcommand ${subcmd.name}`));
         }
 
-        // Add positional completions for subcommand
+        // 为子命令添加位置参数补全
         if (subcmd.acceptsPositional) {
           lines.push(...this.generatePositionalCompletion(subcmd.positionalType, `__fish_openspec_using_subcommand ${cmd.name}; and __fish_openspec_using_subcommand ${subcmd.name}`));
         }
       }
     } else {
-      // Command without subcommands
+      // 没有子命令的命令
       lines.push(`# ${cmd.name} flags`);
       for (const flag of cmd.flags) {
         lines.push(...this.generateFlagCompletion(flag, `__fish_openspec_using_subcommand ${cmd.name}`));
       }
 
-      // Add positional completions
+      // 添加位置参数补全
       if (cmd.acceptsPositional) {
         lines.push(...this.generatePositionalCompletion(cmd.positionalType, `__fish_openspec_using_subcommand ${cmd.name}`));
       }
@@ -100,7 +100,7 @@ ${commandCompletions}`;
   }
 
   /**
-   * Generate flag completion
+   * 生成标志补全
    */
   private generateFlagCompletion(flag: FlagDefinition, condition: string): string[] {
     const lines: string[] = [];
@@ -108,7 +108,7 @@ ${commandCompletions}`;
     const shortFlag = flag.short ? `-${flag.short}` : undefined;
 
     if (flag.takesValue && flag.values) {
-      // Flag with enum values
+      // 带有枚举值的标志
       for (const value of flag.values) {
         if (shortFlag) {
           lines.push(
@@ -121,7 +121,7 @@ ${commandCompletions}`;
         }
       }
     } else if (flag.takesValue) {
-      // Flag that takes a value but no specific values defined
+      // 接受值但未定义特定值的标志
       if (shortFlag) {
         lines.push(
           `complete -c openspec -n '${condition}' -s ${flag.short} -l ${flag.name} -r -d '${this.escapeDescription(flag.description)}'`
@@ -132,7 +132,7 @@ ${commandCompletions}`;
         );
       }
     } else {
-      // Boolean flag
+      // 布尔标志
       if (shortFlag) {
         lines.push(
           `complete -c openspec -n '${condition}' -s ${flag.short} -l ${flag.name} -d '${this.escapeDescription(flag.description)}'`
@@ -148,7 +148,7 @@ ${commandCompletions}`;
   }
 
   /**
-   * Generate positional argument completion
+   * 生成位置参数补全
    */
   private generatePositionalCompletion(positionalType: string | undefined, condition: string): string[] {
     const lines: string[] = [];
@@ -170,7 +170,7 @@ ${commandCompletions}`;
         lines.push(`complete -c openspec -n '${condition}' -a 'zsh bash fish powershell' -f`);
         break;
       case 'path':
-        // Fish automatically completes files, no need to specify
+        // Fish 自动补全文件，无需指定
         break;
     }
 
@@ -179,13 +179,13 @@ ${commandCompletions}`;
 
 
   /**
-   * Escape description text for Fish
+   * 转义 Fish 的描述文本
    */
   private escapeDescription(description: string): string {
     return description
-      .replace(/\\/g, '\\\\')  // Backslashes first
-      .replace(/'/g, "\\'")    // Single quotes
-      .replace(/\$/g, '\\$')   // Dollar signs (prevents $())
-      .replace(/`/g, '\\`');   // Backticks
+      .replace(/\\/g, '\\\\')  // 先处理反斜杠
+      .replace(/'/g, "\\'")    // 单引号
+      .replace(/\$/g, '\\$')   // 美元符号（防止 $()）
+      .replace(/`/g, '\\`');   // 反引号
   }
 }

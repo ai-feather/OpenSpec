@@ -4,17 +4,17 @@ import type { ArtifactGraph } from './graph.js';
 import { artifactOutputExists } from './outputs.js';
 
 /**
- * Detects which artifacts are completed by checking file existence in the change directory.
- * Returns a Set of completed artifact IDs.
+ * 通过检查变更目录中的文件存在性来检测哪些制品已完成。
+ * 返回已完成制品 ID 的集合。
  *
- * @param graph - The artifact graph to check
- * @param changeDir - The change directory to scan for files
- * @returns Set of artifact IDs whose generated files exist
+ * @param graph - 要检查的制品图
+ * @param changeDir - 要扫描文件的变更目录
+ * @returns 已生成文件存在的制品 ID 集合
  */
 export function detectCompleted(graph: ArtifactGraph, changeDir: string): CompletedSet {
   const completed = new Set<string>();
 
-  // Handle missing change directory gracefully
+  // 优雅处理缺失的变更目录
   if (!fs.existsSync(changeDir)) {
     return completed;
   }
@@ -29,8 +29,8 @@ export function detectCompleted(graph: ArtifactGraph, changeDir: string): Comple
 }
 
 /**
- * Checks if an artifact is complete by checking if its generated file(s) exist.
- * Supports both simple paths and glob patterns.
+ * 通过检查制品的生成文件是否存在来判断制品是否完成。
+ * 支持简单路径和 glob 模式。
  */
 function isArtifactComplete(generates: string, changeDir: string): boolean {
   return artifactOutputExists(changeDir, generates);

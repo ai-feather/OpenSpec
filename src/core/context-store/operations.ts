@@ -154,7 +154,7 @@ async function readStoreMetadataForOperation(storeRoot: string) {
       'invalid_context_store_metadata',
       {
         target: 'context_store.metadata',
-        fix: `Repair ${getContextStoreMetadataPath(storeRoot)}.`,
+        fix: `请修复 ${getContextStoreMetadataPath(storeRoot)}。`,
       }
     );
   }
@@ -229,11 +229,11 @@ async function assertSetupPathIsNotNestedInGitRepo(
   if (!containingGitRoot) return;
 
   throw new ContextStoreError(
-    `Context store setup path is inside another Git repository: ${containingGitRoot}`,
+    `上下文存储设置路径位于另一个 Git 仓库内：${containingGitRoot}`,
     'context_store_setup_inside_git_repo',
     {
       target: 'context_store.root',
-      fix: 'Choose the managed OpenSpec location, choose a path outside that Git repository, or rerun setup interactively to confirm this location.',
+      fix: '请选择托管的 OpenSpec 位置、选择该 Git 仓库之外的路径，或重新以交互方式运行设置以确认此位置。',
     }
   );
 }
@@ -247,11 +247,11 @@ async function initGitRepository(storeRoot: string): Promise<boolean> {
     await execFileAsync('git', ['init'], { cwd: storeRoot });
   } catch (error) {
     throw new ContextStoreError(
-      `Failed to initialize Git repository: ${error instanceof Error ? error.message : String(error)}`,
+      `初始化 Git 仓库失败：${error instanceof Error ? error.message : String(error)}`,
       'context_store_git_init_failed',
       {
         target: 'context_store.git',
-        fix: 'Install Git or rerun setup with --no-init-git.',
+        fix: '请安装 Git 或使用 --no-init-git 重新运行设置。',
       }
     );
   }
@@ -271,7 +271,7 @@ function expandUserPath(inputPath: string): string {
 
 function resolveSetupRoot(id: string, inputPath: string | undefined): string {
   if (inputPath !== undefined && inputPath.trim().length === 0) {
-    throw new ContextStoreError('Pass a non-empty --path value.', 'context_store_path_required', {
+    throw new ContextStoreError('请传递非空的 --path 值。', 'context_store_path_required', {
       target: 'context_store.root',
       fix: `openspec context-store setup ${id} --path /path/to/context-store`,
     });
@@ -286,7 +286,7 @@ function resolveSetupRoot(id: string, inputPath: string | undefined): string {
 
 function resolveRegisterRoot(inputPath: string | undefined): string {
   if (inputPath === undefined || inputPath.trim().length === 0) {
-    throw new ContextStoreError('Pass a context store path.', 'context_store_path_required', {
+    throw new ContextStoreError('请传递上下文存储路径。', 'context_store_path_required', {
       target: 'context_store.root',
       fix: 'openspec context-store register /path/to/context-store',
     });
@@ -331,17 +331,16 @@ async function prepareSetupPlan(
 
   if (kind === 'file' || kind === 'other') {
     throw new ContextStoreError(
-      `Context store setup path is not a directory: ${storeRoot}`,
+      `上下文存储设置路径不是一个目录：${storeRoot}`,
       'context_store_setup_path_not_directory',
       {
         target: 'context_store.root',
-        fix: 'Choose an empty directory or omit --path to use the managed OpenSpec context-store location.',
+        fix: '请选择一个空目录，或省略 --path 以使用托管的 OpenSpec 上下文存储位置。',
       }
     );
   }
 
-  // Context stores may be Git-backed, but creating one inside an implementation
-  // repo is almost always an accidental nested-repo setup.
+  // 上下文存储可以基于 Git，但在实施仓库内创建几乎总是意外的嵌套仓库设置。
   await assertSetupPathIsNotNestedInGitRepo(storeRoot, {
     allowInsideGitRepository: input.allowInsideGitRepository,
   });
@@ -355,21 +354,21 @@ async function prepareSetupPlan(
     if (metadata) {
       if (metadata.id !== id) {
         throw new ContextStoreError(
-          `Context store metadata id '${metadata.id}' does not match requested id '${id}'.`,
+          `上下文存储元数据 ID '${metadata.id}' 与请求的 ID '${id}' 不匹配。`,
           'context_store_metadata_id_mismatch',
           {
             target: 'context_store.metadata',
-            fix: `Use id '${metadata.id}' or choose a different setup path.`,
+            fix: `请使用 ID '${metadata.id}' 或选择其他设置路径。`,
           }
         );
       }
     } else if (!(await isDirectoryEmpty(storeRoot))) {
       throw new ContextStoreError(
-        'Context store setup does not support initializing a non-empty folder yet.',
+        '上下文存储设置目前不支持在非空文件夹中初始化。',
         'context_store_setup_non_empty_directory',
         {
           target: 'context_store.root',
-          fix: 'Create an empty folder or use context-store register for an existing context store.',
+          fix: '请创建一个空文件夹，或对现有上下文存储使用 context-store register。',
         }
       );
     }
@@ -473,22 +472,22 @@ export async function registerExistingContextStore(
 
   if (kind === 'missing') {
     throw new ContextStoreError(
-      `Context store path does not exist: ${storeRoot}`,
+      `上下文存储路径不存在：${storeRoot}`,
       'context_store_path_missing',
       {
         target: 'context_store.root',
-        fix: 'Clone or create the context store folder before registering it.',
+        fix: '请在注册之前先克隆或创建上下文存储文件夹。',
       }
     );
   }
 
   if (kind !== 'directory') {
     throw new ContextStoreError(
-      `Context store path is not a directory: ${storeRoot}`,
+      `上下文存储路径不是一个目录：${storeRoot}`,
       'context_store_path_not_directory',
       {
         target: 'context_store.root',
-        fix: 'Pass an existing context store directory.',
+        fix: '请传递一个已存在的上下文存储目录。',
       }
     );
   }
@@ -498,11 +497,11 @@ export async function registerExistingContextStore(
 
   if (metadata && explicitId !== undefined && metadata.id !== explicitId) {
     throw new ContextStoreError(
-      `Context store metadata id '${metadata.id}' does not match --id '${explicitId}'.`,
+      `上下文存储元数据 ID '${metadata.id}' 与 --id '${explicitId}' 不匹配。`,
       'context_store_metadata_id_mismatch',
       {
         target: 'context_store.id',
-        fix: `Use --id ${metadata.id} or register a different folder.`,
+        fix: `请使用 --id ${metadata.id} 或注册其他文件夹。`,
       }
     );
   }
@@ -587,11 +586,11 @@ async function assertSafeToDeleteContextStoreRoot(storeRoot: string, id: string)
 
   if (kind !== 'directory') {
     throw new ContextStoreError(
-      `Context store path is not a directory: ${storeRoot}`,
+      `上下文存储路径不是一个目录：${storeRoot}`,
       'context_store_remove_path_not_directory',
       {
         target: 'context_store.root',
-        fix: 'Run context-store unregister if you only want to forget this local registry entry.',
+        fix: '如果只想遗忘此本地注册表条目，请运行 context-store unregister。',
       }
     );
   }
@@ -599,22 +598,22 @@ async function assertSafeToDeleteContextStoreRoot(storeRoot: string, id: string)
   const metadata = await readStoreMetadataForOperation(storeRoot);
   if (!metadata) {
     throw new ContextStoreError(
-      'Context store remove refuses to delete a folder without context-store metadata.',
+      '上下文存储移除操作拒绝删除没有上下文存储元数据的文件夹。',
       'context_store_remove_metadata_missing',
       {
         target: 'context_store.metadata',
-        fix: 'Run context-store unregister if you only want to forget this local registry entry.',
+        fix: '如果只想遗忘此本地注册表条目，请运行 context-store unregister。',
       }
     );
   }
 
   if (metadata.id !== id) {
     throw new ContextStoreError(
-      `Context store metadata id '${metadata.id}' does not match requested id '${id}'.`,
+      `上下文存储元数据 ID '${metadata.id}' 与请求的 ID '${id}' 不匹配。`,
       'context_store_metadata_id_mismatch',
       {
         target: 'context_store.metadata',
-        fix: 'Repair the registry or run context-store unregister instead of deleting this folder.',
+        fix: '请修复注册表或运行 context-store unregister，而不是删除此文件夹。',
       }
     );
   }
@@ -639,7 +638,7 @@ export async function removeContextStore(
         diagnostics.push(makeContextStoreDiagnostic(
           'warning',
           'context_store_root_missing',
-          'Context store files were already missing.',
+          '上下文存储文件已经缺失。',
           {
             target: 'context_store.root',
           }
@@ -718,20 +717,20 @@ async function inspectContextStore(entry: {
     diagnostics.push(makeContextStoreDiagnostic(
       'error',
       'context_store_root_missing',
-      'Context store location does not exist.',
+      '上下文存储位置不存在。',
       {
         target: 'context_store.root',
-        fix: `Run openspec context-store register /path/to/${entry.id} --id ${entry.id}.`,
+        fix: `请运行 openspec context-store register /path/to/${entry.id} --id ${entry.id}。`,
       }
     ));
   } else if (kind !== 'directory') {
     diagnostics.push(makeContextStoreDiagnostic(
       'error',
       'context_store_root_not_directory',
-      'Context store location is not a directory.',
+      '上下文存储位置不是一个目录。',
       {
         target: 'context_store.root',
-        fix: 'Register a directory path for this context store.',
+        fix: '请为此上下文存储注册一个目录路径。',
       }
     ));
   } else {
@@ -742,10 +741,10 @@ async function inspectContextStore(entry: {
         diagnostics.push(makeContextStoreDiagnostic(
           'error',
           'context_store_metadata_missing',
-          'Context store metadata is missing.',
+          '上下文存储元数据缺失。',
           {
             target: 'context_store.metadata',
-            fix: `Create ${metadataPath} or rerun context-store register.`,
+            fix: `请创建 ${metadataPath} 或重新运行 context-store register。`,
           }
         ));
       } else if (parsed.id !== entry.id) {
@@ -753,10 +752,10 @@ async function inspectContextStore(entry: {
         diagnostics.push(makeContextStoreDiagnostic(
           'error',
           'context_store_metadata_id_mismatch',
-          `Context store metadata id '${parsed.id}' does not match registry id '${entry.id}'.`,
+          `上下文存储元数据 ID '${parsed.id}' 与注册表 ID '${entry.id}' 不匹配。`,
           {
             target: 'context_store.metadata',
-            fix: 'Repair the local registry or store metadata so the ids match.',
+            fix: '请修复本地注册表或存储元数据，使 ID 匹配。',
           }
         ));
       } else {
@@ -768,7 +767,7 @@ async function inspectContextStore(entry: {
         error,
         'context_store_metadata_invalid',
         'context_store.metadata',
-        `Repair ${metadataPath}.`
+        `请修复 ${metadataPath}。`
       ));
     }
 
@@ -793,9 +792,9 @@ export async function doctorContextStores(id?: string): Promise<ContextStoreDoct
 
   if (!registry) {
     if (selectedId !== undefined) {
-      throw new ContextStoreError(`Unknown context store '${selectedId}'.`, 'context_store_not_found', {
+      throw new ContextStoreError(`未知的上下文存储 '${selectedId}'。`, 'context_store_not_found', {
         target: 'context_store.id',
-        fix: 'Run openspec context-store list to see registered stores.',
+        fix: '请运行 openspec context-store list 查看已注册的存储。',
       });
     }
 
@@ -808,9 +807,9 @@ export async function doctorContextStores(id?: string): Promise<ContextStoreDoct
     : entries;
 
   if (selectedId && selected.length === 0) {
-    throw new ContextStoreError(`Unknown context store '${selectedId}'.`, 'context_store_not_found', {
+    throw new ContextStoreError(`未知的上下文存储 '${selectedId}'。`, 'context_store_not_found', {
       target: 'context_store.id',
-      fix: 'Run openspec context-store list to see registered stores.',
+      fix: '请运行 openspec context-store list 查看已注册的存储。',
     });
   }
 

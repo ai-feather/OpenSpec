@@ -16,17 +16,17 @@ export const WORKSPACE_GUIDANCE_END_MARKER = '<!-- OPENSPEC:WORKSPACE-GUIDANCE:E
 export const WORKSPACE_OPEN_ROOT_FOLDER_LABEL = 'OpenSpec workspace';
 export const WORKSPACE_OPEN_INITIATIVE_FOLDER_LABEL = 'Initiative context';
 
-export const WORKSPACE_GUIDANCE_BODY = `# OpenSpec Workspace Guidance
+export const WORKSPACE_GUIDANCE_BODY = `# OpenSpec 工作区指引
 
-This directory is an OpenSpec workspace: a local working view over context stores, initiatives, repos, and folders.
+此目录是一个 OpenSpec 工作区：基于上下文存储、计划、仓库和文件夹的本地工作视图。
 
-- Use this workspace to open the local view of coordinated work.
-- Use initiatives for durable cross-team or cross-repo intent, decisions, requirements, and coordination context.
-- Use repo-local OpenSpec changes for implementation plans owned by a repo or team.
-- Use linked repos and folders to inspect context, understand ownership, and make edits in the place that owns the work.
-- Keep workspace-local files focused on local paths, opener state, agent setup, and other machine-specific view state.
-- Use OpenSpec workspace commands instead of hand-editing \`.openspec-workspace/view.yaml\`.
-- If this workspace contains legacy or beta workspace-level planning files, treat them as compatibility context unless the user explicitly asks to use that beta flow.`;
+- 使用此工作区打开协同工作的本地视图。
+- 使用计划承载跨团队或跨仓库的持久化意图、决策、需求和协同上下文。
+- 使用仓库本地的 OpenSpec 变更承载由某个仓库或团队拥有的实施计划。
+- 使用链接的仓库和文件夹检查上下文、了解归属关系，并在拥有该工作的位置进行编辑。
+- 保持工作区本地文件专注于本地路径、打开方式状态、智能体设置及其他机器相关的视图状态。
+- 使用 OpenSpec 工作区命令代替手动编辑 \`.openspec-workspace/view.yaml\`。
+- 如果此工作区包含旧版或 Beta 阶段的工作区级规划文件，请将其视为兼容上下文，除非用户明确要求使用该 Beta 流程。`;
 
 export interface WorkspaceOpenResolvedContext {
   contextStore: {
@@ -81,7 +81,7 @@ async function directoryExists(dirPath: string): Promise<boolean> {
 
 function formatGuidancePathList(items: Array<{ label: string; path: string }>): string {
   if (items.length === 0) {
-    return '- None selected yet.';
+    return '- 尚未选择。';
   }
 
   return items.map((item) => `- ${item.label}: ${item.path}`).join('\n');
@@ -97,11 +97,11 @@ function buildWorkspaceContextGuidance(
     .map(([name, linkPath]) => ({ label: name, path: linkPath }));
 
   if (!viewState.context) {
-    return `## Local View
+    return `## 本地视图
 
-This workspace is not bound to an initiative. It is still a first-class local view over selected repos or folders.
+此工作区未绑定到计划。它仍然是所选仓库或文件夹的一等本地视图。
 
-## Linked Implementation Context
+## 链接的实施上下文
 
 ${formatGuidancePathList(linkedRoots)}`;
   }
@@ -117,29 +117,29 @@ ${formatGuidancePathList(linkedRoots)}`;
     : null;
   const contextLines = resolvedContext
     ? [
-        `- Context store: ${resolvedContext.contextStore.id} (${resolvedContext.contextStore.root})`,
-        `- Initiative: ${resolvedContext.initiative.id} (${resolvedContext.initiative.root})`,
-        `- Initiative title: ${resolvedContext.initiative.title}`,
-        `- Initiative metadata: ${resolvedContext.initiative.metadataPath}`,
-        '- Broader context may exist in the context store, but this workspace opens the selected initiative by default.',
+        `- 上下文存储：${resolvedContext.contextStore.id} (${resolvedContext.contextStore.root})`,
+        `- 计划：${resolvedContext.initiative.id} (${resolvedContext.initiative.root})`,
+        `- 计划标题：${resolvedContext.initiative.title}`,
+        `- 计划元数据：${resolvedContext.initiative.metadataPath}`,
+        '- 更广泛的上下文可能存在于上下文存储中，但此工作区默认打开所选计划。',
       ].join('\n')
     : [
-        `- Context store: ${storedContextStore}`,
-        `- Initiative: ${storedInitiativeId}`,
-        '- Run `openspec workspace open --json` to refresh resolved local paths for this view.',
+        `- 上下文存储：${storedContextStore}`,
+        `- 计划：${storedInitiativeId}`,
+        '- 运行 `openspec workspace open --json` 刷新此视图的已解析本地路径。',
       ].join('\n');
 
-  return `## Selected Initiative Context
+  return `## 所选计划上下文
 
 ${contextLines}
 
-## Advisory Edit Boundaries
+## 建议编辑边界
 
-- Treat initiative and context-store files as shared coordination context.
-- Treat linked repos and folders as local implementation context when the user has selected them.
-- These boundaries are advisory in this OpenSpec version; use judgment and repo ownership when editing.
+- 将计划和上下文存储文件视为共享协同上下文。
+- 当用户已选择链接的仓库和文件夹时，将其视为本地实施上下文。
+- 这些边界在当前 OpenSpec 版本中为建议性边界；编辑时请结合判断和仓库归属。
 
-## Linked Implementation Context
+## 链接的实施上下文
 
 ${formatGuidancePathList(linkedRoots)}`;
 }
@@ -169,7 +169,7 @@ export function applyWorkspaceGuidanceBlock(
 
   if (startIndex !== -1 || endIndex !== -1) {
     if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
-      throw new Error('Invalid OpenSpec workspace guidance marker state in AGENTS.md.');
+      throw new Error('AGENTS.md 中 OpenSpec 工作区指引标记状态无效。');
     }
 
     const before = existingContent.slice(0, startIndex).trimEnd();

@@ -1,7 +1,7 @@
 /**
- * Status Command
+ * Status 命令
  *
- * Displays artifact completion status for a change.
+ * 显示变更的制品完成状态。
  */
 
 import ora from 'ora';
@@ -21,7 +21,7 @@ import {
 } from './shared.js';
 
 // -----------------------------------------------------------------------------
-// Types
+// 类型
 // -----------------------------------------------------------------------------
 
 export interface StatusOptions {
@@ -31,33 +31,33 @@ export interface StatusOptions {
 }
 
 // -----------------------------------------------------------------------------
-// Command Implementation
+// 命令实现
 // -----------------------------------------------------------------------------
 
 export async function statusCommand(options: StatusOptions): Promise<void> {
-  const spinner = options.json ? undefined : ora('Loading change status...').start();
+  const spinner = options.json ? undefined : ora('正在加载变更状态...').start();
 
   try {
     const planningHome = resolveCurrentPlanningHomeSync();
     const projectRoot = planningHome.root;
 
-    // Handle no-changes case gracefully — status is informational,
-    // so "no changes" is a valid state, not an error.
+    // 优雅处理无变更情况 — status 是信息展示类命令，
+    // 因此"无变更"是有效状态，而非错误。
     if (!options.change) {
       const available = await getAvailableChanges(projectRoot, planningHome.changesDir);
       if (available.length === 0) {
         spinner?.stop();
         if (options.json) {
-          console.log(JSON.stringify({ changes: [], message: 'No active changes.' }, null, 2));
+          console.log(JSON.stringify({ changes: [], message: '无活动的变更。' }, null, 2));
           return;
         }
-        console.log('No active changes. Create one with: openspec new change <name>');
+        console.log('无活动的变更。使用 openspec new change <name> 创建一个。');
         return;
       }
-      // Changes exist but --change not provided
+      // 已有变更但未提供 --change
       spinner?.stop();
       throw new Error(
-        `Missing required option --change. Available changes:\n  ${available.join('\n  ')}`
+        `缺少必需的 --change 选项。可用的变更：\n  ${available.join('\n  ')}`
       );
     }
 
@@ -67,12 +67,12 @@ export async function statusCommand(options: StatusOptions): Promise<void> {
       planningHome.changesDir
     );
 
-    // Validate schema if explicitly provided
+    // 若显式提供则校验 Schema
     if (options.schema) {
       validateSchemaExists(options.schema, projectRoot);
     }
 
-    // loadChangeContext will auto-detect schema from metadata if not provided
+    // loadChangeContext 会在未提供时从 metadata 自动检测 Schema
     const context = loadChangeContext(projectRoot, changeName, options.schema, {
       changeDir: getChangeDir(planningHome, changeName),
       planningHome,
@@ -97,19 +97,19 @@ export function printStatusText(status: ChangeStatus): void {
   const doneCount = status.artifacts.filter((a) => a.status === 'done').length;
   const total = status.artifacts.length;
 
-  console.log(`Change: ${status.changeName}`);
-  console.log(`Schema: ${status.schemaName}`);
+  console.log(`变更：${status.changeName}`);
+  console.log(`Schema：${status.schemaName}`);
   if (status.initiative) {
-    console.log(`Initiative: ${status.initiative.store}/${status.initiative.id}`);
+    console.log(`计划：${status.initiative.store}/${status.initiative.id}`);
   }
   if (status.planningHome) {
     const label = status.planningHome.kind === 'workspace'
-      ? `workspace${status.planningHome.workspaceName ? ` (${status.planningHome.workspaceName})` : ''}`
-      : 'repo';
-    console.log(`Planning home: ${label}`);
-    console.log(`Change root: ${status.changeRoot}`);
+      ? `工作区${status.planningHome.workspaceName ? ` (${status.planningHome.workspaceName})` : ''}`
+      : '仓库';
+    console.log(`规划归属：${label}`);
+    console.log(`变更根目录：${status.changeRoot}`);
   }
-  console.log(`Progress: ${doneCount}/${total} artifacts complete`);
+  console.log(`进度：${doneCount}/${total} 个制品已完成`);
   console.log();
 
   for (const artifact of status.artifacts) {
@@ -118,7 +118,7 @@ export function printStatusText(status: ChangeStatus): void {
     let line = `${indicator} ${artifact.id}`;
 
     if (artifact.status === 'blocked' && artifact.missingDeps && artifact.missingDeps.length > 0) {
-      line += color(` (blocked by: ${artifact.missingDeps.join(', ')})`);
+      line += color(`（被阻塞，依赖：${artifact.missingDeps.join('、')}）`);
     }
 
     console.log(line);
@@ -126,6 +126,6 @@ export function printStatusText(status: ChangeStatus): void {
 
   if (status.isComplete) {
     console.log();
-    console.log(chalk.green('All artifacts complete!'));
+    console.log(chalk.green('所有制品已完成！'));
   }
 }

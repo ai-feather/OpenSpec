@@ -1,8 +1,8 @@
 /**
- * Command Adapter Registry
+ * 命令适配器注册表
  *
- * Centralized registry for tool command adapters.
- * Similar pattern to existing SlashCommandRegistry in the codebase.
+ * 工具命令适配器的集中式注册表。
+ * 与代码库中现有的 SlashCommandRegistry 采用相似模式。
  */
 
 import type { ToolCommandAdapter } from './types.js';
@@ -34,12 +34,12 @@ import { roocodeAdapter } from './adapters/roocode.js';
 import { windsurfAdapter } from './adapters/windsurf.js';
 
 /**
- * Registry for looking up tool command adapters.
+ * 用于查找工具命令适配器的注册表。
  */
 export class CommandAdapterRegistry {
   private static adapters: Map<string, ToolCommandAdapter> = new Map();
 
-  // Static initializer - register built-in adapters
+  // 静态初始化块 - 注册内置适配器
   static {
     CommandAdapterRegistry.register(amazonQAdapter);
     CommandAdapterRegistry.register(antigravityAdapter);
@@ -70,34 +70,34 @@ export class CommandAdapterRegistry {
   }
 
   /**
-   * Register a tool command adapter.
-   * @param adapter - The adapter to register
+   * 注册工具命令适配器。
+   * @param adapter - 要注册的适配器
    */
   static register(adapter: ToolCommandAdapter): void {
     CommandAdapterRegistry.adapters.set(adapter.toolId, adapter);
   }
 
   /**
-   * Get an adapter by tool ID.
-   * @param toolId - The tool identifier (e.g., 'claude', 'cursor')
-   * @returns The adapter or undefined if not registered
+   * 根据工具 ID 获取适配器。
+   * @param toolId - 工具标识符（例如：'claude', 'cursor'）
+   * @returns 对应的适配器，如果未注册则返回 undefined
    */
   static get(toolId: string): ToolCommandAdapter | undefined {
     return CommandAdapterRegistry.adapters.get(toolId);
   }
 
   /**
-   * Get all registered adapters.
-   * @returns Array of all registered adapters
+   * 获取所有已注册的适配器。
+   * @returns 所有已注册适配器的数组
    */
   static getAll(): ToolCommandAdapter[] {
     return Array.from(CommandAdapterRegistry.adapters.values());
   }
 
   /**
-   * Check if an adapter is registered for a tool.
-   * @param toolId - The tool identifier
-   * @returns True if an adapter exists
+   * 检查某个工具是否已注册适配器。
+   * @param toolId - 工具标识符
+   * @returns 如果存在对应的适配器则返回 true
    */
   static has(toolId: string): boolean {
     return CommandAdapterRegistry.adapters.has(toolId);

@@ -10,7 +10,7 @@ import { PowerShellInstaller } from './installers/powershell-installer.js';
 import { SupportedShell } from '../../utils/shell-detection.js';
 
 /**
- * Common installation result interface
+ * 通用安装结果接口
  */
 export interface InstallationResult {
   success: boolean;
@@ -19,7 +19,7 @@ export interface InstallationResult {
   message: string;
   instructions?: string[];
   warnings?: string[];
-  // Shell-specific optional fields
+  // Shell 特定的可选字段
   isOhMyZsh?: boolean;
   zshrcConfigured?: boolean;
   bashrcConfigured?: boolean;
@@ -27,7 +27,7 @@ export interface InstallationResult {
 }
 
 /**
- * Interface for completion installers
+ * 自动补全安装程序接口
  */
 export interface CompletionInstaller {
   install(script: string): Promise<InstallationResult>;
@@ -35,18 +35,18 @@ export interface CompletionInstaller {
 }
 
 /**
- * Factory for creating completion generators and installers
- * This design makes it easy to add support for additional shells
+ * 用于创建自动补全生成器和安装程序的工厂
+ * 这种设计使得添加对其他 shell 的支持变得容易
  */
 export class CompletionFactory {
   private static readonly SUPPORTED_SHELLS: SupportedShell[] = ['zsh', 'bash', 'fish', 'powershell'];
 
   /**
-   * Create a completion generator for the specified shell
+   * 为指定的 shell 创建自动补全生成器
    *
-   * @param shell - The target shell
-   * @returns CompletionGenerator instance
-   * @throws Error if shell is not supported
+   * @param shell - 目标 shell
+   * @returns CompletionGenerator 实例
+   * @throws Error 如果 shell 不受支持
    */
   static createGenerator(shell: SupportedShell): CompletionGenerator {
     switch (shell) {
@@ -59,16 +59,16 @@ export class CompletionFactory {
       case 'powershell':
         return new PowerShellGenerator();
       default:
-        throw new Error(`Unsupported shell: ${shell}`);
+        throw new Error(`不支持的 shell: ${shell}`);
     }
   }
 
   /**
-   * Create a completion installer for the specified shell
+   * 为指定的 shell 创建自动补全安装程序
    *
-   * @param shell - The target shell
-   * @returns CompletionInstaller instance
-   * @throws Error if shell is not supported
+   * @param shell - 目标 shell
+   * @returns CompletionInstaller 实例
+   * @throws Error 如果 shell 不受支持
    */
   static createInstaller(shell: SupportedShell): CompletionInstaller {
     switch (shell) {
@@ -81,24 +81,24 @@ export class CompletionFactory {
       case 'powershell':
         return new PowerShellInstaller();
       default:
-        throw new Error(`Unsupported shell: ${shell}`);
+        throw new Error(`不支持的 shell: ${shell}`);
     }
   }
 
   /**
-   * Check if a shell is supported
+   * 检查 shell 是否受支持
    *
-   * @param shell - The shell to check
-   * @returns true if the shell is supported
+   * @param shell - 要检查的 shell
+   * @returns 如果 shell 受支持则返回 true
    */
   static isSupported(shell: string): shell is SupportedShell {
     return this.SUPPORTED_SHELLS.includes(shell as SupportedShell);
   }
 
   /**
-   * Get list of all supported shells
+   * 获取所有受支持的 shell 列表
    *
-   * @returns Array of supported shell names
+   * @returns 受支持的 shell 名称数组
    */
   static getSupportedShells(): SupportedShell[] {
     return [...this.SUPPORTED_SHELLS];

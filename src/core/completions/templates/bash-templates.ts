@@ -1,9 +1,9 @@
 /**
- * Static template strings for Bash completion scripts.
- * These are Bash-specific helper functions that never change.
+ * Bash 自动补全脚本的静态模板字符串。
+ * 这些是 Bash 特定的辅助函数，永远不会改变。
  */
 
-export const BASH_DYNAMIC_HELPERS = `# Dynamic completion helpers
+export const BASH_DYNAMIC_HELPERS = `# 动态补全辅助函数
 
 _openspec_complete_changes() {
   local changes

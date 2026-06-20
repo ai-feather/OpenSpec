@@ -1,5 +1,6 @@
 import chalk from 'chalk';
 
+// 工作区提示主题（用于 inquirer 的样式配置）
 export const workspacePromptTheme = {
   prefix: '',
   style: {
@@ -13,6 +14,7 @@ export const workspacePromptTheme = {
   },
 };
 
+// 工作区选择主题（带光标图标和按键帮助提示）
 export const workspaceSelectTheme = {
   ...workspacePromptTheme,
   icon: {

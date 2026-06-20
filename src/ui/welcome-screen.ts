@@ -1,40 +1,40 @@
 /**
- * Animated welcome screen for the experimental artifact workflow setup.
- * Shows side-by-side layout with animated ASCII art on left and welcome text on right.
+ * 实验性制品工作流设置的动画欢迎界面。
+ * 显示并排布局，左侧为动画 ASCII 艺术，右侧为欢迎文本。
  */
 
 import chalk from 'chalk';
 import { WELCOME_ANIMATION } from './ascii-patterns.js';
 
-// Minimum terminal width for side-by-side layout
+// 并排布局的最小终端宽度
 const MIN_WIDTH = 60;
 
-// Width of the ASCII art column (with padding)
+// ASCII 艺术列的宽度（带填充）
 const ART_COLUMN_WIDTH = 24;
 
 /**
- * Welcome text content (right column)
+ * 欢迎文本内容（右列）
  */
 function getWelcomeText(): string[] {
   return [
-    chalk.white.bold('Welcome to OpenSpec'),
-    chalk.dim('A lightweight spec-driven framework'),
+    chalk.white.bold('欢迎使用 OpenSpec'),
+    chalk.dim('一个轻量级的规格驱动框架'),
     '',
-    chalk.white('This setup will configure:'),
-    chalk.dim('  • Agent Skills for AI tools'),
-    chalk.dim('  • /opsx:* slash commands'),
+    chalk.white('此设置将配置：'),
+    chalk.dim('  • 为 AI 工具提供智能体技能'),
+    chalk.dim('  • /opsx:* 斜杠命令'),
     '',
-    chalk.white('Quick start after setup:'),
-    `  ${chalk.yellow('/opsx:new')}      ${chalk.dim('Create a change')}`,
-    `  ${chalk.yellow('/opsx:continue')} ${chalk.dim('Next artifact')}`,
-    `  ${chalk.yellow('/opsx:apply')}    ${chalk.dim('Implement tasks')}`,
+    chalk.white('设置后的快速开始：'),
+    `  ${chalk.yellow('/opsx:new')}      ${chalk.dim('创建变更')}`,
+    `  ${chalk.yellow('/opsx:continue')} ${chalk.dim('下一个制品')}`,
+    `  ${chalk.yellow('/opsx:apply')}    ${chalk.dim('实现任务')}`,
     '',
-    chalk.cyan('Press Enter to select tools...'),
+    chalk.cyan('按回车键选择工具...'),
   ];
 }
 
 /**
- * Renders a single frame with side-by-side layout
+ * 渲染单帧并排布局
  */
 function renderFrame(artLines: string[], textLines: string[]): string {
   const maxLines = Math.max(artLines.length, textLines.length);
@@ -44,13 +44,13 @@ function renderFrame(artLines: string[], textLines: string[]): string {
     const artLine = artLines[i] || '';
     const textLine = textLines[i] || '';
 
-    // Pad the art column to fixed width
+    // 将艺术列填充到固定宽度
     const paddedArt = artLine.padEnd(ART_COLUMN_WIDTH);
 
-    // Color the ASCII art with cyan for visual appeal
+    // 为 ASCII 艺术着色，使用青色以增加视觉吸引力
     const coloredArt = chalk.cyan(paddedArt);
 
-    // Clear line before writing to prevent residual characters
+    // 在写入前清除行以防止残留字符
     lines.push(`\x1b[2K${coloredArt}${textLine}`);
   }
 
@@ -58,16 +58,16 @@ function renderFrame(artLines: string[], textLines: string[]): string {
 }
 
 /**
- * Checks if the terminal supports animation
+ * 检查终端是否支持动画
  */
 function canAnimate(): boolean {
-  // Must be TTY
+  // 必须是 TTY
   if (!process.stdout.isTTY) return false;
 
-  // Respect NO_COLOR
+  // 尊重 NO_COLOR
   if (process.env.NO_COLOR) return false;
 
-  // Check terminal width
+  // 检查终端宽度
   const columns = process.stdout.columns || 80;
   if (columns < MIN_WIDTH) return false;
 
@@ -75,13 +75,13 @@ function canAnimate(): boolean {
 }
 
 /**
- * Wait for Enter key press
+ * 等待回车键按下
  */
 function waitForEnter(): Promise<void> {
   return new Promise((resolve) => {
     const { stdin } = process;
 
-    // Handle non-TTY gracefully
+    // 优雅处理非 TTY
     if (!stdin.isTTY) {
       resolve();
       return;
@@ -94,14 +94,14 @@ function waitForEnter(): Promise<void> {
     const onData = (data: Buffer): void => {
       const char = data.toString();
 
-      // Enter key or Ctrl+C
-      if (char === '\r' || char === '\n' || char === '\u0003') {
+      // 回车键或 Ctrl+C
+      if (char === '\r' || char === '\n' || char === '') {
         stdin.removeListener('data', onData);
         stdin.setRawMode(wasRaw);
         stdin.pause();
 
-        // Handle Ctrl+C
-        if (char === '\u0003') {
+        // 处理 Ctrl+C
+        if (char === '') {
           process.stdout.write('\n');
           process.exit(0);
         }
@@ -115,15 +115,15 @@ function waitForEnter(): Promise<void> {
 }
 
 /**
- * Shows the animated welcome screen.
- * Returns when user presses Enter.
+ * 显示动画欢迎界面。
+ * 用户按下回车键时返回。
  */
 export async function showWelcomeScreen(): Promise<void> {
   const textLines = getWelcomeText();
 
   if (!canAnimate()) {
-    // Fallback: show static welcome
-    const frame = WELCOME_ANIMATION.frames[3]; // Peak frame
+    // 回退：显示静态欢迎
+    const frame = WELCOME_ANIMATION.frames[3]; // 峰值帧
     process.stdout.write('\n' + renderFrame(frame, textLines) + '\n\n');
     return;
   }
@@ -132,46 +132,46 @@ export async function showWelcomeScreen(): Promise<void> {
   let running = true;
   let isFirstRender = true;
 
-  // Content height for cursor movement between frames
+  // 用于帧之间光标移动的内容高度
   const numContentLines = Math.max(WELCOME_ANIMATION.frames[0].length, textLines.length);
-  const frameHeight = numContentLines + 1; // internal newlines (11) + trailing newlines (2) = 13
+  const frameHeight = numContentLines + 1; // 内部换行符 (11) + 尾随换行符 (2) = 13
 
-  // Total height including initial newline (for cleanup)
+  // 包括初始换行符的总高度（用于清理）
   const totalHeight = frameHeight + 1; // 14
 
-  // Initial render
+  // 初始渲染
   process.stdout.write('\n');
 
-  // Animation loop
+  // 动画循环
   const interval = setInterval(() => {
     if (!running) return;
 
     const frame = WELCOME_ANIMATION.frames[frameIndex];
 
-    // Move cursor up to overwrite previous frame (always after first render)
+    // 向上移动光标以覆盖上一帧（始终在首次渲染之后）
     if (!isFirstRender) {
       process.stdout.write(`\x1b[${frameHeight}A`);
     }
     isFirstRender = false;
 
-    // Render current frame
+    // 渲染当前帧
     process.stdout.write(renderFrame(frame, textLines) + '\n\n');
 
-    // Advance to next frame
+    // 前进到下一帧
     frameIndex = (frameIndex + 1) % WELCOME_ANIMATION.frames.length;
   }, WELCOME_ANIMATION.interval);
 
-  // Wait for Enter
+  // 等待回车
   await waitForEnter();
 
-  // Stop animation
+  // 停止动画
   running = false;
   clearInterval(interval);
 
-  // Clear the welcome screen and move on
+  // 清除欢迎界面并继续
   process.stdout.write(`\x1b[${totalHeight}A`);
   for (let i = 0; i < totalHeight; i++) {
-    process.stdout.write('\x1b[2K\n'); // Clear line
+    process.stdout.write('\x1b[2K\n'); // 清除行
   }
-  process.stdout.write(`\x1b[${totalHeight}A`); // Move back up
+  process.stdout.write(`\x1b[${totalHeight}A`); // 移回顶部
 }

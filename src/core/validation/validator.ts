@@ -27,19 +27,19 @@ export class Validator {
     try {
       const content = readFileSync(filePath, 'utf-8');
       const parser = new MarkdownParser(content);
-      
+
       const spec = parser.parseSpec(specName);
-      
+
       const result = SpecSchema.safeParse(spec);
-      
+
       if (!result.success) {
         issues.push(...this.convertZodErrors(result.error));
       }
-      
+
       issues.push(...this.applySpecRules(spec, content));
-      
+
     } catch (error) {
-      const baseMessage = error instanceof Error ? error.message : 'Unknown error';
+      const baseMessage = error instanceof Error ? error.message : '未知错误';
       const enriched = this.enrichTopLevelError(specName, baseMessage);
       issues.push({
         level: 'ERROR',
@@ -47,12 +47,12 @@ export class Validator {
         message: enriched,
       });
     }
-    
+
     return this.createReport(issues);
   }
 
   /**
-   * Validate spec content from a string (used for pre-write validation of rebuilt specs)
+   * 从字符串校验规格内容（用于重建规格后的写前校验）
    */
   async validateSpecContent(specName: string, content: string): Promise<ValidationReport> {
     const issues: ValidationIssue[] = [];
@@ -65,7 +65,7 @@ export class Validator {
       }
       issues.push(...this.applySpecRules(spec, content));
     } catch (error) {
-      const baseMessage = error instanceof Error ? error.message : 'Unknown error';
+      const baseMessage = error instanceof Error ? error.message : '未知错误';
       const enriched = this.enrichTopLevelError(specName, baseMessage);
       issues.push({ level: 'ERROR', path: 'file', message: enriched });
     }
@@ -79,19 +79,19 @@ export class Validator {
       const content = readFileSync(filePath, 'utf-8');
       const changeDir = path.dirname(filePath);
       const parser = new ChangeParser(content, changeDir);
-      
+
       const change = await parser.parseChangeWithDeltas(changeName);
-      
+
       const result = ChangeSchema.safeParse(change);
-      
+
       if (!result.success) {
         issues.push(...this.convertZodErrors(result.error));
       }
-      
+
       issues.push(...this.applyChangeRules(change, content));
-      
+
     } catch (error) {
-      const baseMessage = error instanceof Error ? error.message : 'Unknown error';
+      const baseMessage = error instanceof Error ? error.message : '未知错误';
       const enriched = this.enrichTopLevelError(changeName, baseMessage);
       issues.push({
         level: 'ERROR',
@@ -99,18 +99,18 @@ export class Validator {
         message: enriched,
       });
     }
-    
+
     return this.createReport(issues);
   }
 
   /**
-   * Validate delta-formatted spec files under a change directory.
-   * Enforces:
-   * - At least one delta across all files
-   * - ADDED/MODIFIED: each requirement has SHALL/MUST and at least one scenario
-   * - REMOVED: names only; no scenario/description required
-   * - RENAMED: pairs well-formed
-   * - No duplicates within sections; no cross-section conflicts per spec
+   * 校验变更目录下的增量格式规格文件。
+   * 强制执行：
+   * - 所有文件中至少存在一个增量
+   * - ADDED/MODIFIED：每个需求包含 SHALL/MUST 且至少有一个场景
+   * - REMOVED：仅列出名称；不要求场景/描述
+   * - RENAMED：对成对形式良好
+   * - 各章节内无重复；每个规格内无跨章节冲突
    */
   async validateChangeDeltaSpecs(changeDir: string): Promise<ValidationReport> {
     const issues: ValidationIssue[] = [];
@@ -152,117 +152,117 @@ export class Validator {
         const renamedFrom = new Set<string>();
         const renamedTo = new Set<string>();
 
-        // Validate ADDED
+        // 校验 ADDED
         for (const block of plan.added) {
           const key = normalizeRequirementName(block.name);
           totalDeltas++;
           if (addedNames.has(key)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Duplicate requirement in ADDED: "${block.name}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `ADDED 中存在重复需求："${block.name}"` });
           } else {
             addedNames.add(key);
           }
           const requirementText = this.extractRequirementText(block.raw);
           if (!requirementText) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `ADDED "${block.name}" is missing requirement text` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `ADDED "${block.name}" 缺少需求文本` });
           } else if (!this.containsShallOrMust(requirementText)) {
             issues.push({ level: 'ERROR', path: entryPath, message: this.buildMissingShallOrMustMessage('ADDED', block.name) });
           }
           const scenarioCount = this.countScenarios(block.raw);
           if (scenarioCount < 1) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `ADDED "${block.name}" must include at least one scenario` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `ADDED "${block.name}" 必须至少包含一个场景` });
           }
         }
 
-        // Validate MODIFIED
+        // 校验 MODIFIED
         for (const block of plan.modified) {
           const key = normalizeRequirementName(block.name);
           totalDeltas++;
           if (modifiedNames.has(key)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Duplicate requirement in MODIFIED: "${block.name}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED 中存在重复需求："${block.name}"` });
           } else {
             modifiedNames.add(key);
           }
           const requirementText = this.extractRequirementText(block.raw);
           if (!requirementText) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED "${block.name}" is missing requirement text` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED "${block.name}" 缺少需求文本` });
           } else if (!this.containsShallOrMust(requirementText)) {
             issues.push({ level: 'ERROR', path: entryPath, message: this.buildMissingShallOrMustMessage('MODIFIED', block.name) });
           }
           const scenarioCount = this.countScenarios(block.raw);
           if (scenarioCount < 1) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED "${block.name}" must include at least one scenario` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED "${block.name}" 必须至少包含一个场景` });
           }
         }
 
-        // Validate REMOVED (names only)
+        // 校验 REMOVED（仅名称）
         for (const name of plan.removed) {
           const key = normalizeRequirementName(name);
           totalDeltas++;
           if (removedNames.has(key)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Duplicate requirement in REMOVED: "${name}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `REMOVED 中存在重复需求："${name}"` });
           } else {
             removedNames.add(key);
           }
         }
 
-        // Validate RENAMED pairs
+        // 校验 RENAMED 对
         for (const { from, to } of plan.renamed) {
           const fromKey = normalizeRequirementName(from);
           const toKey = normalizeRequirementName(to);
           totalDeltas++;
           if (renamedFrom.has(fromKey)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Duplicate FROM in RENAMED: "${from}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `RENAMED 中存在重复 FROM："${from}"` });
           } else {
             renamedFrom.add(fromKey);
           }
           if (renamedTo.has(toKey)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Duplicate TO in RENAMED: "${to}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `RENAMED 中存在重复 TO："${to}"` });
           } else {
             renamedTo.add(toKey);
           }
         }
 
-        // Cross-section conflicts (within the same spec file)
+        // 跨章节冲突（在同一规格文件内）
         for (const n of modifiedNames) {
           if (removedNames.has(n)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Requirement present in both MODIFIED and REMOVED: "${n}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `需求同时出现在 MODIFIED 与 REMOVED 中："${n}"` });
           }
           if (addedNames.has(n)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Requirement present in both MODIFIED and ADDED: "${n}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `需求同时出现在 MODIFIED 与 ADDED 中："${n}"` });
           }
         }
         for (const n of addedNames) {
           if (removedNames.has(n)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `Requirement present in both ADDED and REMOVED: "${n}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `需求同时出现在 ADDED 与 REMOVED 中："${n}"` });
           }
         }
         for (const { from, to } of plan.renamed) {
           const fromKey = normalizeRequirementName(from);
           const toKey = normalizeRequirementName(to);
           if (modifiedNames.has(fromKey)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED references old name from RENAMED. Use new header for "${to}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `MODIFIED 引用了 RENAMED 的旧名称。请使用 "${to}" 的新标题` });
           }
           if (addedNames.has(toKey)) {
-            issues.push({ level: 'ERROR', path: entryPath, message: `RENAMED TO collides with ADDED for "${to}"` });
+            issues.push({ level: 'ERROR', path: entryPath, message: `RENAMED TO 与 ADDED 冲突，针对 "${to}"` });
           }
         }
       }
     } catch {
-      // If no specs dir, treat as no deltas
+      // 若不存在 specs 目录，视为无增量
     }
 
     for (const { path: specPath, sections } of emptySectionSpecs) {
       issues.push({
         level: 'ERROR',
         path: specPath,
-        message: `Delta sections ${this.formatSectionList(sections)} were found, but no requirement entries parsed. Ensure each section includes at least one "### Requirement:" block (REMOVED may use bullet list syntax).`,
+        message: `已找到增量章节 ${this.formatSectionList(sections)}，但未解析出任何需求条目。请确保每个章节至少包含一个 "### Requirement:" 块（REMOVED 可使用项目符号列表语法）。`,
       });
     }
     for (const path of missingHeaderSpecs) {
       issues.push({
         level: 'ERROR',
         path,
-        message: 'No delta sections found. Add headers such as "## ADDED Requirements" or move non-delta notes outside specs/.',
+        message: '未找到任何增量章节。请添加例如 "## ADDED Requirements" 的标题，或将非增量笔记移出 specs/。',
       });
     }
 
@@ -298,7 +298,7 @@ export class Validator {
         message: structuralIssue.message,
       });
     }
-    
+
     if (spec.overview.length < MIN_PURPOSE_LENGTH) {
       issues.push({
         level: 'WARNING',
@@ -306,7 +306,7 @@ export class Validator {
         message: VALIDATION_MESSAGES.PURPOSE_TOO_BRIEF,
       });
     }
-    
+
     spec.requirements.forEach((req, index) => {
       if (req.text.length > MAX_REQUIREMENT_TEXT_LENGTH) {
         issues.push({
@@ -315,7 +315,7 @@ export class Validator {
           message: VALIDATION_MESSAGES.REQUIREMENT_TOO_LONG,
         });
       }
-      
+
       if (req.scenarios.length === 0) {
         issues.push({
           level: 'WARNING',
@@ -324,15 +324,15 @@ export class Validator {
         });
       }
     });
-    
+
     return issues;
   }
 
   private applyChangeRules(change: Change, content: string): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    
+
     const MIN_DELTA_DESCRIPTION_LENGTH = 10;
-    
+
     change.deltas.forEach((delta, index) => {
       if (!delta.description || delta.description.length < MIN_DELTA_DESCRIPTION_LENGTH) {
         issues.push({
@@ -341,8 +341,8 @@ export class Validator {
           message: VALIDATION_MESSAGES.DELTA_DESCRIPTION_TOO_BRIEF,
         });
       }
-      
-      if ((delta.operation === 'ADDED' || delta.operation === 'MODIFIED') && 
+
+      if ((delta.operation === 'ADDED' || delta.operation === 'MODIFIED') &&
           (!delta.requirements || delta.requirements.length === 0)) {
         issues.push({
           level: 'WARNING',
@@ -351,7 +351,7 @@ export class Validator {
         });
       }
     });
-    
+
     return issues;
   }
 
@@ -360,10 +360,10 @@ export class Validator {
     if (msg === VALIDATION_MESSAGES.CHANGE_NO_DELTAS) {
       return `${msg}. ${VALIDATION_MESSAGES.GUIDE_NO_DELTAS}`;
     }
-    if (msg.includes('Spec must have a Purpose section') || msg.includes('Spec must have a Requirements section')) {
+    if (msg.includes('规格必须包含 Purpose 章节') || msg.includes('规格必须包含 Requirements 章节')) {
       return `${msg}. ${VALIDATION_MESSAGES.GUIDE_MISSING_SPEC_SECTIONS}`;
     }
-    if (msg.includes('Change must have a Why section') || msg.includes('Change must have a What Changes section')) {
+    if (msg.includes('变更必须包含 Why 章节') || msg.includes('变更必须包含 What Changes 章节')) {
       return `${msg}. ${VALIDATION_MESSAGES.GUIDE_MISSING_CHANGE_SECTIONS}`;
     }
     return msg;
@@ -372,8 +372,8 @@ export class Validator {
   private extractNameFromPath(filePath: string): string {
     const normalizedPath = FileSystemUtils.toPosixPath(filePath);
     const parts = normalizedPath.split('/');
-    
-    // Look for the directory name after 'specs' or 'changes'
+
+    // 查找 'specs' 或 'changes' 目录后的目录名
     for (let i = parts.length - 1; i >= 0; i--) {
       if (parts[i] === 'specs' || parts[i] === 'changes') {
         if (i < parts.length - 1) {
@@ -381,8 +381,8 @@ export class Validator {
         }
       }
     }
-    
-    // Fallback to filename without extension if not in expected structure
+
+    // 若不在期望结构中，则回退为不带扩展名的文件名
     const fileName = parts[parts.length - 1] ?? '';
     const dotIndex = fileName.lastIndexOf('.');
     return dotIndex > 0 ? fileName.slice(0, dotIndex) : fileName;
@@ -392,11 +392,11 @@ export class Validator {
     const errors = issues.filter(i => i.level === 'ERROR').length;
     const warnings = issues.filter(i => i.level === 'WARNING').length;
     const info = issues.filter(i => i.level === 'INFO').length;
-    
-    const valid = this.strictMode 
+
+    const valid = this.strictMode
       ? errors === 0 && warnings === 0
       : errors === 0;
-    
+
     return {
       valid,
       issues,
@@ -414,29 +414,29 @@ export class Validator {
 
   private extractRequirementText(blockRaw: string): string | undefined {
     const lines = blockRaw.split('\n');
-    // Skip header line (index 0)
+    // 跳过标题行（索引 0）
     let i = 1;
 
-    // Find the first substantial text line, skipping metadata and blank lines
+    // 找到首个实质性文本行，跳过元数据与空行
     for (; i < lines.length; i++) {
       const line = lines[i];
 
-      // Stop at scenario headers
+      // 遇到场景标题时停止
       if (/^####\s+/.test(line)) break;
 
       const trimmed = line.trim();
 
-      // Skip blank lines
+      // 跳过空行
       if (trimmed.length === 0) continue;
 
-      // Skip metadata lines (lines starting with ** like **ID**, **Priority**, etc.)
+      // 跳过元数据行（以 ** 开头的行，例如 **ID**、**Priority** 等）
       if (/^\*\*[^*]+\*\*:/.test(trimmed)) continue;
 
-      // Found first non-metadata, non-blank line - this is the requirement text
+      // 找到首个非元数据、非空行 - 即为需求文本
       return trimmed;
     }
 
-    // No requirement text found
+    // 未找到需求文本
     return undefined;
   }
 
@@ -445,19 +445,19 @@ export class Validator {
   }
 
   /**
-   * Build an error message for a requirement block whose body lacks SHALL/MUST.
+   * 为缺少 SHALL/MUST 的需求块构建错误消息。
    *
-   * When the SHALL/MUST keyword already appears in the requirement header (e.g.
-   * `### Requirement: The system SHALL ...`) the original generic error
-   * ("must contain SHALL or MUST") is confusing because the keyword is visibly
-   * present in the spec. Per the OpenSpec conventions the keyword has to live
-   * on the requirement body line (the line right after the header), so we point
-   * the author at that exact fix when the keyword is found in the header only.
+   * 当 SHALL/MUST 关键字已出现在需求标题中（例如
+   * `### Requirement: The system SHALL ...`），原始的通用错误消息
+   * （"必须包含 SHALL 或 MUST"）会造成困惑，因为关键字已在规格中可见。
+   * 根据 OpenSpec 的约定，关键字必须出现在需求正文行
+   * （紧跟标题之后的那一行），因此当关键字仅出现在标题中时，
+   * 我们应明确指引作者进行该修正。
    */
   private buildMissingShallOrMustMessage(action: 'ADDED' | 'MODIFIED', blockName: string): string {
-    const base = `${action} "${blockName}" must contain SHALL or MUST`;
+    const base = `${action} "${blockName}" 必须包含 SHALL 或 MUST`;
     if (this.containsShallOrMust(blockName)) {
-      return `${base} in the requirement body, not only in the header. Move the SHALL/MUST statement to the line immediately after the "### Requirement: ..." header.`;
+      return `${base}，且不仅出现在标题中。请将 SHALL/MUST 陈述移至紧接 "### Requirement: ..." 标题之后的那一行。`;
     }
     return base;
   }
@@ -472,6 +472,6 @@ export class Validator {
     if (sections.length === 1) return sections[0];
     const head = sections.slice(0, -1);
     const last = sections[sections.length - 1];
-    return `${head.join(', ')} and ${last}`;
+    return `${head.join(', ')} 与 ${last}`;
   }
 }

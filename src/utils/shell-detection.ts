@@ -1,25 +1,25 @@
 /**
- * Supported shell types for completion generation
+ * 支持的 Shell 类型，用于自动补全生成
  */
 export type SupportedShell = 'zsh' | 'bash' | 'fish' | 'powershell';
 
 /**
- * Result of shell detection
+ * Shell 检测的结果
  */
 export interface ShellDetectionResult {
-  /** The detected shell if supported, otherwise undefined */
+  /** 如果支持则检测到的 Shell，否则为 undefined */
   shell: SupportedShell | undefined;
-  /** The raw shell name detected (even if unsupported), or undefined if nothing detected */
+  /** 检测到的原始 Shell 名称（即使不支持），如果未检测到则为 undefined */
   detected: string | undefined;
 }
 
 /**
- * Detects the current user's shell based on environment variables
+ * 基于环境变量检测当前用户的 Shell
  *
- * @returns Detection result with supported shell and raw detected name
+ * @returns 包含支持的 Shell 和原始检测名称的检测结果
  */
 export function detectShell(): ShellDetectionResult {
-  // Try SHELL environment variable first (Unix-like systems)
+  // 首先尝试 SHELL 环境变量（类 Unix 系统）
   const shellPath = process.env.SHELL;
 
   if (shellPath) {
@@ -35,24 +35,24 @@ export function detectShell(): ShellDetectionResult {
       return { shell: 'fish', detected: 'fish' };
     }
 
-    // Shell detected but not supported
-    // Extract shell name from path (e.g., /bin/tcsh -> tcsh)
+    // 检测到 Shell 但不支持
+    // 从路径中提取 Shell 名称（例如，/bin/tcsh -> tcsh）
     const match = shellPath.match(/\/([^/]+)$/);
     const detectedName = match ? match[1] : shellPath;
     return { shell: undefined, detected: detectedName };
   }
 
-  // Check for PowerShell on Windows
-  // PSModulePath is a reliable PowerShell-specific environment variable
+  // 检查 Windows 上的 PowerShell
+  // PSModulePath 是一个可靠的 PowerShell 特定环境变量
   if (process.env.PSModulePath || process.platform === 'win32') {
     const comspec = process.env.COMSPEC?.toLowerCase();
 
-    // If PSModulePath exists, we're definitely in PowerShell
+    // 如果 PSModulePath 存在，我们肯定在 PowerShell 中
     if (process.env.PSModulePath) {
       return { shell: 'powershell', detected: 'powershell' };
     }
 
-    // On Windows without PSModulePath, we might be in cmd.exe
+    // 在 Windows 上没有 PSModulePath，我们可能在 cmd.exe 中
     if (comspec?.includes('cmd.exe')) {
       return { shell: undefined, detected: 'cmd.exe' };
     }

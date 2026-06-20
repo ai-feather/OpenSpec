@@ -5,8 +5,8 @@ import os from 'os';
 const require = createRequire(import.meta.url);
 
 /**
- * Check if gh CLI is installed and available in PATH
- * Uses platform-appropriate command: 'where' on Windows, 'which' on Unix/macOS
+ * 检查 gh CLI 是否已安装并在 PATH 中可用
+ * 使用平台适配命令：Windows 上使用 'where'，Unix/macOS 上使用 'which'
  */
 function isGhInstalled(): boolean {
   try {
@@ -19,7 +19,7 @@ function isGhInstalled(): boolean {
 }
 
 /**
- * Check if gh CLI is authenticated
+ * 检查 gh CLI 是否已认证
  */
 function isGhAuthenticated(): boolean {
   try {
@@ -31,7 +31,7 @@ function isGhAuthenticated(): boolean {
 }
 
 /**
- * Get OpenSpec version from package.json
+ * 从 package.json 获取 OpenSpec 版本
  */
 function getVersion(): string {
   try {
@@ -43,21 +43,21 @@ function getVersion(): string {
 }
 
 /**
- * Get platform name
+ * 获取平台名称
  */
 function getPlatform(): string {
   return os.platform();
 }
 
 /**
- * Get current timestamp in ISO format
+ * 获取 ISO 格式的当前时间戳
  */
 function getTimestamp(): string {
   return new Date().toISOString();
 }
 
 /**
- * Generate metadata footer for feedback
+ * 生成反馈的元数据页脚
  */
 function generateMetadata(): string {
   const version = getVersion();
@@ -65,28 +65,28 @@ function generateMetadata(): string {
   const timestamp = getTimestamp();
 
   return `---
-Submitted via OpenSpec CLI
-- Version: ${version}
-- Platform: ${platform}
-- Timestamp: ${timestamp}`;
+通过 OpenSpec CLI 提交
+- 版本：${version}
+- 平台：${platform}
+- 时间戳：${timestamp}`;
 }
 
 /**
- * Format the feedback title
+ * 格式化反馈标题
  */
 function formatTitle(message: string): string {
-  return `Feedback: ${message}`;
+  return `反馈：${message}`;
 }
 
 /**
- * Format the full feedback body
+ * 格式化完整的反馈正文
  */
 function formatBody(bodyText?: string): string {
   const parts: string[] = [];
 
   if (bodyText) {
     parts.push(bodyText);
-    parts.push(''); // Empty line before metadata
+    parts.push(''); // 元数据前的空行
   }
 
   parts.push(generateMetadata());
@@ -95,7 +95,7 @@ function formatBody(bodyText?: string): string {
 }
 
 /**
- * Generate a pre-filled GitHub issue URL for manual submission
+ * 生成预填充的 GitHub Issue URL 以供手动提交
  */
 function generateManualSubmissionUrl(title: string, body: string): string {
   const repo = 'Fission-AI/OpenSpec';
@@ -107,20 +107,20 @@ function generateManualSubmissionUrl(title: string, body: string): string {
 }
 
 /**
- * Display formatted feedback content for manual submission
+ * 显示格式化的反馈内容以供手动提交
  */
 function displayFormattedFeedback(title: string, body: string): void {
-  console.log('\n--- FORMATTED FEEDBACK ---');
-  console.log(`Title: ${title}`);
-  console.log(`Labels: feedback`);
-  console.log('\nBody:');
+  console.log('\n--- 格式化的反馈 ---');
+  console.log(`标题：${title}`);
+  console.log(`标签：feedback`);
+  console.log('\n正文：');
   console.log(body);
-  console.log('--- END FEEDBACK ---\n');
+  console.log('--- 反馈结束 ---\n');
 }
 
 /**
- * Submit feedback via gh CLI
- * Uses execFileSync to prevent shell injection vulnerabilities
+ * 通过 gh CLI 提交反馈
+ * 使用 execFileSync 以防止 shell 注入漏洞
  */
 function submitViaGhCli(title: string, body: string): void {
   try {
@@ -142,67 +142,67 @@ function submitViaGhCli(title: string, body: string): void {
     );
 
     const issueUrl = result.trim();
-    console.log(`\n✓ Feedback submitted successfully!`);
-    console.log(`Issue URL: ${issueUrl}\n`);
+    console.log(`\n✓ 反馈提交成功！`);
+    console.log(`Issue URL：${issueUrl}\n`);
   } catch (error: any) {
-    // Display the error output from gh CLI
+    // 显示 gh CLI 的错误输出
     if (error.stderr) {
       console.error(error.stderr.toString());
     } else if (error.message) {
       console.error(error.message);
     }
 
-    // Exit with the same code as gh CLI
+    // 以与 gh CLI 相同的退出码退出
     process.exit(error.status ?? 1);
   }
 }
 
 /**
- * Handle fallback when gh CLI is not available or not authenticated
+ * 处理 gh CLI 不可用或未认证时的降级方案
  */
 function handleFallback(title: string, body: string, reason: 'missing' | 'unauthenticated'): void {
   if (reason === 'missing') {
-    console.log('⚠️  GitHub CLI not found. Manual submission required.');
+    console.log('⚠️  未找到 GitHub CLI。需要手动提交。');
   } else {
-    console.log('⚠️  GitHub authentication required. Manual submission required.');
+    console.log('⚠️  GitHub 需要认证。需要手动提交。');
   }
 
   displayFormattedFeedback(title, body);
 
   const manualUrl = generateManualSubmissionUrl(title, body);
-  console.log('Please submit your feedback manually:');
+  console.log('请手动提交你的反馈：');
   console.log(manualUrl);
 
   if (reason === 'unauthenticated') {
-    console.log('\nTo auto-submit in the future: gh auth login');
+    console.log('\n要在今后自动提交，请运行：gh auth login');
   }
 
-  // Exit with success code (fallback is successful)
+  // 以成功码退出（降级方案本身是成功的）
   process.exit(0);
 }
 
 /**
- * Feedback command implementation
+ * 反馈命令实现
  */
 export class FeedbackCommand {
   async execute(message: string, options?: { body?: string }): Promise<void> {
-    // Format title and body once for all code paths
+    // 为所有代码路径预先格式化标题和正文
     const title = formatTitle(message);
     const body = formatBody(options?.body);
 
-    // Check if gh CLI is installed
+    // 检查 gh CLI 是否已安装
     if (!isGhInstalled()) {
       handleFallback(title, body, 'missing');
       return;
     }
 
-    // Check if gh CLI is authenticated
+    // 检查 gh CLI 是否已认证
     if (!isGhAuthenticated()) {
       handleFallback(title, body, 'unauthenticated');
       return;
     }
 
-    // Submit via gh CLI
+    // 通过 gh CLI 提交
     submitViaGhCli(title, body);
   }
 }

@@ -51,7 +51,7 @@ export interface MountCollectionsInput {
 
 function assertNoNul(value: string, label: string): void {
   if (value.includes('\0')) {
-    throw new Error(`${label} must not contain NUL bytes`);
+    throw new Error(`${label} 不得包含 NUL 字节`);
   }
 }
 
@@ -59,20 +59,20 @@ function validateKebabSegment(value: string, label: string): string {
   assertNoNul(value, label);
 
   if (value.length === 0) {
-    throw new Error(`${label} must not be empty`);
+    throw new Error(`${label} 不得为空`);
   }
 
   if (value === '.' || value === '..') {
-    throw new Error(`${label} must not be '${value}'`);
+    throw new Error(`${label} 不得为 '${value}'`);
   }
 
   if (/[\\/]/u.test(value)) {
-    throw new Error(`${label} must not contain path separators`);
+    throw new Error(`${label} 不得包含路径分隔符`);
   }
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value)) {
     throw new Error(
-      `${label} must be kebab-case with lowercase letters, numbers, and single hyphen separators`
+      `${label} 必须为 kebab-case 格式，使用小写字母、数字以及单连字符作为分隔符`
     );
   }
 
@@ -80,17 +80,17 @@ function validateKebabSegment(value: string, label: string): string {
 }
 
 export function validateCollectionId(id: string): string {
-  return validateKebabSegment(id, 'Collection id');
+  return validateKebabSegment(id, '集合 id');
 }
 
 export function validateMount(mount: string): string {
-  assertNoNul(mount, 'Collection mount');
+  assertNoNul(mount, '集合挂载点');
 
   if (mount.startsWith('.')) {
-    throw new Error(`Collection mount '${mount}' is reserved`);
+    throw new Error(`集合挂载点 '${mount}' 已被保留`);
   }
 
-  return validateKebabSegment(mount, 'Collection mount');
+  return validateKebabSegment(mount, '集合挂载点');
 }
 
 function isWindowsDrivePath(value: string): boolean {
@@ -102,33 +102,33 @@ function isUncPath(value: string): boolean {
 }
 
 export function parseCollectionPath(input = ''): string {
-  assertNoNul(input, 'Collection path');
+  assertNoNul(input, '集合路径');
 
   if (input.length === 0) {
     return '';
   }
 
   if (input.includes('\\')) {
-    throw new Error('Collection path must use forward slashes');
+    throw new Error('集合路径必须使用正斜杠');
   }
 
   if (isWindowsDrivePath(input)) {
-    throw new Error('Collection path must not be a Windows drive path');
+    throw new Error('集合路径不得为 Windows 驱动器路径');
   }
 
   if (isUncPath(input) || path.posix.isAbsolute(input)) {
-    throw new Error('Collection path must be relative');
+    throw new Error('集合路径必须为相对路径');
   }
 
   const segments = input.split('/');
 
   for (const segment of segments) {
     if (segment.length === 0) {
-      throw new Error('Collection path must not contain empty segments');
+      throw new Error('集合路径不得包含空段');
     }
 
     if (segment === '.' || segment === '..') {
-      throw new Error('Collection path must not contain dot segments');
+      throw new Error('集合路径不得包含点段');
     }
   }
 
@@ -153,13 +153,13 @@ export function createCollectionRegistry(
     const mount = validateMount(definition.mount);
 
     if (byId.has(id)) {
-      throw new Error(`Duplicate collection id '${id}'`);
+      throw new Error(`重复的集合 id '${id}'`);
     }
 
     const existingMountOwner = mountOwners.get(mount);
     if (existingMountOwner) {
       throw new Error(
-        `Duplicate collection mount '${mount}' for '${existingMountOwner}' and '${id}'`
+        `集合挂载点 '${mount}' 重复，分别对应 '${existingMountOwner}' 与 '${id}'`
       );
     }
 
@@ -189,7 +189,7 @@ export function createCollectionRegistry(
       const definition = this.get<THandle>(collectionId);
 
       if (!definition) {
-        throw new Error(`Unknown collection '${collectionId}'`);
+        throw new Error(`未知的集合 '${collectionId}'`);
       }
 
       return definition;
@@ -235,7 +235,7 @@ function resolvePathInsideMount(mountRoot: string, relativePath?: string): strin
     : mountRoot;
 
   if (!isSameOrDescendant(mountRoot, resolvedPath)) {
-    throw new Error(`Collection path escapes mount: ${relativePath ?? ''}`);
+    throw new Error(`集合路径逃逸出挂载点：${relativePath ?? ''}`);
   }
 
   return resolvedPath;
@@ -279,7 +279,7 @@ function createMountedCollection<THandle>(
 
 export function mountCollections(input: MountCollectionsInput): MountedCollectionRegistry {
   if (input.storeRoot.length === 0) {
-    throw new Error('Context store root must not be empty');
+    throw new Error('上下文存储根目录不得为空');
   }
 
   const byId = new Map<string, MountedCollection>();
@@ -307,7 +307,7 @@ export function mountCollections(input: MountCollectionsInput): MountedCollectio
       const mountedCollection = this.get<THandle>(collectionId);
 
       if (!mountedCollection) {
-        throw new Error(`Unknown mounted collection '${collectionId}'`);
+        throw new Error(`未知的已挂载集合 '${collectionId}'`);
       }
 
       return mountedCollection;

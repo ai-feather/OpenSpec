@@ -1,7 +1,7 @@
 /**
- * Command Adapters Index
+ * 命令适配器索引
  *
- * Re-exports all tool command adapters.
+ * 重新导出所有工具命令适配器。
  */
 
 export { amazonQAdapter } from './amazon-q.js';

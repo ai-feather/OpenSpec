@@ -1,16 +1,16 @@
 /**
- * Continue Command Adapter
+ * Continue 命令适配器
  *
- * Formats commands for Continue following its .prompt specification.
+ * 按照 Continue 的 .prompt 规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Continue adapter for command generation.
- * File path: .continue/prompts/opsx-<id>.prompt
- * Frontmatter: name, description, invokable
+ * Continue 命令生成适配器。
+ * 文件路径：.continue/prompts/opsx-<id>.prompt
+ * 前置元数据：name, description, invokable
  */
 export const continueAdapter: ToolCommandAdapter = {
   toolId: 'continue',

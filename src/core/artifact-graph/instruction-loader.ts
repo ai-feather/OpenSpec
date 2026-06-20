@@ -20,11 +20,11 @@ import type { PlanningHome } from '../planning-home.js';
 import type { ChangeMetadata, InitiativeLink } from '../change-metadata/index.js';
 import type { Artifact, CompletedSet } from './types.js';
 
-// Session-level cache for validation warnings (avoid repeating same warnings)
+// 会话级缓存，用于校验警告（避免重复输出相同警告）
 const shownWarnings = new Set<string>();
 
 /**
- * Error thrown when loading a template fails.
+ * 加载模板失败时抛出的错误。
  */
 export class TemplateLoadError extends Error {
   constructor(
@@ -37,26 +37,26 @@ export class TemplateLoadError extends Error {
 }
 
 /**
- * Change context containing graph, completion state, and metadata.
+ * 变更上下文，包含图、完成状态和元数据。
  */
 export interface ChangeContext {
-  /** The artifact dependency graph */
+  /** 制品依赖图 */
   graph: ArtifactGraph;
-  /** Set of completed artifact IDs */
+  /** 已完成的制品 ID 集合 */
   completed: CompletedSet;
-  /** Schema name being used */
+  /** 使用的模式名称 */
   schemaName: string;
-  /** Change name */
+  /** 变更名称 */
   changeName: string;
-  /** Path to the change directory */
+  /** 变更目录路径 */
   changeDir: string;
-  /** Project root directory */
+  /** 项目根目录 */
   projectRoot: string;
-  /** Resolved planning home for this change */
+  /** 此变更解析出的规划主页 */
   planningHome?: PlanningHome;
-  /** Parsed change metadata, when present */
+  /** 解析出的变更元数据（如果存在） */
   metadata?: ChangeMetadata;
-  /** Stored initiative link, when this change is linked to shared context */
+  /** 存储的 initiatives 链接（当此变更关联到共享上下文时） */
   initiative?: InitiativeLink;
 }
 
@@ -66,98 +66,98 @@ export interface LoadChangeContextOptions {
 }
 
 /**
- * Enriched instructions for creating an artifact.
+ * 创建制品的富化指令。
  */
 export interface ArtifactInstructions {
-  /** Change name */
+  /** 变更名称 */
   changeName: string;
-  /** Artifact ID */
+  /** 制品 ID */
   artifactId: string;
-  /** Schema name */
+  /** 模式名称 */
   schemaName: string;
-  /** Full path to change directory */
+  /** 变更目录的完整路径 */
   changeDir: string;
-  /** Resolved planning home for this change */
+  /** 此变更解析出的规划主页 */
   planningHome?: PlanningHomeSummary;
-  /** Stored initiative link, when this change is linked to shared context */
+  /** 存储的 initiatives 链接（当此变更关联到共享上下文时） */
   initiative?: InitiativeLink;
-  /** Output path pattern (e.g., "proposal.md") */
+  /** 输出路径模式（例如 "proposal.md"） */
   outputPath: string;
-  /** Absolute output path or glob pattern resolved under the change directory */
+  /** 在变更目录下解析的绝对输出路径或 glob 模式 */
   resolvedOutputPath: string;
-  /** Existing concrete output files for this artifact */
+  /** 此制品的现有具体输出文件 */
   existingOutputPaths: string[];
-  /** Artifact description */
+  /** 制品描述 */
   description: string;
-  /** Guidance on how to create this artifact (from schema instruction field) */
+  /** 如何创建此制品的指导（来自模式 instruction 字段） */
   instruction: string | undefined;
-  /** Project context from config (constraints/background for AI, not to be included in output) */
+  /** 来自配置的项目上下文（AI 的约束/背景，不应包含在输出中） */
   context: string | undefined;
-  /** Artifact-specific rules from config (constraints for AI, not to be included in output) */
+  /** 来自配置的制品特定规则（AI 的约束，不应包含在输出中） */
   rules: string[] | undefined;
-  /** Template content (structure to follow - this IS the output format) */
+  /** 模板内容（需要遵循的结构 - 这就是输出格式） */
   template: string;
-  /** Dependencies with completion status and paths */
+  /** 带有完成状态和路径的依赖信息 */
   dependencies: DependencyInfo[];
-  /** Artifacts that become available after completing this one */
+  /** 完成此制品后将变为可用的制品 */
   unlocks: string[];
 }
 
 /**
- * Dependency information including path and description.
+ * 依赖信息，包括路径和描述。
  */
 export interface DependencyInfo {
-  /** Artifact ID */
+  /** 制品 ID */
   id: string;
-  /** Whether the dependency is completed */
+  /** 依赖是否已完成 */
   done: boolean;
-  /** Relative output path of the dependency (e.g., "proposal.md") */
+  /** 依赖的相对输出路径（例如 "proposal.md"） */
   path: string;
-  /** Description of the dependency artifact */
+  /** 依赖制品的描述 */
   description: string;
 }
 
 /**
- * Status of a single artifact in the workflow.
+ * 工作流中单个制品的状态。
  */
 export interface ArtifactStatus {
-  /** Artifact ID */
+  /** 制品 ID */
   id: string;
-  /** Output path pattern */
+  /** 输出路径模式 */
   outputPath: string;
-  /** Status: done, ready, or blocked */
+  /** 状态：done（完成）、ready（就绪）或 blocked（阻塞） */
   status: 'done' | 'ready' | 'blocked';
-  /** Missing dependencies (only for blocked) */
+  /** 缺失的依赖（仅用于 blocked 状态） */
   missingDeps?: string[];
 }
 
 /**
- * Formatted change status.
+ * 格式化的变更状态。
  */
 export interface ChangeStatus {
-  /** Change name */
+  /** 变更名称 */
   changeName: string;
-  /** Schema name */
+  /** 模式名称 */
   schemaName: string;
-  /** Resolved planning home for this change */
+  /** 此变更解析出的规划主页 */
   planningHome?: PlanningHomeSummary;
-  /** Stored initiative link, when this change is linked to shared context */
+  /** 存储的 initiatives 链接（当此变更关联到共享上下文时） */
   initiative?: InitiativeLink;
-  /** Full path to the change root */
+  /** 变更根目录的完整路径 */
   changeRoot: string;
-  /** Absolute artifact path details keyed by artifact ID */
+  /** 按制品 ID 索引的绝对制品路径详情 */
   artifactPaths: Record<string, ArtifactPathSummary>;
-  /** Workspace affected-area summary, when available */
+  /** 工作区受影响区域摘要（如果可用） */
   affectedAreas?: AffectedAreasSummary;
-  /** Plain-language next steps for users and agents */
+  /** 给用户和智能体的自然语言下一步步骤 */
   nextSteps: string[];
-  /** Machine-readable action constraints for agents */
+  /** 给智能体的机器可读操作约束 */
   actionContext: ActionContext;
-  /** Whether all artifacts are complete */
+  /** 所有制品是否已完成 */
   isComplete: boolean;
-  /** Artifact IDs required before apply phase (from schema's apply.requires) */
+  /** apply 阶段前需要的制品 ID（来自模式的 apply.requires） */
   applyRequires: string[];
-  /** Status of each artifact */
+  /** 每个制品的状态 */
   artifacts: ArtifactStatus[];
 }
 
@@ -168,13 +168,13 @@ export interface ArtifactPathSummary {
 }
 
 /**
- * Loads a template from a schema's templates directory.
+ * 从模式的 templates 目录加载模板。
  *
- * @param schemaName - Schema name (e.g., "spec-driven")
- * @param templatePath - Relative path within the templates directory (e.g., "proposal.md")
- * @param projectRoot - Optional project root for project-local schema resolution
- * @returns The template content
- * @throws TemplateLoadError if the template cannot be loaded
+ * @param schemaName - 模式名称（例如 "spec-driven"）
+ * @param templatePath - templates 目录内的相对路径（例如 "proposal.md"）
+ * @param projectRoot - 可选的项目根目录，用于项目本地模式解析
+ * @returns 模板内容
+ * @throws TemplateLoadError 如果模板无法加载
  */
 export function loadTemplate(
   schemaName: string,
@@ -184,7 +184,7 @@ export function loadTemplate(
   const schemaDir = getSchemaDir(schemaName, projectRoot);
   if (!schemaDir) {
     throw new TemplateLoadError(
-      `Schema '${schemaName}' not found`,
+      `未找到模式 '${schemaName}'`,
       templatePath
     );
   }
@@ -193,7 +193,7 @@ export function loadTemplate(
 
   if (!fs.existsSync(templatePathOnDisk)) {
     throw new TemplateLoadError(
-      `Template not found: ${templatePathOnDisk}`,
+      `未找到模板: ${templatePathOnDisk}`,
       templatePathOnDisk
     );
   }
@@ -205,24 +205,24 @@ export function loadTemplate(
   } catch (err) {
     const ioError = err instanceof Error ? err : new Error(String(err));
     throw new TemplateLoadError(
-      `Failed to read template: ${ioError.message}`,
+      `读取模板失败: ${ioError.message}`,
       fullPath
     );
   }
 }
 
 /**
- * Loads change context combining graph and completion state.
+ * 加载变更上下文，结合图和完成状态。
  *
- * Schema resolution order:
- * 1. Explicit schemaName parameter (if provided)
- * 2. Schema from .openspec.yaml metadata (if exists in change directory)
- * 3. Default 'spec-driven'
+ * 模式解析顺序：
+ * 1. 显式 schemaName 参数（如果提供）
+ * 2. 来自 .openspec.yaml 元数据的模式（如果变更目录中存在）
+ * 3. 默认 'spec-driven'
  *
- * @param projectRoot - Project root directory
- * @param changeName - Change name
- * @param schemaName - Optional schema name override. If not provided, auto-detected from metadata.
- * @returns Change context with graph, completed set, and metadata
+ * @param projectRoot - 项目根目录
+ * @param changeName - 变更名称
+ * @param schemaName - 可选的模式名称覆盖。如果未提供，从元数据自动检测。
+ * @returns 包含图、完成集合和元数据的变更上下文
  */
 export function loadChangeContext(
   projectRoot: string,
@@ -257,18 +257,18 @@ export function loadChangeContext(
 }
 
 /**
- * Generates enriched instructions for creating an artifact.
+ * 生成创建制品的富化指令。
  *
- * Instruction injection order:
- * 1. <context> - Project context from config (if present)
- * 2. <rules> - Artifact-specific rules from config (if present)
- * 3. <template> - Schema's template content
+ * 指令注入顺序：
+ * 1. <context> - 来自配置的项目上下文（如果存在）
+ * 2. <rules> - 来自配置的制品特定规则（如果存在）
+ * 3. <template> - 模式的模板内容
  *
- * @param context - Change context
- * @param artifactId - Artifact ID to generate instructions for
- * @param projectRoot - Project root directory (for reading config)
- * @returns Enriched artifact instructions
- * @throws Error if artifact not found
+ * @param context - 变更上下文
+ * @param artifactId - 要生成指令的制品 ID
+ * @param projectRoot - 项目根目录（用于读取配置）
+ * @returns 富化的制品指令
+ * @throws Error 如果找不到制品
  */
 export function generateInstructions(
   context: ChangeContext,
@@ -277,27 +277,27 @@ export function generateInstructions(
 ): ArtifactInstructions {
   const artifact = context.graph.getArtifact(artifactId);
   if (!artifact) {
-    throw new Error(`Artifact '${artifactId}' not found in schema '${context.schemaName}'`);
+    throw new Error(`在模式 '${context.schemaName}' 中未找到制品 '${artifactId}'`);
   }
 
   const templateContent = loadTemplate(context.schemaName, artifact.template, context.projectRoot);
   const dependencies = getDependencyInfo(artifact, context.graph, context.completed);
   const unlocks = getUnlockedArtifacts(context.graph, artifactId);
 
-  // Use projectRoot from context if not explicitly provided
+  // 如果未显式提供，则使用上下文中的 projectRoot
   const effectiveProjectRoot = projectRoot ?? context.projectRoot;
 
-  // Try to read project config for context and rules
+  // 尝试读取项目配置以获取上下文和规则
   let projectConfig = null;
   if (effectiveProjectRoot) {
     try {
       projectConfig = readProjectConfig(effectiveProjectRoot);
     } catch {
-      // If config read fails, continue without config
+      // 如果配置读取失败，继续不使用配置
     }
   }
 
-  // Validate rules artifact IDs if config has rules (only once per session)
+  // 如果配置有规则，校验规则中的制品 ID（每个会话仅一次）
   if (projectConfig?.rules) {
     const validArtifactIds = new Set(context.graph.getAllArtifacts().map((a) => a.id));
     const warnings = validateConfigRules(
@@ -306,7 +306,7 @@ export function generateInstructions(
       context.schemaName
     );
 
-    // Show each unique warning only once per session
+    // 每个唯一警告在每个会话中仅显示一次
     for (const warning of warnings) {
       if (!shownWarnings.has(warning)) {
         console.warn(warning);
@@ -315,7 +315,7 @@ export function generateInstructions(
     }
   }
 
-  // Extract context and rules as separate fields (not prepended to template)
+  // 将上下文和规则提取为独立字段（不附加到模板）
   const configContext = projectConfig?.context?.trim() || undefined;
   const rulesForArtifact = projectConfig?.rules?.[artifactId];
   const configRules = rulesForArtifact && rulesForArtifact.length > 0 ? rulesForArtifact : undefined;
@@ -341,7 +341,7 @@ export function generateInstructions(
 }
 
 /**
- * Gets dependency info including paths and descriptions.
+ * 获取依赖信息，包括路径和描述。
  */
 function getDependencyInfo(
   artifact: Artifact,
@@ -360,7 +360,7 @@ function getDependencyInfo(
 }
 
 /**
- * Gets artifacts that become available after completing the given artifact.
+ * 获取完成给定制品后将变为可用的制品。
  */
 function getUnlockedArtifacts(graph: ArtifactGraph, artifactId: string): string[] {
   const unlocks: string[] = [];
@@ -375,13 +375,13 @@ function getUnlockedArtifacts(graph: ArtifactGraph, artifactId: string): string[
 }
 
 /**
- * Formats the status of all artifacts in a change.
+ * 格式化变更中所有制品的状态。
  *
- * @param context - Change context
- * @returns Formatted change status
+ * @param context - 变更上下文
+ * @returns 格式化的变更状态
  */
 export function formatChangeStatus(context: ChangeContext): ChangeStatus {
-  // Load schema to get apply phase configuration
+  // 加载模式以获取 apply 阶段配置
   const schema = resolveSchema(context.schemaName, context.projectRoot);
   const applyRequires = schema.apply?.requires ?? schema.artifacts.map(a => a.id);
 
@@ -421,7 +421,7 @@ export function formatChangeStatus(context: ChangeContext): ChangeStatus {
     };
   });
 
-  // Sort by build order for consistent output
+  // 按构建顺序排序以保持一致的输出
   const buildOrder = context.graph.getBuildOrder();
   const orderMap = new Map(buildOrder.map((id, idx) => [id, idx]));
   artifactStatuses.sort((a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0));

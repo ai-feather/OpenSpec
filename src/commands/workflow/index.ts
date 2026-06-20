@@ -1,7 +1,7 @@
 /**
- * Workflow CLI Commands
+ * 工作区 CLI 命令
  *
- * Commands for the artifact-driven workflow: status, instructions, templates, schemas, new change.
+ * 制品驱动工作流的命令：status、instructions、templates、schemas、new change。
  */
 
 export { statusCommand } from './status.js';

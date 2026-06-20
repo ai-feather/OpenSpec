@@ -1,9 +1,9 @@
 /**
- * Command Generation Module
+ * 命令生成模块
  *
- * Generic command generation system with tool-specific adapters.
+ * 具有特定工具适配器的通用命令生成系统。
  *
- * Usage:
+ * 用法：
  * ```typescript
  * import { generateCommands, CommandAdapterRegistry, type CommandContent } from './command-generation/index.js';
  *
@@ -11,23 +11,23 @@
  * const adapter = CommandAdapterRegistry.get('cursor');
  * if (adapter) {
  *   const commands = generateCommands(contents, adapter);
- *   // Write commands to disk
+ *   // 将命令写入磁盘
  * }
  * ```
  */
 
-// Types
+// 类型
 export type {
   CommandContent,
   ToolCommandAdapter,
   GeneratedCommand,
 } from './types.js';
 
-// Registry
+// 注册表
 export { CommandAdapterRegistry } from './registry.js';
 
-// Generator functions
+// 生成器函数
 export { generateCommand, generateCommands } from './generator.js';
 
-// Adapters (for direct access if needed)
+// 适配器（如需直接访问）
 export { claudeAdapter, cursorAdapter, windsurfAdapter } from './adapters/index.js';

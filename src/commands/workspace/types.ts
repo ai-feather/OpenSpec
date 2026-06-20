@@ -97,6 +97,7 @@ export interface WorkspaceLinkMutationPayload {
   status: WorkspaceStatus[];
 }
 
+// 工作区 CLI 错误类，封装状态信息以便统一处理
 export class WorkspaceCliError extends Error {
   readonly status: WorkspaceStatus;
 

@@ -1,17 +1,17 @@
 /**
- * Cline Command Adapter
+ * Cline 命令适配器
  *
- * Formats commands for Cline following its workflow specification.
- * Cline uses markdown headers instead of YAML frontmatter.
+ * 按照 Cline 的工作流规范格式化命令。
+ * Cline 使用 Markdown 标题而非 YAML 前置元数据。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Cline adapter for command generation.
- * File path: .clinerules/workflows/opsx-<id>.md
- * Format: Markdown header with description
+ * Cline 命令生成适配器。
+ * 文件路径：.clinerules/workflows/opsx-<id>.md
+ * 格式：包含描述的 Markdown 标题
  */
 export const clineAdapter: ToolCommandAdapter = {
   toolId: 'cline',

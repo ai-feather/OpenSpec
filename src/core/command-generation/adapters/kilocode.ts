@@ -1,17 +1,17 @@
 /**
- * Kilo Code Command Adapter
+ * Kilo Code 命令适配器
  *
- * Formats commands for Kilo Code following its workflow specification.
- * Kilo Code workflows don't use frontmatter.
+ * 按照 Kilo Code 的工作流规范格式化命令。
+ * Kilo Code 工作流不使用前置元数据。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Kilo Code adapter for command generation.
- * File path: .kilocode/workflows/opsx-<id>.md
- * Format: Plain markdown without frontmatter
+ * Kilo Code 命令生成适配器。
+ * 文件路径：.kilocode/workflows/opsx-<id>.md
+ * 格式：不含前置元数据的纯 Markdown
  */
 export const kilocodeAdapter: ToolCommandAdapter = {
   toolId: 'kilocode',

@@ -1,8 +1,8 @@
 /**
- * Update Command
+ * Update 命令
  *
- * Refreshes OpenSpec skills and commands for configured tools.
- * Supports profile-aware updates, delivery changes, migration, and smart update detection.
+ * 刷新已配置工具的 OpenSpec 技能和命令。
+ * 支持配置方案感知的更新、交付方式变更、迁移和智能更新检测。
  */
 
 import path from 'path';
@@ -53,18 +53,18 @@ const { version: OPENSPEC_VERSION } = require('../../package.json');
 const OLD_CORE_WORKFLOWS = ['propose', 'explore', 'apply', 'archive'] as const;
 
 /**
- * Options for the update command.
+ * update 命令的选项。
  */
 export interface UpdateCommandOptions {
-  /** Force update even when tools are up to date */
+  /** 即使工具已是最新也强制更新 */
   force?: boolean;
 }
 
 /**
- * Scans installed workflow artifacts (skills and managed commands) across all configured tools.
- * Returns the union of detected workflow IDs that match ALL_WORKFLOWS.
+ * 扫描所有已配置工具中已安装的工作流制品（技能和托管命令）。
+ * 返回与 ALL_WORKFLOWS 匹配的检测到的工作流 ID 的并集。
  *
- * Wrapper around the shared migration module's scanInstalledWorkflows that accepts tool IDs.
+ * 围绕共享迁移模块的 scanInstalledWorkflows 的包装器，接受工具 ID。
  */
 export function scanInstalledWorkflows(projectPath: string, toolIds: string[]): string[] {
   const tools = toolIds
@@ -84,17 +84,17 @@ export class UpdateCommand {
     const resolvedProjectPath = path.resolve(projectPath);
     const openspecPath = path.join(resolvedProjectPath, OPENSPEC_DIR_NAME);
 
-    // 1. Check openspec directory exists
+    // 1. 检查 openspec 目录是否存在
     if (!await FileSystemUtils.directoryExists(openspecPath)) {
-      throw new Error(`No OpenSpec directory found. Run 'openspec init' first.`);
+      throw new Error(`未找到 OpenSpec 目录。请先运行 'openspec init'。`);
     }
 
-    // 2. Perform one-time migration if needed before any legacy upgrade generation.
-    // Use detected tool directories to preserve existing opsx skills/commands.
+    // 2. 如需要则在任何遗留升级生成之前执行一次性迁移。
+    // 使用检测到的工具目录以保留现有的 opsx 技能/命令。
     const detectedTools = getAvailableTools(resolvedProjectPath);
     migrateIfNeededShared(resolvedProjectPath, detectedTools);
 
-    // 3. Read global config for profile/delivery
+    // 3. 读取全局配置以获取配置方案/交付方式
     const globalConfig = getGlobalConfig();
     const profile = globalConfig.profile ?? 'core';
     const delivery: Delivery = globalConfig.delivery ?? 'both';
@@ -105,23 +105,23 @@ export class UpdateCommand {
     const shouldGenerateSkills = delivery !== 'commands';
     const shouldGenerateCommands = delivery !== 'skills';
 
-    // 4. Detect and handle legacy artifacts + upgrade legacy tools using effective config
+    // 4. 检测并处理遗留制品 + 使用有效配置升级遗留工具
     const newlyConfiguredTools = await this.handleLegacyCleanup(
       resolvedProjectPath,
       desiredWorkflows,
       delivery
     );
 
-    // 5. Find configured tools
+    // 5. 查找已配置工具
     const configuredTools = getConfiguredToolsForProfileSync(resolvedProjectPath);
 
     if (configuredTools.length === 0 && newlyConfiguredTools.length === 0) {
-      console.log(chalk.yellow('No configured tools found.'));
-      console.log(chalk.dim('Run "openspec init" to set up tools.'));
+      console.log(chalk.yellow('未找到已配置的工具。'));
+      console.log(chalk.dim('运行 "openspec init" 以设置工具。'));
       return;
     }
 
-    // 6. Check version status for all configured tools
+    // 6. 检查所有已配置工具的版本状态
     const commandConfiguredTools = getCommandConfiguredTools(resolvedProjectPath);
     const commandConfiguredSet = new Set(commandConfiguredTools);
     const toolStatuses = configuredTools.map((toolId) => {
@@ -133,7 +133,7 @@ export class UpdateCommand {
     });
     const statusByTool = new Map(toolStatuses.map((status) => [status.toolId, status] as const));
 
-    // 7. Smart update detection
+    // 7. 智能更新检测
     const toolsNeedingVersionUpdate = toolStatuses
       .filter((s) => s.needsUpdate)
       .map((s) => s.toolId);
@@ -150,29 +150,29 @@ export class UpdateCommand {
     const toolsUpToDate = toolStatuses.filter((s) => !toolsToUpdateSet.has(s.toolId));
 
     if (!this.force && toolsToUpdateSet.size === 0) {
-      // All tools are up to date
+      // 所有工具已是最新
       this.displayUpToDateMessage(toolStatuses);
 
-      // Still check for new tool directories and extra workflows
+      // 仍然检查新的工具目录和额外工作流
       this.detectNewTools(resolvedProjectPath, configuredTools);
       this.displayExtraWorkflowsNote(resolvedProjectPath, configuredTools, desiredWorkflows);
       this.displayOldCoreCustomProfileNote(profile, globalConfig.workflows);
       return;
     }
 
-    // 8. Display update plan
+    // 8. 显示更新计划
     if (this.force) {
-      console.log(`Force updating ${configuredTools.length} tool(s): ${configuredTools.join(', ')}`);
+      console.log(`强制更新 ${configuredTools.length} 个工具：${configuredTools.join(', ')}`);
     } else {
       this.displayUpdatePlan([...toolsToUpdateSet], statusByTool, toolsUpToDate);
     }
     console.log();
 
-    // 9. Determine what to generate based on delivery
+    // 9. 根据交付方式确定要生成的内容
     const skillTemplates = shouldGenerateSkills ? getSkillTemplates(desiredWorkflows) : [];
     const commandContents = shouldGenerateCommands ? getCommandContents(desiredWorkflows) : [];
 
-    // 10. Update tools (all if force, otherwise only those needing update)
+    // 10. 更新工具（force 时全部更新，否则仅更新需要更新的）
     const toolsToUpdate = this.force ? configuredTools : [...toolsToUpdateSet];
     const updatedTools: string[] = [];
     const failedTools: Array<{ name: string; error: string }> = [];
@@ -185,18 +185,18 @@ export class UpdateCommand {
       const tool = AI_TOOLS.find((t) => t.value === toolId);
       if (!tool?.skillsDir) continue;
 
-      const spinner = ora(`Updating ${tool.name}...`).start();
+      const spinner = ora(`正在更新 ${tool.name}...`).start();
 
       try {
         const skillsDir = path.join(resolvedProjectPath, tool.skillsDir, 'skills');
 
-        // Generate skill files if delivery includes skills
+        // 如果交付方式包含技能则生成技能文件
         if (shouldGenerateSkills) {
           for (const { template, dirName } of skillTemplates) {
             const skillDir = path.join(skillsDir, dirName);
             const skillFile = path.join(skillDir, 'SKILL.md');
 
-            // Use hyphen-based command references for OpenCode
+            // 对 OpenCode 使用连字符命令引用
             const transformer = (tool.value === 'opencode' || tool.value === 'pi') ? transformToHyphenCommands : undefined;
             const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
             await FileSystemUtils.writeFile(skillFile, skillContent);
@@ -205,12 +205,12 @@ export class UpdateCommand {
           removedDeselectedSkillCount += await this.removeUnselectedSkillDirs(skillsDir, desiredWorkflows);
         }
 
-        // Delete skill directories if delivery is commands-only
+        // 如果交付方式为仅命令则删除技能目录
         if (!shouldGenerateSkills) {
           removedSkillCount += await this.removeSkillDirs(skillsDir);
         }
 
-        // Generate commands if delivery includes commands
+        // 如果交付方式包含命令则生成命令
         if (shouldGenerateCommands) {
           const adapter = CommandAdapterRegistry.get(tool.value);
           if (adapter) {
@@ -229,15 +229,15 @@ export class UpdateCommand {
           }
         }
 
-        // Delete command files if delivery is skills-only
+        // 如果交付方式为仅技能则删除命令文件
         if (!shouldGenerateCommands) {
           removedCommandCount += await this.removeCommandFiles(resolvedProjectPath, toolId);
         }
 
-        spinner.succeed(`Updated ${tool.name}`);
+        spinner.succeed(`${tool.name} 已更新`);
         updatedTools.push(tool.name);
       } catch (error) {
-        spinner.fail(`Failed to update ${tool.name}`);
+        spinner.fail(`${tool.name} 更新失败`);
         failedTools.push({
           name: tool.name,
           error: error instanceof Error ? error.message : String(error)
@@ -245,70 +245,70 @@ export class UpdateCommand {
       }
     }
 
-    // 11. Summary
+    // 11. 摘要
     console.log();
     if (updatedTools.length > 0) {
-      console.log(chalk.green(`✓ Updated: ${updatedTools.join(', ')} (v${OPENSPEC_VERSION})`));
+      console.log(chalk.green(`✓ 已更新：${updatedTools.join(', ')} (v${OPENSPEC_VERSION})`));
     }
     if (failedTools.length > 0) {
-      console.log(chalk.red(`✗ Failed: ${failedTools.map(f => `${f.name} (${f.error})`).join(', ')}`));
+      console.log(chalk.red(`✗ 失败：${failedTools.map(f => `${f.name} (${f.error})`).join(', ')}`));
     }
     if (removedCommandCount > 0) {
-      console.log(chalk.dim(`Removed: ${removedCommandCount} command files (delivery: skills)`));
+      console.log(chalk.dim(`已移除：${removedCommandCount} 个命令文件（交付方式：skills）`));
     }
     if (removedSkillCount > 0) {
-      console.log(chalk.dim(`Removed: ${removedSkillCount} skill directories (delivery: commands)`));
+      console.log(chalk.dim(`已移除：${removedSkillCount} 个技能目录（交付方式：commands）`));
     }
     if (removedDeselectedCommandCount > 0) {
-      console.log(chalk.dim(`Removed: ${removedDeselectedCommandCount} command files (deselected workflows)`));
+      console.log(chalk.dim(`已移除：${removedDeselectedCommandCount} 个命令文件（已取消选择的工作流）`));
     }
     if (removedDeselectedSkillCount > 0) {
-      console.log(chalk.dim(`Removed: ${removedDeselectedSkillCount} skill directories (deselected workflows)`));
+      console.log(chalk.dim(`已移除：${removedDeselectedSkillCount} 个技能目录（已取消选择的工作流）`));
     }
 
-    // 12. Show onboarding message for newly configured tools from legacy upgrade
+    // 12. 为从遗留升级中新配置的工具显示引导信息
     if (newlyConfiguredTools.length > 0) {
       console.log();
-      console.log(chalk.bold('Getting started:'));
-      console.log('  /opsx:new       Start a new change');
-      console.log('  /opsx:continue  Create the next artifact');
-      console.log('  /opsx:apply     Implement tasks');
+      console.log(chalk.bold('入门指引：'));
+      console.log('  /opsx:new       开始新的变更');
+      console.log('  /opsx:continue  创建下一个制品');
+      console.log('  /opsx:apply     实现任务');
       console.log();
-      console.log(`Learn more: ${chalk.cyan('https://github.com/Fission-AI/OpenSpec')}`);
+      console.log(`了解更多：${chalk.cyan('https://github.com/Fission-AI/OpenSpec')}`);
     }
 
     const configuredAndNewTools = [...new Set([...configuredTools, ...newlyConfiguredTools])];
 
-    // 13. Detect new tool directories not currently configured
+    // 13. 检测当前未配置的新工具目录
     this.detectNewTools(resolvedProjectPath, configuredAndNewTools);
 
-    // 14. Display note about extra workflows not in profile
+    // 14. 显示不在配置方案中的额外工作流提示
     this.displayExtraWorkflowsNote(resolvedProjectPath, configuredAndNewTools, desiredWorkflows);
     this.displayOldCoreCustomProfileNote(profile, globalConfig.workflows);
 
-    // 15. List affected tools
+    // 15. 列出受影响的工具
     if (updatedTools.length > 0) {
       const toolDisplayNames = updatedTools;
-      console.log(chalk.dim(`Tools: ${toolDisplayNames.join(', ')}`));
+      console.log(chalk.dim(`工具：${toolDisplayNames.join(', ')}`));
     }
 
     console.log();
-    console.log(chalk.dim('Restart your IDE for changes to take effect.'));
+    console.log(chalk.dim('请重启您的 IDE 以使更改生效。'));
   }
 
   /**
-   * Display message when all tools are up to date.
+   * 显示所有工具已是最新的消息。
    */
   private displayUpToDateMessage(toolStatuses: ToolVersionStatus[]): void {
     const toolNames = toolStatuses.map((s) => s.toolId);
-    console.log(chalk.green(`✓ All ${toolStatuses.length} tool(s) up to date (v${OPENSPEC_VERSION})`));
-    console.log(chalk.dim(`  Tools: ${toolNames.join(', ')}`));
+    console.log(chalk.green(`✓ 全部 ${toolStatuses.length} 个工具已是最新 (v${OPENSPEC_VERSION})`));
+    console.log(chalk.dim(`  工具：${toolNames.join(', ')}`));
     console.log();
-    console.log(chalk.dim('Use --force to refresh files anyway.'));
+    console.log(chalk.dim('使用 --force 强制刷新文件。'));
   }
 
   /**
-   * Display the update plan showing which tools need updating.
+   * 显示更新计划，指示哪些工具需要更新。
    */
   private displayUpdatePlan(
     toolsToUpdate: string[],
@@ -321,19 +321,19 @@ export class UpdateCommand {
         const fromVersion = status.generatedByVersion ?? 'unknown';
         return `${status.toolId} (${fromVersion} → ${OPENSPEC_VERSION})`;
       }
-      return `${toolId} (config sync)`;
+      return `${toolId}（配置同步）`;
     });
 
-    console.log(`Updating ${toolsToUpdate.length} tool(s): ${updates.join(', ')}`);
+    console.log(`正在更新 ${toolsToUpdate.length} 个工具：${updates.join(', ')}`);
 
     if (upToDate.length > 0) {
       const upToDateNames = upToDate.map((s) => s.toolId);
-      console.log(chalk.dim(`Already up to date: ${upToDateNames.join(', ')}`));
+      console.log(chalk.dim(`已是最新：${upToDateNames.join(', ')}`));
     }
   }
 
   /**
-   * Detects new tool directories that aren't currently configured and displays a hint.
+   * 检测当前未配置的新工具目录并显示提示。
    */
   private detectNewTools(projectPath: string, configuredTools: string[]): void {
     const availableTools = getAvailableTools(projectPath);
@@ -344,19 +344,18 @@ export class UpdateCommand {
     if (newTools.length > 0) {
       const newToolNames = newTools.map((tool) => tool.name);
       const isSingleTool = newToolNames.length === 1;
-      const toolNoun = isSingleTool ? 'tool' : 'tools';
-      const pronoun = isSingleTool ? 'it' : 'them';
+      const toolNoun = isSingleTool ? '工具' : '工具';
       console.log();
       console.log(
         chalk.yellow(
-          `Detected new ${toolNoun}: ${newToolNames.join(', ')}. Run 'openspec init' to add ${pronoun}.`
+          `检测到新${toolNoun}：${newToolNames.join(', ')}。运行 'openspec init' 以添加。`
         )
       );
     }
   }
 
   /**
-   * Displays a note about extra workflows installed that aren't in the current profile.
+   * 显示关于不在当前配置方案中的已安装额外工作流的提示。
    */
   private displayExtraWorkflowsNote(
     projectPath: string,
@@ -368,13 +367,13 @@ export class UpdateCommand {
     const extraWorkflows = installedWorkflows.filter((w) => !profileSet.has(w));
 
     if (extraWorkflows.length > 0) {
-      console.log(chalk.dim(`Note: ${extraWorkflows.length} extra workflows not in profile (use \`openspec config profile\` to manage)`));
+      console.log(chalk.dim(`提示：${extraWorkflows.length} 个额外工作流不在配置方案中（使用 \`openspec config profile\` 管理）`));
     }
   }
 
   /**
-   * Suggest opting back into core when a custom profile still matches the old
-   * pre-sync core set. Keep custom profiles user-owned; do not mutate them.
+   * 当自定义配置方案仍匹配旧的 pre-sync core 集合时，
+   * 建议切换回 core。保持自定义配置方案归用户所有；不修改它们。
    */
   private displayOldCoreCustomProfileNote(profile: Profile, workflows?: readonly string[]): void {
     if (profile !== 'custom' || !workflows) {
@@ -390,13 +389,13 @@ export class UpdateCommand {
       return;
     }
 
-    console.log(chalk.dim('Note: The core profile now includes sync. Your custom profile is preserving the old core workflow set.'));
-    console.log(chalk.dim('Run `openspec config profile core` and then `openspec update` to add sync.'));
+    console.log(chalk.dim('提示：core 配置方案现在包含 sync。您的自定义配置方案正在保留旧的 core 工作流集合。'));
+    console.log(chalk.dim('运行 `openspec config profile core` 然后运行 `openspec update` 以添加 sync。'));
   }
 
   /**
-   * Removes skill directories for workflows when delivery changed to commands-only.
-   * Returns the number of directories removed.
+   * 当交付方式变更为仅命令时移除技能目录。
+   * 返回移除的目录数量。
    */
   private async removeSkillDirs(skillsDir: string): Promise<number> {
     let removed = 0;
@@ -412,7 +411,7 @@ export class UpdateCommand {
           removed++;
         }
       } catch {
-        // Ignore errors
+        // 忽略错误
       }
     }
 
@@ -420,8 +419,8 @@ export class UpdateCommand {
   }
 
   /**
-   * Removes skill directories for workflows that are no longer selected in the active profile.
-   * Returns the number of directories removed.
+   * 移除不再在活动配置方案中选择的工作流的技能目录。
+   * 返回移除的目录数量。
    */
   private async removeUnselectedSkillDirs(
     skillsDir: string,
@@ -442,7 +441,7 @@ export class UpdateCommand {
           removed++;
         }
       } catch {
-        // Ignore errors
+        // 忽略错误
       }
     }
 
@@ -450,8 +449,8 @@ export class UpdateCommand {
   }
 
   /**
-   * Removes command files for workflows when delivery changed to skills-only.
-   * Returns the number of files removed.
+   * 当交付方式变更为仅技能时移除工作流的命令文件。
+   * 返回移除的文件数量。
    */
   private async removeCommandFiles(
     projectPath: string,
@@ -472,7 +471,7 @@ export class UpdateCommand {
           removed++;
         }
       } catch {
-        // Ignore errors
+        // 忽略错误
       }
     }
 
@@ -480,8 +479,8 @@ export class UpdateCommand {
   }
 
   /**
-   * Removes command files for workflows that are no longer selected in the active profile.
-   * Returns the number of files removed.
+   * 移除不再在活动配置方案中选择的工作流的命令文件。
+   * 返回移除的文件数量。
    */
   private async removeUnselectedCommandFiles(
     projectPath: string,
@@ -506,7 +505,7 @@ export class UpdateCommand {
           removed++;
         }
       } catch {
-        // Ignore errors
+        // 忽略错误
       }
     }
 
@@ -514,23 +513,23 @@ export class UpdateCommand {
   }
 
   /**
-   * Detect and handle legacy OpenSpec artifacts.
-   * Unlike init, update warns but continues if legacy files found in non-interactive mode.
-   * Returns array of tool IDs that were newly configured during legacy upgrade.
+   * 检测并处理遗留 OpenSpec 制品。
+   * 与 init 不同，update 在非交互模式下发现遗留文件时会警告但继续。
+   * 返回在遗留升级过程中新配置的工具 ID 数组。
    */
   private async handleLegacyCleanup(
     projectPath: string,
     desiredWorkflows: readonly (typeof ALL_WORKFLOWS)[number][],
     delivery: Delivery
   ): Promise<string[]> {
-    // Detect legacy artifacts
+    // 检测遗留制品
     const detection = await detectLegacyArtifacts(projectPath);
 
     if (!detection.hasLegacyArtifacts) {
-      return []; // No legacy artifacts found
+      return []; // 未发现遗留制品
     }
 
-    // Show what was detected
+    // 显示检测到的内容
     console.log();
     console.log(formatDetectionSummary(detection));
     console.log();
@@ -538,47 +537,47 @@ export class UpdateCommand {
     const canPrompt = isInteractive();
 
     if (this.force) {
-      // --force flag: proceed with cleanup automatically
+      // --force 标志：自动继续清理
       await this.performLegacyCleanup(projectPath, detection);
-      // Then upgrade legacy tools to new skills
+      // 然后将遗留工具升级到新技能
       return this.upgradeLegacyTools(projectPath, detection, canPrompt, desiredWorkflows, delivery);
     }
 
     if (!canPrompt) {
-      // Non-interactive mode without --force: warn and continue
-      // (Unlike init, update doesn't abort - user may just want to update skills)
-      console.log(chalk.yellow('⚠ Run with --force to auto-cleanup legacy files, or run interactively.'));
+      // 非交互模式且没有 --force：警告并继续
+      // （与 init 不同，update 不会中止 — 用户可能只是想更新技能）
+      console.log(chalk.yellow('⚠ 使用 --force 运行以自动清理遗留文件，或以交互模式运行。'));
       console.log();
       return [];
     }
 
-    // Interactive mode: prompt for confirmation
+    // 交互模式：提示确认
     const { confirm } = await import('@inquirer/prompts');
     const shouldCleanup = await confirm({
-      message: 'Upgrade and clean up legacy files?',
+      message: '是否升级并清理遗留文件？',
       default: true,
     });
 
     if (shouldCleanup) {
       await this.performLegacyCleanup(projectPath, detection);
-      // Then upgrade legacy tools to new skills
+      // 然后将遗留工具升级到新技能
       return this.upgradeLegacyTools(projectPath, detection, canPrompt, desiredWorkflows, delivery);
     } else {
-      console.log(chalk.dim('Skipping legacy cleanup. Continuing with skill update...'));
+      console.log(chalk.dim('正在跳过遗留清理。继续技能更新...'));
       console.log();
       return [];
     }
   }
 
   /**
-   * Perform cleanup of legacy artifacts.
+   * 执行遗留制品的清理。
    */
   private async performLegacyCleanup(projectPath: string, detection: LegacyDetectionResult): Promise<void> {
-    const spinner = ora('Cleaning up legacy files...').start();
+    const spinner = ora('正在清理遗留文件...').start();
 
     const result = await cleanupLegacyArtifacts(projectPath, detection);
 
-    spinner.succeed('Legacy files cleaned up');
+    spinner.succeed('遗留文件已清理');
 
     const summary = formatCleanupSummary(result);
     if (summary) {
@@ -590,8 +589,8 @@ export class UpdateCommand {
   }
 
   /**
-   * Upgrade legacy tools to new skills system.
-   * Returns array of tool IDs that were newly configured.
+   * 将遗留工具升级到新技能系统。
+   * 返回新配置的工具 ID 数组。
    */
   private async upgradeLegacyTools(
     projectPath: string,
@@ -600,25 +599,25 @@ export class UpdateCommand {
     desiredWorkflows: readonly (typeof ALL_WORKFLOWS)[number][],
     delivery: Delivery
   ): Promise<string[]> {
-    // Get tools that had legacy artifacts
+    // 获取具有遗留制品的工具
     const legacyTools = getToolsFromLegacyArtifacts(detection);
 
     if (legacyTools.length === 0) {
       return [];
     }
 
-    // Get currently configured tools
+    // 获取当前已配置的工具
     const configuredTools = getConfiguredToolsForProfileSync(projectPath);
     const configuredSet = new Set(configuredTools);
 
-    // Filter to tools that aren't already configured
+    // 过滤出尚未配置的工具
     const unconfiguredLegacyTools = legacyTools.filter((t) => !configuredSet.has(t));
 
     if (unconfiguredLegacyTools.length === 0) {
       return [];
     }
 
-    // Get valid tools (those with skillsDir)
+    // 获取有效工具（具有 skillsDir 的工具）
     const validToolIds = new Set(getToolsWithSkillsDir());
     const validUnconfiguredTools = unconfiguredLegacyTools.filter((t) => validToolIds.has(t));
 
@@ -626,8 +625,8 @@ export class UpdateCommand {
       return [];
     }
 
-    // Show what tools were detected from legacy artifacts
-    console.log(chalk.bold('Tools detected from legacy artifacts:'));
+    // 显示从遗留制品中检测到的工具
+    console.log(chalk.bold('从遗留制品中检测到的工具：'));
     for (const toolId of validUnconfiguredTools) {
       const tool = AI_TOOLS.find((t) => t.value === toolId);
       console.log(`  • ${tool?.name || toolId}`);
@@ -637,11 +636,11 @@ export class UpdateCommand {
     let selectedTools: string[];
 
     if (this.force || !canPrompt) {
-      // Non-interactive with --force: auto-select detected tools
+      // 带 --force 的非交互模式：自动选择检测到的工具
       selectedTools = validUnconfiguredTools;
-      console.log(`Setting up skills for: ${selectedTools.join(', ')}`);
+      console.log(`正在为以下工具设置技能：${selectedTools.join(', ')}`);
     } else {
-      // Interactive mode: prompt for tool selection with detected tools pre-selected
+      // 交互模式：提示工具选择，预选检测到的遗留工具
       const { searchableMultiSelect } = await import('../prompts/searchable-multi-select.js');
 
       const sortedChoices = validUnconfiguredTools.map((toolId) => {
@@ -650,25 +649,25 @@ export class UpdateCommand {
           name: tool?.name || toolId,
           value: toolId,
           configured: false,
-          preSelected: true, // Pre-select all detected legacy tools
+          preSelected: true, // 预选所有检测到的遗留工具
         };
       });
 
       selectedTools = await searchableMultiSelect({
-        message: 'Select tools to set up with the new skill system:',
+        message: '选择要使用新技能系统设置的工具：',
         pageSize: 15,
         choices: sortedChoices,
-        validate: (_selected: string[]) => true, // Allow empty selection (user can skip)
+        validate: (_selected: string[]) => true, // 允许空选择（用户可以跳过）
       });
 
       if (selectedTools.length === 0) {
-        console.log(chalk.dim('Skipping tool setup.'));
+        console.log(chalk.dim('正在跳过工具设置。'));
         console.log();
         return [];
       }
     }
 
-    // Create skills/commands for selected tools using effective profile+delivery.
+    // 使用有效的配置方案+交付方式为选定工具创建技能/命令。
     const newlyConfigured: string[] = [];
     const shouldGenerateSkills = delivery !== 'commands';
     const shouldGenerateCommands = delivery !== 'skills';
@@ -679,25 +678,25 @@ export class UpdateCommand {
       const tool = AI_TOOLS.find((t) => t.value === toolId);
       if (!tool?.skillsDir) continue;
 
-      const spinner = ora(`Setting up ${tool.name}...`).start();
+      const spinner = ora(`正在设置 ${tool.name}...`).start();
 
       try {
         const skillsDir = path.join(projectPath, tool.skillsDir, 'skills');
 
-        // Create skill files when delivery includes skills
+        // 当交付方式包含技能时创建技能文件
         if (shouldGenerateSkills) {
           for (const { template, dirName } of skillTemplates) {
             const skillDir = path.join(skillsDir, dirName);
             const skillFile = path.join(skillDir, 'SKILL.md');
 
-            // Use hyphen-based command references for OpenCode
+            // 对 OpenCode 使用连字符命令引用
             const transformer = (tool.value === 'opencode' || tool.value === 'pi') ? transformToHyphenCommands : undefined;
             const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
             await FileSystemUtils.writeFile(skillFile, skillContent);
           }
         }
 
-        // Create commands when delivery includes commands
+        // 当交付方式包含命令时创建命令
         if (shouldGenerateCommands) {
           const adapter = CommandAdapterRegistry.get(tool.value);
           if (adapter) {
@@ -710,10 +709,10 @@ export class UpdateCommand {
           }
         }
 
-        spinner.succeed(`Setup complete for ${tool.name}`);
+        spinner.succeed(`${tool.name} 设置完成`);
         newlyConfigured.push(toolId);
       } catch (error) {
-        spinner.fail(`Failed to set up ${tool.name}`);
+        spinner.fail(`${tool.name} 设置失败`);
         console.log(chalk.red(`  ${error instanceof Error ? error.message : String(error)}`));
       }
     }

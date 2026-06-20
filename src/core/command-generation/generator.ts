@@ -1,16 +1,16 @@
 /**
- * Command Generator
+ * 命令生成器
  *
- * Functions for generating command files using tool adapters.
+ * 使用工具适配器生成命令文件的函数。
  */
 
 import type { CommandContent, ToolCommandAdapter, GeneratedCommand } from './types.js';
 
 /**
- * Generate a single command file using the provided adapter.
- * @param content - The tool-agnostic command content
- * @param adapter - The tool-specific adapter
- * @returns Generated command with path and file content
+ * 使用指定的适配器生成单个命令文件。
+ * @param content - 与工具无关的命令内容
+ * @param adapter - 特定工具的适配器
+ * @returns 包含路径和文件内容的已生成命令
  */
 export function generateCommand(
   content: CommandContent,
@@ -23,10 +23,10 @@ export function generateCommand(
 }
 
 /**
- * Generate multiple command files using the provided adapter.
- * @param contents - Array of tool-agnostic command contents
- * @param adapter - The tool-specific adapter
- * @returns Array of generated commands with paths and file contents
+ * 使用指定的适配器生成多个命令文件。
+ * @param contents - 与工具无关的命令内容数组
+ * @param adapter - 特定工具的适配器
+ * @returns 包含路径和文件内容的已生成命令数组
  */
 export function generateCommands(
   contents: CommandContent[],

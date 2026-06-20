@@ -8,7 +8,7 @@ import { readProjectConfig } from '../core/project-config.js';
 const METADATA_FILENAME = '.openspec.yaml';
 
 /**
- * Error thrown when change metadata validation fails.
+ * 变更元数据校验失败时抛出的错误。
  */
 export class ChangeMetadataError extends Error {
   constructor(
@@ -22,12 +22,12 @@ export class ChangeMetadataError extends Error {
 }
 
 /**
- * Validates that a schema name is valid (exists in available schemas).
+ * 校验模式名称是否有效（存在于可用模式中）。
  *
- * @param schemaName - The schema name to validate
- * @param projectRoot - Optional project root for project-local schema resolution
- * @returns The validated schema name
- * @throws Error if schema is not found
+ * @param schemaName - 要校验的模式名称
+ * @param projectRoot - 可选的项目根目录，用于项目本地模式解析
+ * @returns 校验后的模式名称
+ * @throws 如果找不到模式则抛出错误
  */
 export function validateSchemaName(
   schemaName: string,
@@ -36,19 +36,19 @@ export function validateSchemaName(
   const availableSchemas = listSchemas(projectRoot);
   if (!availableSchemas.includes(schemaName)) {
     throw new Error(
-      `Unknown schema '${schemaName}'. Available: ${availableSchemas.join(', ')}`
+      `未知模式 '${schemaName}'。可用模式：${availableSchemas.join(', ')}`
     );
   }
   return schemaName;
 }
 
 /**
- * Writes change metadata to .openspec.yaml in the change directory.
+ * 将变更元数据写入变更目录中的 .openspec.yaml。
  *
- * @param changeDir - The path to the change directory
- * @param metadata - The metadata to write
- * @param projectRoot - Optional project root for project-local schema resolution
- * @throws ChangeMetadataError if validation fails or write fails
+ * @param changeDir - 变更目录的路径
+ * @param metadata - 要写入的元数据
+ * @param projectRoot - 可选的项目根目录，用于项目本地模式解析
+ * @throws 如果校验失败或写入失败则抛出 ChangeMetadataError
  */
 export function writeChangeMetadata(
   changeDir: string,
@@ -57,26 +57,26 @@ export function writeChangeMetadata(
 ): void {
   const metaPath = path.join(changeDir, METADATA_FILENAME);
 
-  // Validate schema exists
+  // 校验模式是否存在
   validateSchemaName(metadata.schema, projectRoot);
 
-  // Validate with Zod
+  // 使用 Zod 进行校验
   const parseResult = ChangeMetadataSchema.safeParse(metadata);
   if (!parseResult.success) {
     throw new ChangeMetadataError(
-      `Invalid metadata: ${parseResult.error.message}`,
+      `无效的元数据：${parseResult.error.message}`,
       metaPath
     );
   }
 
-  // Write YAML file
+  // 写入 YAML 文件
   const content = yaml.stringify(parseResult.data);
   try {
     fs.writeFileSync(metaPath, content, 'utf-8');
   } catch (err) {
     const ioError = err instanceof Error ? err : new Error(String(err));
     throw new ChangeMetadataError(
-      `Failed to write metadata: ${ioError.message}`,
+      `写入元数据失败：${ioError.message}`,
       metaPath,
       ioError
     );
@@ -84,12 +84,12 @@ export function writeChangeMetadata(
 }
 
 /**
- * Reads change metadata from .openspec.yaml in the change directory.
+ * 从变更目录中的 .openspec.yaml 读取变更元数据。
  *
- * @param changeDir - The path to the change directory
- * @param projectRoot - Optional project root for project-local schema resolution
- * @returns The validated metadata, or null if no metadata file exists
- * @throws ChangeMetadataError if the file exists but is invalid
+ * @param changeDir - 变更目录的路径
+ * @param projectRoot - 可选的项目根目录，用于项目本地模式解析
+ * @returns 校验后的元数据，如果没有元数据文件则返回 null
+ * @throws 如果文件存在但无效则抛出 ChangeMetadataError
  */
 export function readChangeMetadata(
   changeDir: string,
@@ -107,7 +107,7 @@ export function readChangeMetadata(
   } catch (err) {
     const ioError = err instanceof Error ? err : new Error(String(err));
     throw new ChangeMetadataError(
-      `Failed to read metadata: ${ioError.message}`,
+      `读取元数据失败：${ioError.message}`,
       metaPath,
       ioError
     );
@@ -119,26 +119,26 @@ export function readChangeMetadata(
   } catch (err) {
     const parseError = err instanceof Error ? err : new Error(String(err));
     throw new ChangeMetadataError(
-      `Invalid YAML in metadata file: ${parseError.message}`,
+      `元数据文件中的 YAML 无效：${parseError.message}`,
       metaPath,
       parseError
     );
   }
 
-  // Validate with Zod
+  // 使用 Zod 进行校验
   const parseResult = ChangeMetadataSchema.safeParse(parsed);
   if (!parseResult.success) {
     throw new ChangeMetadataError(
-      `Invalid metadata: ${parseResult.error.message}`,
+      `无效的元数据：${parseResult.error.message}`,
       metaPath
     );
   }
 
-  // Validate that the schema exists
+  // 校验模式是否存在
   const availableSchemas = listSchemas(projectRoot);
   if (!availableSchemas.includes(parseResult.data.schema)) {
     throw new ChangeMetadataError(
-      `Unknown schema '${parseResult.data.schema}'. Available: ${availableSchemas.join(', ')}`,
+      `未知模式 '${parseResult.data.schema}'。可用模式：${availableSchemas.join(', ')}`,
       metaPath
     );
   }
@@ -151,17 +151,17 @@ export interface ResolveSchemaForChangeOptions {
 }
 
 /**
- * Resolves the schema for a change, with explicit override taking precedence.
+ * 解析变更的模式，显式覆盖优先。
  *
- * Resolution order:
- * 1. Explicit schema (if provided)
- * 2. Schema from .openspec.yaml metadata (if exists)
- * 3. Schema from openspec/config.yaml (if exists)
- * 4. Default 'spec-driven'
+ * 解析顺序：
+ * 1. 显式模式（如果提供）
+ * 2. .openspec.yaml 元数据中的模式（如果存在）
+ * 3. openspec/config.yaml 中的模式（如果存在）
+ * 4. 默认值 'spec-driven'
  *
- * @param changeDir - The path to the change directory
- * @param explicitSchema - Optional explicit schema override
- * @returns The resolved schema name
+ * @param changeDir - 变更目录的路径
+ * @param explicitSchema - 可选的显式模式覆盖
+ * @returns 解析后的模式名称
  */
 export function resolveSchemaForChange(
   changeDir: string,
@@ -169,10 +169,10 @@ export function resolveSchemaForChange(
   projectRootOverride?: string,
   options: ResolveSchemaForChangeOptions = {}
 ): string {
-  // Derive project root from changeDir (changeDir is typically projectRoot/openspec/changes/change-name)
+  // 从 changeDir 派生项目根目录（changeDir 通常是 projectRoot/openspec/changes/change-name）
   const projectRoot = projectRootOverride ?? path.resolve(changeDir, '../../..');
 
-  // 1. Explicit override wins
+  // 1. 显式覆盖优先
   if (explicitSchema) {
     return explicitSchema;
   }
@@ -183,16 +183,16 @@ export function resolveSchemaForChange(
     return metadata.schema;
   }
 
-  // 3. Try reading from project config when metadata is absent.
+  // 3. 当元数据缺失时，尝试从项目配置中读取。
   try {
     const config = readProjectConfig(projectRoot);
     if (config?.schema) {
       return config.schema;
     }
   } catch {
-    // If config read fails, fall back to default
+    // 如果配置读取失败，回退到默认值
   }
 
-  // 4. Default
+  // 4. 默认值
   return 'spec-driven';
 }

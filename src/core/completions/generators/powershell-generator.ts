@@ -7,8 +7,8 @@ import {
 import { POWERSHELL_DYNAMIC_HELPERS } from '../templates/powershell-templates.js';
 
 /**
- * Generates PowerShell completion scripts for the OpenSpec CLI.
- * Uses Register-ArgumentCompleter for command completion.
+ * 为 OpenSpec CLI 生成 PowerShell 自动补全脚本。
+ * 使用 Register-ArgumentCompleter 进行命令补全。
  */
 export class PowerShellGenerator implements CompletionGenerator {
   readonly shell = 'powershell' as const;
@@ -19,13 +19,13 @@ export class PowerShellGenerator implements CompletionGenerator {
   }
 
   /**
-   * Generate a PowerShell completion script
+   * 生成 PowerShell 自动补全脚本
    *
-   * @param commands - Command definitions to generate completions for
-   * @returns PowerShell completion script as a string
+   * @param commands - 要为其生成补全的命令定义
+   * @returns PowerShell 自动补全脚本字符串
    */
   generate(commands: CommandDefinition[]): string {
-    // Build top-level commands using push() for loop clarity
+    // 使用 push() 构建顶层命令以增强循环清晰度
     const commandLines: string[] = [];
     for (const cmd of commands) {
       commandLines.push(`            @{Name="${cmd.name}"; Description="${this.escapeDescription(cmd.description)}"},`);
@@ -33,7 +33,7 @@ export class PowerShellGenerator implements CompletionGenerator {
     this.stripTrailingCommaFromLastLine(commandLines);
     const topLevelCommands = commandLines.join('\n');
 
-    // Build command cases using push() for loop clarity
+    // 使用 push() 构建命令 case 以增强循环清晰度
     const commandCaseLines: string[] = [];
     for (const cmd of commands) {
       commandCaseLines.push(`        "${cmd.name}" {`);
@@ -42,10 +42,10 @@ export class PowerShellGenerator implements CompletionGenerator {
     }
     const commandCases = commandCaseLines.join('\n');
 
-    // Dynamic completion helpers from template
+    // 来自模板的动态补全辅助函数
     const helpers = POWERSHELL_DYNAMIC_HELPERS;
 
-    // Assemble final script with template literal
+    // 使用模板字面量组装最终脚本
     return `# PowerShell completion script for OpenSpec CLI
 # Auto-generated - do not edit manually
 
@@ -79,13 +79,13 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
   }
 
   /**
-   * Generate completion case for a command
+   * 为命令生成补全 case
    */
   private generateCommandCase(cmd: CommandDefinition, indent: string): string[] {
     const lines: string[] = [];
 
     if (cmd.subcommands && cmd.subcommands.length > 0) {
-      // First, check if user is typing a flag for the parent command
+      // 首先，检查用户是否在输入父命令的标志
       if (cmd.flags.length > 0) {
         lines.push(`${indent}if ($wordToComplete -like "-*") {`);
         lines.push(`${indent}    $flags = @(`);
@@ -109,7 +109,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
         lines.push('');
       }
 
-      // Handle subcommands
+      // 处理子命令
       lines.push(`${indent}if ($commandCount -eq 2 -or ($commandCount -eq 3 -and $wordToComplete)) {`);
       lines.push(`${indent}    $subcommands = @(`);
       for (const subcmd of cmd.subcommands) {
@@ -134,7 +134,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
 
       lines.push(`${indent}}`);
     } else {
-      // No subcommands
+      // 没有子命令
       lines.push(...this.generateArgumentCompletion(cmd, indent, 2));
     }
 
@@ -142,7 +142,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
   }
 
   /**
-   * Generate argument completion (flags and positional)
+   * 生成参数补全（标志和位置参数）
    */
   private generateArgumentCompletion(
     cmd: CommandDefinition,
@@ -151,7 +151,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
   ): string[] {
     const lines: string[] = [];
 
-    // Flag completion
+    // 标志补全
     if (cmd.flags.length > 0) {
       lines.push(`${indent}if ($wordToComplete -like "-*") {`);
       lines.push(`${indent}    $flags = @(`);
@@ -175,7 +175,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
       lines.push('');
     }
 
-    // Positional completion
+    // 位置参数补全
     if (cmd.positionals && cmd.positionals.length > 0) {
       lines.push(...this.generateIndexedPositionalCompletion(
         cmd.positionals,
@@ -256,7 +256,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
   }
 
   /**
-   * Generate positional argument completion
+   * 生成位置参数补全
    */
   private generatePositionalCompletion(positionalType: string | undefined, indent: string): string[] {
     const lines: string[] = [];
@@ -290,7 +290,7 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
         lines.push(`${indent}}`);
         break;
       case 'path':
-        // PowerShell handles file path completion automatically
+        // PowerShell 自动处理文件路径补全
         break;
     }
 
@@ -298,12 +298,12 @@ Register-ArgumentCompleter -CommandName openspec -ScriptBlock $openspecCompleter
   }
 
   /**
-   * Escape description text for PowerShell
+   * 转义 PowerShell 的描述文本
    */
   private escapeDescription(description: string): string {
     return description
-      .replace(/`/g, '``')     // Backticks (escape sequences)
-      .replace(/\$/g, '`$')    // Dollar signs (prevents $())
-      .replace(/"/g, '""');    // Double quotes
+      .replace(/`/g, '``')     // 反引号（转义序列）
+      .replace(/\$/g, '`$')    // 美元符号（防止 $()）
+      .replace(/"/g, '""');    // 双引号
   }
 }

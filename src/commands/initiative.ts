@@ -128,7 +128,7 @@ function requireNonBlankOption(
   code: string
 ): string {
   if (value === undefined || value.trim().length === 0) {
-    throw new InitiativeCliError(`Pass --${flagName} <value>.`, code, {
+    throw new InitiativeCliError(`传递 --${flagName} <value>。`, code, {
       target,
       fix: `openspec initiative create <id> --${flagName} <value>`,
     });
@@ -142,7 +142,7 @@ function requireInitiativeId(
   commandName: 'create' | 'show'
 ): string {
   if (id === undefined || id.trim().length === 0) {
-    throw new InitiativeCliError('Pass an initiative id.', 'initiative_id_required', {
+    throw new InitiativeCliError('传递一个计划 id。', 'initiative_id_required', {
       target: 'initiative.id',
       fix: `openspec initiative ${commandName} <id>`,
     });
@@ -211,26 +211,26 @@ function printCreateHuman(payload: InitiativeCreateOutput): void {
     return;
   }
 
-  console.log(chalk.green('Created initiative'));
-  console.log(`ID: ${payload.initiative.id}`);
-  console.log(`Title: ${payload.initiative.title}`);
-  console.log(`Status: ${payload.initiative.status}`);
-  console.log(`Context store: ${payload.context_store.id}`);
-  console.log(`Location: ${payload.initiative.root}`);
+  console.log(chalk.green('已创建计划'));
+  console.log(`ID：${payload.initiative.id}`);
+  console.log(`标题：${payload.initiative.title}`);
+  console.log(`状态：${payload.initiative.status}`);
+  console.log(`上下文存储：${payload.context_store.id}`);
+  console.log(`位置：${payload.initiative.root}`);
   console.log('');
-  console.log(`Created files (${payload.created_files.length}):`);
+  console.log(`已创建文件（${payload.created_files.length}）：`);
   for (const fileName of payload.created_files) {
     console.log(`  - ${fileName}`);
   }
   console.log('');
-  console.log('Next useful commands:');
+  console.log('后续可用命令：');
   console.log(`  openspec initiative list ${formatContextStoreSelector(payload.context_store)}`);
 }
 
 function printTableHeader(includeStore: boolean): void {
   const idHeader = 'ID'.padEnd(22);
-  const storeHeader = includeStore ? `${'Store'.padEnd(12)}` : '';
-  console.log(`${idHeader}${storeHeader}Title`);
+  const storeHeader = includeStore ? `${'存储'.padEnd(12)}` : '';
+  console.log(`${idHeader}${storeHeader}标题`);
 }
 
 function printInitiativeRow(initiative: InitiativeOutput, includeStore: boolean): void {
@@ -248,20 +248,20 @@ function printListStatuses(statuses: InitiativeDiagnostic[]): void {
   for (const status of statuses) {
     console.log(status.message);
     if (status.fix) {
-      console.log(`Run: ${status.fix}`);
+      console.log(`运行：${status.fix}`);
     }
   }
 }
 
 function printListHuman(payload: InitiativeListOutput): void {
   if (payload.context_store) {
-    console.log(`OpenSpec initiatives in ${payload.context_store.id} (${payload.initiatives.length})`);
+    console.log(`OpenSpec 计划位于 ${payload.context_store.id}（${payload.initiatives.length}）`);
 
     if (payload.initiatives.length === 0) {
       console.log('');
-      console.log(`No initiatives found in ${payload.context_store.id}.`);
+      console.log(`未在 ${payload.context_store.id} 中找到任何计划。`);
       console.log('');
-      console.log(`Location: ${payload.context_store.root}`);
+      console.log(`位置：${payload.context_store.root}`);
       return;
     }
 
@@ -271,23 +271,23 @@ function printListHuman(payload: InitiativeListOutput): void {
       printInitiativeRow(initiative, false);
     }
     console.log('');
-    console.log(`Location: ${payload.context_store.root}`);
+    console.log(`位置：${payload.context_store.root}`);
     return;
   }
 
   if (payload.context_stores.length === 0) {
-    console.log('No initiatives found because no context stores are registered.');
+    console.log('未找到计划，因为尚未注册任何上下文存储。');
     return;
   }
 
   if (payload.initiatives.length === 0) {
-    console.log('No initiatives found across registered context stores.');
+    console.log('未在已注册的上下文存储中找到任何计划。');
     printListStatuses(payload.status);
     return;
   }
 
   console.log(
-    `OpenSpec initiatives (${payload.initiatives.length} across ${payload.context_stores.length} stores)`
+    `OpenSpec 计划（共 ${payload.initiatives.length} 个，分布在 ${payload.context_stores.length} 个存储中）`
   );
   console.log('');
   printTableHeader(true);
@@ -302,13 +302,13 @@ function printShowHuman(payload: InitiativeShowOutput): void {
     return;
   }
 
-  console.log(`OpenSpec initiative: ${payload.initiative.title}`);
+  console.log(`OpenSpec 计划：${payload.initiative.title}`);
   console.log('');
-  console.log(`ID: ${payload.initiative.id}`);
-  console.log(`Summary: ${payload.initiative.summary}`);
-  console.log(`Context store: ${payload.context_store.id}`);
-  console.log(`Location: ${payload.initiative.root}`);
-  console.log(`Metadata: ${payload.initiative.metadata_path}`);
+  console.log(`ID：${payload.initiative.id}`);
+  console.log(`摘要：${payload.initiative.summary}`);
+  console.log(`上下文存储：${payload.context_store.id}`);
+  console.log(`位置：${payload.initiative.root}`);
+  console.log(`元数据：${payload.initiative.metadata_path}`);
 }
 
 function printDiagnosticMatches(diagnostic: InitiativeDiagnostic): void {
@@ -318,7 +318,7 @@ function printDiagnosticMatches(diagnostic: InitiativeDiagnostic): void {
   }
 
   console.error('');
-  console.error(diagnostic.code === 'initiative_lookup_incomplete' ? 'Partial matches:' : 'Matches:');
+  console.error(diagnostic.code === 'initiative_lookup_incomplete' ? '部分匹配：' : '匹配：');
   for (const match of matches) {
     console.error(`  ${match.context_store.id.padEnd(12)}${match.initiative.root}`);
   }
@@ -453,10 +453,10 @@ class InitiativeCommand {
       return;
     }
 
-    console.error(`Error: ${diagnostic.message}`);
+    console.error(`错误：${diagnostic.message}`);
     printDiagnosticMatches(diagnostic);
     if (diagnostic.fix) {
-      console.error(`Fix: ${diagnostic.fix}`);
+      console.error(`修复：${diagnostic.fix}`);
     }
     process.exitCode = 1;
   }
@@ -464,23 +464,23 @@ class InitiativeCommand {
 
 function addContextStoreSelectorOptions(command: Command): Command {
   return command
-    .option('--store <id>', 'Context store id from the local context-store registry')
-    .option('--store-path <path>', 'Existing local context store root')
-    .option('--json', 'Output as JSON');
+    .option('--store <id>', '本地上下文存储注册表中的上下文存储 id')
+    .option('--store-path <path>', '已有的本地上下文存储根目录')
+    .option('--json', '以 JSON 格式输出');
 }
 
 export function registerInitiativeCommand(program: Command): void {
   const initiativeCommand = new InitiativeCommand();
   const initiative = program
     .command('initiative')
-    .description('Create and list coordinated initiatives');
+    .description('创建并列出协同工作的计划');
 
   addContextStoreSelectorOptions(
     initiative
       .command('create [id]')
-      .description('Create an initiative in a context store')
-      .option('--title <title>', 'Initiative title')
-      .option('--summary <summary>', 'Initiative summary')
+      .description('在上下文存储中创建计划')
+      .option('--title <title>', '计划标题')
+      .option('--summary <summary>', '计划摘要')
   ).action(async (id: string | undefined, options: InitiativeCreateOptions) => {
     await initiativeCommand.create(id, options);
   });
@@ -488,7 +488,7 @@ export function registerInitiativeCommand(program: Command): void {
   addContextStoreSelectorOptions(
     initiative
       .command('show <id>')
-      .description('Show where an initiative lives and how to read it')
+      .description('显示计划的存放位置以及读取方式')
   ).action(async (id: string | undefined, options: InitiativeShowOptions) => {
     await initiativeCommand.show(id, options);
   });
@@ -497,7 +497,7 @@ export function registerInitiativeCommand(program: Command): void {
     initiative
       .command('list')
       .alias('ls')
-      .description('List initiatives across registered context stores')
+      .description('列出已注册上下文存储中的计划')
   ).action(async (options: InitiativeListOptions) => {
     await initiativeCommand.list(options);
   });

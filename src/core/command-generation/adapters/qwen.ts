@@ -1,16 +1,16 @@
 /**
- * Qwen Code Command Adapter
+ * Qwen Code 命令适配器
  *
- * Formats commands for Qwen Code following its TOML specification.
+ * 按照 Qwen Code 的 TOML 规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Qwen adapter for command generation.
- * File path: .qwen/commands/opsx-<id>.toml
- * Format: TOML with description and prompt fields
+ * Qwen 命令生成适配器。
+ * 文件路径：.qwen/commands/opsx-<id>.toml
+ * 格式：包含 description 和 prompt 字段的 TOML
  */
 export const qwenAdapter: ToolCommandAdapter = {
   toolId: 'qwen',

@@ -75,7 +75,7 @@ export function createPathContextStoreBinding(input: {
   const id = validateContextStoreId(input.id);
 
   if (input.path.length === 0) {
-    throw new Error('Context store binding path must not be empty.');
+    throw new Error('上下文存储绑定路径不能为空。');
   }
 
   return {
@@ -96,7 +96,7 @@ export function normalizeContextStoreBinding(binding: ContextStoreBinding): Cont
   }
 
   if (binding.selector.path.length === 0) {
-    throw new Error('Context store binding path must not be empty.');
+    throw new Error('上下文存储绑定路径不能为空。');
   }
 
   return {
@@ -180,7 +180,7 @@ function validateSelectorConflict(
 ): void {
   if (options.store !== undefined && options.storePath !== undefined) {
     throw new ContextStoreError(
-      'Pass either --store <id> or --store-path <path>, not both.',
+      '请传递 --store <id> 或 --store-path <path>，不要同时传递两者。',
       'context_store_selector_conflict',
       {
         target: 'context_store',
@@ -198,7 +198,7 @@ export function requireContextStoreSelector(
 
   if (options.store === undefined && options.storePath === undefined) {
     throw new ContextStoreError(
-      'Pass --store <id> or --store-path <path>.',
+      '请传递 --store <id> 或 --store-path <path>。',
       'context_store_required',
       {
         target: 'context_store',
@@ -242,7 +242,7 @@ export async function resolveSelectedContextStore(
       'invalid_context_store_path',
       {
         target: 'context_store.path',
-        fix: 'Pass an existing context store root.',
+        fix: '请传递一个已存在的上下文存储根目录。',
       }
     );
   }
@@ -257,18 +257,18 @@ export async function resolveSelectedContextStore(
       'invalid_context_store_metadata',
       {
         target: 'context_store.metadata',
-        fix: `Fix ${getContextStoreMetadataPath(root)} before using this store.`,
+        fix: `在使用此存储之前，请先修复 ${getContextStoreMetadataPath(root)}。`,
       }
     );
   }
 
   if (!metadata) {
     throw new ContextStoreError(
-      `Context store metadata not found at ${getContextStoreMetadataPath(root)}`,
+      `未在 ${getContextStoreMetadataPath(root)} 找到上下文存储元数据`,
       'context_store_metadata_not_found',
       {
         target: 'context_store.metadata',
-        fix: 'Pass a context store root that contains .openspec-store/store.yaml.',
+        fix: '请传递一个包含 .openspec-store/store.yaml 的上下文存储根目录。',
       }
     );
   }
@@ -309,7 +309,7 @@ export async function resolveContextStoreBinding(
   const metadata = await readOptionalContextStoreMetadataState(root);
 
   if (!metadata) {
-    throw new Error(`Context store metadata not found at ${getContextStoreMetadataPath(root)}`);
+    throw new Error(`未在 ${getContextStoreMetadataPath(root)} 找到上下文存储元数据`);
   }
 
   const warnings: ContextStoreBindingWarning[] = [];
@@ -318,9 +318,9 @@ export async function resolveContextStoreBinding(
   if (metadata.id !== observedId) {
     warnings.push({
       code: 'context_store_binding_id_changed',
-      message: `Context store at ${root} now reports id '${metadata.id}' instead of '${observedId}'.`,
+      message: `${root} 处的上下文存储现在报告的 ID 为 '${metadata.id}'，而非 '${observedId}'。`,
       target: 'metadata.id',
-      fix: `Review ${getContextStoreMetadataPath(root)} or re-open the workspace with the intended context store.`,
+      fix: `请检查 ${getContextStoreMetadataPath(root)} 或使用目标上下文存储重新打开工作区。`,
     });
   }
 

@@ -25,7 +25,7 @@ export async function promptPreferredOpener(
       name: formatOpenerChoiceName(choice),
       short: choice.label,
       value: choice.value,
-      description: choice.unavailableNote ?? `Use ${choice.label}`,
+      description: choice.unavailableNote ?? `使用 ${choice.label}`,
     })),
     theme: workspaceSelectTheme,
   });
@@ -45,7 +45,7 @@ export function parseSetupOpenerOption(
   } catch (error) {
     throw new WorkspaceCliError(asErrorMessage(error), 'unsupported_workspace_opener', {
       target: 'workspace.opener',
-      fix: 'Use --opener codex-cli, --opener claude, --opener github-copilot, or --opener editor.',
+      fix: '使用 --opener codex-cli、--opener claude、--opener github-copilot 或 --opener editor。',
     });
   }
 }
@@ -60,11 +60,11 @@ export function parseWorkspaceAgentOverride(agent: string): WorkspacePreferredOp
 
   if (!opener || opener.kind !== 'agent') {
     throw new WorkspaceCliError(
-      `Unsupported workspace agent '${agent}'. Supported agents: codex-cli, claude, github-copilot.`,
+      `不支持的工作区智能体 '${agent}'。支持的智能体: codex-cli、claude、github-copilot。`,
       'unsupported_workspace_agent',
       {
         target: 'workspace.opener',
-        fix: 'Use --agent codex-cli, --agent claude, or --agent github-copilot.',
+        fix: '使用 --agent codex-cli、--agent claude 或 --agent github-copilot。',
       }
     );
   }
@@ -88,11 +88,11 @@ export function resolveWorkspaceOpenOpenerOverride(
 ): WorkspacePreferredOpener | undefined {
   if (options.agent && options.editor) {
     throw new WorkspaceCliError(
-      'workspace open accepts either --agent <tool> or --editor, not both.',
+      'workspace open 接受 --agent <tool> 或 --editor，但不能同时使用两者。',
       'workspace_opener_conflict',
       {
         target: 'workspace.opener',
-        fix: 'Choose one opener override.',
+        fix: '选择一个启动器覆盖。',
       }
     );
   }
@@ -125,24 +125,24 @@ export async function resolveWorkspaceOpenOpener(
     const openerChoices = listWorkspaceOpenerChoices().filter((choice) => choice.available);
     if (openerChoices.length === 0) {
       throw new WorkspaceCliError(
-        'No supported workspace opener is available on PATH.',
+        'PATH 中没有可用的受支持工作区启动器。',
         'workspace_no_available_openers',
         {
           target: 'workspace.opener',
-          fix: "Install VS Code ('code'), codex-cli ('codex'), or Claude ('claude'), then retry.",
+          fix: "安装 VS Code ('code')、codex-cli ('codex') 或 Claude ('claude')，然后重试。",
         }
       );
     }
 
-    return promptPreferredOpener('Open with:', openerChoices);
+    return promptPreferredOpener('打开方式:', openerChoices);
   }
 
   throw new WorkspaceCliError(
-    'This workspace does not have a preferred opener yet.',
+    '此工作区尚未设置首选启动器。',
     'workspace_opener_unset',
     {
       target: 'workspace.opener',
-      fix: 'Pass --agent <tool> or --editor, or run workspace setup interactively to choose a default opener.',
+      fix: '传递 --agent <tool> 或 --editor，或以交互方式运行 workspace setup 来选择默认启动器。',
     }
   );
 }

@@ -1,58 +1,58 @@
 /**
- * Command Generation Types
+ * 命令生成类型
  *
- * Tool-agnostic interfaces for command generation.
- * These types separate "what to generate" from "how to format it".
+ * 与工具无关的命令生成接口。
+ * 这些类型将"生成什么"与"如何格式化"分离开来。
  */
 
 /**
- * Tool-agnostic command data.
- * Represents the content of a command without any tool-specific formatting.
+ * 与工具无关的命令数据。
+ * 表示命令的内容，不包含任何特定工具的格式信息。
  */
 export interface CommandContent {
-  /** Command identifier (e.g., 'explore', 'apply', 'new') */
+  /** 命令标识符（例如：'explore', 'apply', 'new'） */
   id: string;
-  /** Human-readable name (e.g., 'OpenSpec Explore') */
+  /** 可读名称（例如：'OpenSpec Explore'） */
   name: string;
-  /** Brief description of command purpose */
+  /** 命令用途的简要描述 */
   description: string;
-  /** Grouping category (e.g., 'Workflow') */
+  /** 分组分类（例如：'Workflow'） */
   category: string;
-  /** Array of tag strings */
+  /** 标签字符串数组 */
   tags: string[];
-  /** The command instruction content (body text) */
+  /** 命令指令内容（正文文本） */
   body: string;
 }
 
 /**
- * Per-tool formatting strategy.
- * Each AI tool implements this interface to handle its specific file path
- * and frontmatter format requirements.
+ * 每个工具对应的格式化策略。
+ * 每个 AI 工具实现此接口以处理其特定的文件路径
+ * 和前置元数据格式要求。
  */
 export interface ToolCommandAdapter {
-  /** Tool identifier matching AIToolOption.value (e.g., 'claude', 'cursor') */
+  /** 工具标识符，与 AIToolOption.value 匹配（例如：'claude', 'cursor'） */
   toolId: string;
   /**
-   * Returns the file path for a command.
-   * @param commandId - The command identifier (e.g., 'explore')
-   * @returns Path from project root (e.g., '.claude/commands/opsx/explore.md').
-   *          May be absolute for tools with global-scoped prompts (e.g., Codex).
+   * 返回命令对应的文件路径。
+   * @param commandId - 命令标识符（例如：'explore'）
+   * @returns 相对于项目根目录的路径（例如：'.claude/commands/opsx/explore.md'）。
+   *          对于全局作用域的提示工具（例如：Codex），可能是绝对路径。
    */
   getFilePath(commandId: string): string;
   /**
-   * Formats the complete file content including frontmatter.
-   * @param content - The tool-agnostic command content
-   * @returns Complete file content ready to write
+   * 格式化包含前置元数据在内的完整文件内容。
+   * @param content - 与工具无关的命令内容
+   * @returns 可直接写入的完整文件内容
    */
   formatFile(content: CommandContent): string;
 }
 
 /**
- * Result of generating a command file.
+ * 生成命令文件的结果。
  */
 export interface GeneratedCommand {
-  /** File path from project root, or absolute for global-scoped tools */
+  /** 相对于项目根目录的文件路径，或全局作用域工具的绝对路径 */
   path: string;
-  /** Complete file content (frontmatter + body) */
+  /** 完整的文件内容（前置元数据 + 正文） */
   fileContent: string;
 }

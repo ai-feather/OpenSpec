@@ -1,7 +1,7 @@
 /**
- * Tool Detection Utilities
+ * 工具检测工具
  *
- * Shared utilities for detecting tool configurations and version status.
+ * 用于检测工具配置与版本状态的共享工具。
  */
 
 import path from 'path';
@@ -9,7 +9,7 @@ import * as fs from 'fs';
 import { AI_TOOLS } from '../config.js';
 
 /**
- * Names of skill directories created by openspec init.
+ * openspec init 创建的技能目录名称。
  */
 export const SKILL_NAMES = [
   'openspec-explore',
@@ -28,7 +28,7 @@ export const SKILL_NAMES = [
 export type SkillName = (typeof SKILL_NAMES)[number];
 
 /**
- * IDs of command templates created by openspec init.
+ * openspec init 创建的命令模板 ID。
  */
 export const COMMAND_IDS = [
   'explore',
@@ -47,42 +47,42 @@ export const COMMAND_IDS = [
 export type CommandId = (typeof COMMAND_IDS)[number];
 
 /**
- * Status of skill configuration for a tool.
+ * 工具的技能配置状态。
  */
 export interface ToolSkillStatus {
-  /** Whether the tool has any skills configured */
+  /** 该工具是否已配置任意技能 */
   configured: boolean;
-  /** Whether all skills are configured */
+  /** 是否所有技能均已配置 */
   fullyConfigured: boolean;
-  /** Number of skills currently configured */
+  /** 当前已配置的技能数量 */
   skillCount: number;
 }
 
 /**
- * Version information for a tool's skills.
+ * 工具技能的版本信息。
  */
 export interface ToolVersionStatus {
-  /** The tool ID */
+  /** 工具 ID */
   toolId: string;
-  /** The tool's display name */
+  /** 工具显示名称 */
   toolName: string;
-  /** Whether the tool has any skills configured */
+  /** 该工具是否已配置任意技能 */
   configured: boolean;
-  /** The generatedBy version found in the skill files, or null if not found */
+  /** 在技能文件中找到的 generatedBy 版本，未找到则为 null */
   generatedByVersion: string | null;
-  /** Whether the tool needs updating (version mismatch or missing) */
+  /** 该工具是否需要更新（版本不匹配或缺失） */
   needsUpdate: boolean;
 }
 
 /**
- * Gets the list of tools with skillsDir configured.
+ * 获取已配置 skillsDir 的工具列表。
  */
 export function getToolsWithSkillsDir(): string[] {
   return AI_TOOLS.filter((t) => t.skillsDir).map((t) => t.value);
 }
 
 /**
- * Checks which skill files exist for a tool.
+ * 检查某个工具中存在哪些技能文件。
  */
 export function getToolSkillStatus(projectRoot: string, toolId: string): ToolSkillStatus {
   const tool = AI_TOOLS.find((t) => t.value === toolId);
@@ -108,7 +108,7 @@ export function getToolSkillStatus(projectRoot: string, toolId: string): ToolSki
 }
 
 /**
- * Gets the skill status for all tools with skillsDir configured.
+ * 获取所有已配置 skillsDir 工具的技能状态。
  */
 export function getToolStates(projectRoot: string): Map<string, ToolSkillStatus> {
   const states = new Map<string, ToolSkillStatus>();
@@ -122,8 +122,8 @@ export function getToolStates(projectRoot: string): Map<string, ToolSkillStatus>
 }
 
 /**
- * Extracts the generatedBy version from a skill file's YAML frontmatter.
- * Returns null if the field is not found or the file doesn't exist.
+ * 从技能文件的 YAML 前置元数据中提取 generatedBy 版本。
+ * 若字段未找到或文件不存在，返回 null。
  */
 export function extractGeneratedByVersion(skillFilePath: string): string | null {
   try {
@@ -133,8 +133,8 @@ export function extractGeneratedByVersion(skillFilePath: string): string | null 
 
     const content = fs.readFileSync(skillFilePath, 'utf-8');
 
-    // Look for generatedBy in the YAML frontmatter
-    // The file format is:
+    // 从 YAML 前置元数据中查找 generatedBy
+    // 文件格式为：
     // ---
     // ...
     // metadata:
@@ -155,7 +155,7 @@ export function extractGeneratedByVersion(skillFilePath: string): string | null 
 }
 
 /**
- * Gets version status for a tool by reading the first available skill file.
+ * 通过读取首个可用的技能文件，获取某工具的版本状态。
  */
 export function getToolVersionStatus(
   projectRoot: string,
@@ -176,7 +176,7 @@ export function getToolVersionStatus(
   const skillsDir = path.join(projectRoot, tool.skillsDir, 'skills');
   let generatedByVersion: string | null = null;
 
-  // Find the first skill file that exists and read its version
+  // 找到首个存在的技能文件并读取其版本
   for (const skillName of SKILL_NAMES) {
     const skillFile = path.join(skillsDir, skillName, 'SKILL.md');
     if (fs.existsSync(skillFile)) {
@@ -198,7 +198,7 @@ export function getToolVersionStatus(
 }
 
 /**
- * Gets all configured tools in the project.
+ * 获取项目中所有已配置的工具。
  */
 export function getConfiguredTools(projectRoot: string): string[] {
   return AI_TOOLS
@@ -207,7 +207,7 @@ export function getConfiguredTools(projectRoot: string): string[] {
 }
 
 /**
- * Gets version status for all configured tools.
+ * 获取所有已配置工具的版本状态。
  */
 export function getAllToolVersionStatus(
   projectRoot: string,

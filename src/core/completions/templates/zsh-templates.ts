@@ -1,11 +1,11 @@
 /**
- * Static template strings for Zsh completion scripts.
- * These are Zsh-specific helper functions that never change.
+ * Zsh 自动补全脚本的静态模板字符串。
+ * 这些是 Zsh 特定的辅助函数，永远不会改变。
  */
 
-export const ZSH_DYNAMIC_HELPERS = `# Dynamic completion helpers
+export const ZSH_DYNAMIC_HELPERS = `# 动态补全辅助函数
 
-# Use openspec __complete to get available changes
+# 使用 openspec __complete 获取可用的变更
 _openspec_complete_changes() {
   local -a changes
   while IFS=$'\\t' read -r id desc; do
@@ -14,7 +14,7 @@ _openspec_complete_changes() {
   _describe "change" changes
 }
 
-# Use openspec __complete to get available specs
+# 使用 openspec __complete 获取可用的规格
 _openspec_complete_specs() {
   local -a specs
   while IFS=$'\\t' read -r id desc; do
@@ -23,7 +23,7 @@ _openspec_complete_specs() {
   _describe "spec" specs
 }
 
-# Get both changes and specs
+# 获取变更和规格
 _openspec_complete_items() {
   local -a items
   while IFS=$'\\t' read -r id desc; do
@@ -35,7 +35,7 @@ _openspec_complete_items() {
   _describe "item" items
 }
 
-# Use openspec __complete to get available schemas
+# 使用 openspec __complete 获取可用的模式
 _openspec_complete_schemas() {
   local -a schemas
   while IFS=$'\\t' read -r id desc; do

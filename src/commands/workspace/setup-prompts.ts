@@ -41,7 +41,7 @@ async function promptExistingPath(message: string, defaultPath?: string): Promis
         : path.resolve(process.cwd(), value);
       return fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isDirectory()
         ? true
-        : 'Enter an existing repo or folder path.';
+        : '请输入一个现有的仓库或文件夹路径。';
     },
   });
 
@@ -52,7 +52,7 @@ async function promptLinkName(existingLinks: Record<string, string>): Promise<st
   const { input } = await import('@inquirer/prompts');
 
   return input({
-    message: 'Link name:',
+    message: '链接名:',
     required: true,
     theme: workspacePromptTheme,
     validate(value: string) {
@@ -63,7 +63,7 @@ async function promptLinkName(existingLinks: Record<string, string>): Promise<st
       }
 
       if (existingLinks[value]) {
-        return `Link name '${value}' is already linked to ${existingLinks[value]}.`;
+        return `链接名 '${value}' 已链接到 ${existingLinks[value]}。`;
       }
 
       return true;
@@ -76,8 +76,8 @@ export async function promptSetupLinks(
 ): Promise<Record<string, string>> {
   const { select } = await import('@inquirer/prompts');
   const links: Record<string, string> = {};
-  const heading = options.heading ?? '[2/5] Link repos or folders';
-  const intro = options.intro ?? 'Start with the current directory, or enter another repo path.';
+  const heading = options.heading ?? '[2/5] 链接仓库或文件夹';
+  const intro = options.intro ?? '从当前目录开始，或输入另一个仓库路径。';
 
   console.log('');
   console.log(chalk.bold(heading));
@@ -88,20 +88,20 @@ export async function promptSetupLinks(
     const linkCount = Object.keys(links).length;
     if (linkCount === 0 && options.allowEmpty) {
       const firstAction = await select<LinkPromptAction>({
-        message: 'Continue',
+        message: '继续',
         default: 'finish',
         choices: [
           {
-            name: options.emptyName ?? options.finishName ?? 'Create workspace files',
-            short: options.emptyShort ?? options.finishShort ?? 'Create workspace files',
+            name: options.emptyName ?? options.finishName ?? '创建工作区文件',
+            short: options.emptyShort ?? options.finishShort ?? '创建工作区文件',
             value: 'finish',
-            description: options.emptyDescription ?? 'Create the workspace without linked repos or folders',
+            description: options.emptyDescription ?? '创建工作区时不链接仓库或文件夹',
           },
           {
-            name: 'Add a repo or folder',
-            short: 'Add repo',
+            name: '添加仓库或文件夹',
+            short: '添加仓库',
             value: 'add',
-            description: 'Include local implementation context in this workspace',
+            description: '将本地实施上下文包含到此工作区',
           },
         ],
         theme: workspaceSelectTheme,
@@ -113,7 +113,7 @@ export async function promptSetupLinks(
     }
 
     const resolvedPath = await promptExistingPath(
-      linkCount === 0 ? 'Repo or folder path:' : 'Another repo or folder path:',
+      linkCount === 0 ? '仓库或文件夹路径:' : '另一个仓库或文件夹路径:',
       linkCount === 0 ? '.' : undefined
     );
     let linkName = inferLinkName(resolvedPath);
@@ -125,29 +125,29 @@ export async function promptSetupLinks(
     }
 
     if (links[linkName]) {
-      console.log(`Link name '${linkName}' is already linked to ${links[linkName]}.`);
+      console.log(`链接名 '${linkName}' 已链接到 ${links[linkName]}。`);
       linkName = await promptLinkName(links);
     }
 
     links[linkName] = resolvedPath;
-    console.log(chalk.green(`Added link '${linkName}'`));
+    console.log(chalk.green(`已添加链接 '${linkName}'`));
     console.log(chalk.dim(`  ${resolvedPath}`));
 
     const nextAction = await select<LinkPromptAction>({
-      message: 'Continue',
+      message: '继续',
       default: 'finish',
       choices: [
         {
-          name: options.finishName ?? 'Create workspace files',
-          short: options.finishShort ?? 'Create workspace files',
+          name: options.finishName ?? '创建工作区文件',
+          short: options.finishShort ?? '创建工作区文件',
           value: 'finish',
-          description: options.finishDescription ?? 'Run a workspace check after setup',
+          description: options.finishDescription ?? '设置后运行工作区检查',
         },
         {
-          name: 'Add another repo or folder',
-          short: 'Add another',
+          name: '添加另一个仓库或文件夹',
+          short: '再添加一个',
           value: 'add',
-          description: 'Include another local directory in this workspace',
+          description: '将此工作区中包含另一个本地目录',
         },
       ],
       theme: workspaceSelectTheme,

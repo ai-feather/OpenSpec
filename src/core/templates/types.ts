@@ -1,5 +1,5 @@
 /**
- * Core template types for skills and slash commands.
+ * 技能与斜杠命令的核心模板类型。
  */
 
 export interface SkillTemplate {

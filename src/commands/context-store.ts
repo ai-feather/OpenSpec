@@ -216,7 +216,7 @@ async function shouldInitializeGit(options: ContextStoreSetupOptions): Promise<b
 
   const { confirm } = await import('@inquirer/prompts');
   return confirm({
-    message: 'Initialize Git in this context store?',
+    message: '是否在此上下文存储中初始化 Git？',
     default: true,
   });
 }
@@ -238,7 +238,7 @@ async function promptContextStoreId(): Promise<string> {
   const { input } = await import('@inquirer/prompts');
 
   return input({
-    message: 'Context store name',
+    message: '上下文存储名称',
     required: true,
     validate(value: string) {
       try {
@@ -256,7 +256,7 @@ async function promptContextStorePath(id: string): Promise<string> {
   const defaultPath = getDefaultContextStoreRoot(id);
 
   return input({
-    message: 'Where should this context store live?',
+    message: '此上下文存储应位于何处？',
     default: defaultPath,
     prefill: 'editable',
     required: true,
@@ -278,7 +278,7 @@ async function resolveSetupInput(
 
   if (!id && !interactive) {
     throw new ContextStoreError(
-      'Pass a context store name.',
+      '请传递上下文存储名称。',
       'context_store_setup_id_required',
       {
         target: 'context_store.id',
@@ -311,17 +311,17 @@ async function prepareSetupInput(
 
     const { confirm } = await import('@inquirer/prompts');
     const shouldContinue = await confirm({
-      message: `${asErrorMessage(error)}. Use this location anyway?`,
+      message: `${asErrorMessage(error)}。是否仍使用此位置？`,
       default: false,
     });
 
     if (!shouldContinue) {
       throw new ContextStoreError(
-        'Context store setup cancelled.',
+        '上下文存储设置已取消。',
         'context_store_setup_cancelled',
         {
           target: 'context_store.root',
-          fix: 'Choose another path or rerun setup later.',
+          fix: '选择其他路径或稍后重新运行设置。',
         }
       );
     }
@@ -340,25 +340,25 @@ async function confirmSetup(
   const { confirm } = await import('@inquirer/prompts');
 
   console.log('');
-  console.log('OpenSpec will create:');
+  console.log('OpenSpec 将创建：');
   console.log('');
-  console.log(`  Context store: ${prepared.id}`);
-  console.log(`  Location: ${formatPathForHuman(prepared.root)}`);
-  console.log(`  Git: ${initGit ? 'initialized' : 'not initialized'}`);
+  console.log(`  上下文存储：${prepared.id}`);
+  console.log(`  位置：${formatPathForHuman(prepared.root)}`);
+  console.log(`  Git：${initGit ? '已初始化' : '未初始化'}`);
   console.log('');
 
   const confirmed = await confirm({
-    message: 'Create this context store?',
+    message: '创建此上下文存储？',
     default: true,
   });
 
   if (!confirmed) {
     throw new ContextStoreError(
-      'Context store setup cancelled.',
+      '上下文存储设置已取消。',
       'context_store_setup_cancelled',
       {
         target: 'context_store.root',
-        fix: 'Rerun setup when you are ready.',
+        fix: '准备好后重新运行设置。',
       }
     );
   }
@@ -369,7 +369,7 @@ async function confirmRemove(id: string, root: string, options: ContextStoreRemo
 
   if (options.json || !isInteractive()) {
     throw new ContextStoreError(
-      'Pass --yes to delete context-store files non-interactively.',
+      '传递 --yes 以非交互方式删除上下文存储文件。',
       'context_store_remove_confirmation_required',
       {
         target: 'context_store.root',
@@ -380,17 +380,17 @@ async function confirmRemove(id: string, root: string, options: ContextStoreRemo
 
   const { confirm } = await import('@inquirer/prompts');
   const confirmed = await confirm({
-    message: `Delete local context-store folder ${formatPathForHuman(root)}?`,
+    message: `删除本地上下文存储文件夹 ${formatPathForHuman(root)}？`,
     default: false,
   });
 
   if (!confirmed) {
     throw new ContextStoreError(
-      'Context store remove cancelled.',
+      '上下文存储移除已取消。',
       'context_store_remove_cancelled',
       {
         target: 'context_store.root',
-        fix: 'Run context-store unregister if you only want to forget the local registration.',
+        fix: '如果只想忘记本地注册，请运行 context-store unregister。',
       }
     );
   }
@@ -401,10 +401,10 @@ function printMutationHuman(title: string, payload: ContextStoreMutationOutput):
     return;
   }
 
-  console.log(`${title}: ${payload.context_store.id}`);
-  console.log(`Location: ${formatPathForHuman(payload.context_store.root)}`);
+  console.log(`${title}：${payload.context_store.id}`);
+  console.log(`位置：${formatPathForHuman(payload.context_store.root)}`);
   console.log('');
-  console.log(`Next: ask your agent to create an initiative in ${payload.context_store.id}.`);
+  console.log(`下一步：让你的智能体在 ${payload.context_store.id} 中创建计划。`);
 }
 
 function printCleanupHuman(title: string, payload: ContextStoreCleanupOutput): void {
@@ -412,75 +412,75 @@ function printCleanupHuman(title: string, payload: ContextStoreCleanupOutput): v
     return;
   }
 
-  console.log(`${title}: ${payload.context_store.id}`);
+  console.log(`${title}：${payload.context_store.id}`);
 
   if (payload.files.deleted_path) {
-    console.log(`Deleted: ${formatPathForHuman(payload.files.deleted_path)}`);
+    console.log(`已删除：${formatPathForHuman(payload.files.deleted_path)}`);
   } else if (payload.files.left_on_disk) {
-    console.log(`Files kept at: ${formatPathForHuman(payload.files.left_on_disk)}`);
+    console.log(`文件保留在：${formatPathForHuman(payload.files.left_on_disk)}`);
   } else if (!payload.files.deleted) {
-    console.log(`Files were already missing: ${formatPathForHuman(payload.context_store.root)}`);
+    console.log(`文件已不存在：${formatPathForHuman(payload.context_store.root)}`);
   }
 
   for (const status of payload.status) {
-    console.log(`${status.severity === 'warning' ? 'Note' : 'Issue'}: ${status.message}`);
+    console.log(`${status.severity === 'warning' ? '注意' : '问题'}：${status.message}`);
   }
 }
 
 function printListHuman(payload: ContextStoreListOutput): void {
   if (payload.context_stores.length === 0) {
-    console.log('No context stores registered.');
+    console.log('未注册任何上下文存储。');
     console.log('');
-    console.log('Next:');
+    console.log('下一步：');
     console.log('  openspec context-store setup team-context');
     console.log('  openspec context-store register /path/to/context-store');
     return;
   }
 
-  console.log(`OpenSpec context stores (${payload.context_stores.length})`);
+  console.log(`OpenSpec 上下文存储（${payload.context_stores.length}）`);
   console.log('');
-  console.log(`${'ID'.padEnd(16)}Location`);
+  console.log(`${'ID'.padEnd(16)}位置`);
   for (const store of payload.context_stores) {
     console.log(`${store.id.padEnd(16)}${store.root}`);
   }
 }
 
 function formatMetadataHuman(store: ContextStoreDoctorOutput['context_stores'][number]): string {
-  if (store.metadata.valid) return 'ok';
-  if (store.metadata.present === false) return 'missing';
-  if (store.metadata.present === null) return 'unknown';
-  return 'invalid';
+  if (store.metadata.valid) return '正常';
+  if (store.metadata.present === false) return '缺失';
+  if (store.metadata.present === null) return '未知';
+  return '无效';
 }
 
 function formatDoctorGitHuman(store: ContextStoreDoctorOutput['context_stores'][number]): string {
-  if (store.git.is_repository === null) return 'unknown';
-  return store.git.is_repository ? 'repository detected' : 'not detected';
+  if (store.git.is_repository === null) return '未知';
+  return store.git.is_repository ? '检测到仓库' : '未检测到';
 }
 
 function printDoctorHuman(payload: ContextStoreDoctorOutput): void {
   if (payload.context_stores.length === 0) {
-    console.log('No context stores registered.');
+    console.log('未注册任何上下文存储。');
     return;
   }
 
-  console.log('Context store doctor');
+  console.log('上下文存储诊断');
   for (const store of payload.context_stores) {
     console.log('');
     console.log(store.id);
-    console.log(`  Location: ${store.root}`);
-    console.log(`  Metadata: ${formatMetadataHuman(store)}`);
-    console.log(`  Git: ${formatDoctorGitHuman(store)}`);
+    console.log(`  位置：${store.root}`);
+    console.log(`  元数据：${formatMetadataHuman(store)}`);
+    console.log(`  Git：${formatDoctorGitHuman(store)}`);
 
     if (store.status.length === 0) {
-      console.log('  Issues: none');
+      console.log('  问题：无');
       continue;
     }
 
-    console.log('  Issues:');
+    console.log('  问题：');
     for (const status of store.status) {
       console.log(`    - ${status.message}`);
       if (status.fix) {
-        console.log(`      Fix: ${status.fix}`);
+        console.log(`      修复：${status.fix}`);
       }
     }
   }
@@ -504,7 +504,7 @@ class ContextStoreCommand {
         return;
       }
 
-      printMutationHuman('Context store ready', payload);
+      printMutationHuman('上下文存储已就绪', payload);
     } catch (error) {
       this.handleFailure(
         options.json,
@@ -526,7 +526,7 @@ class ContextStoreCommand {
         return;
       }
 
-      printMutationHuman('Context store registered', payload);
+      printMutationHuman('上下文存储已注册', payload);
     } catch (error) {
       this.handleFailure(
         options.json,
@@ -545,7 +545,7 @@ class ContextStoreCommand {
         return;
       }
 
-      printCleanupHuman('Unregistered context store', payload);
+      printCleanupHuman('已取消注册上下文存储', payload);
     } catch (error) {
       this.handleFailure(
         options.json,
@@ -566,7 +566,7 @@ class ContextStoreCommand {
         return;
       }
 
-      printCleanupHuman('Removed context store', payload);
+      printCleanupHuman('已移除上下文存储', payload);
     } catch (error) {
       this.handleFailure(
         options.json,
@@ -612,7 +612,7 @@ class ContextStoreCommand {
     error: unknown
   ): void {
     if (!json && isPromptCancellationError(error)) {
-      console.error('Cancelled.');
+      console.error('已取消。');
       process.exitCode = 130;
       return;
     }
@@ -624,9 +624,9 @@ class ContextStoreCommand {
       return;
     }
 
-    console.error(`Error: ${status.message}`);
+    console.error(`错误：${status.message}`);
     if (status.fix) {
-      console.error(`Fix: ${status.fix}`);
+      console.error(`修复：${status.fix}`);
     }
     process.exitCode = 1;
   }
@@ -636,41 +636,41 @@ export function registerContextStoreCommand(program: Command): void {
   const contextStoreCommand = new ContextStoreCommand();
   const contextStore = program
     .command('context-store')
-    .description('Set up and inspect local context stores');
+    .description('设置和检查本地上下文存储');
 
   contextStore
     .command('setup [id]')
-    .description('Create and register a local context store')
-    .option('--path <path>', 'Context store folder path; defaults to OpenSpec managed local data')
-    .option('--init-git', 'Initialize a Git repository in the context store')
-    .option('--no-init-git', 'Do not initialize a Git repository')
-    .option('--json', 'Output as JSON')
+    .description('创建并注册本地上下文存储')
+    .option('--path <path>', '上下文存储文件夹路径；默认为 OpenSpec 管理的本地数据目录')
+    .option('--init-git', '在上下文存储中初始化 Git 仓库')
+    .option('--no-init-git', '不初始化 Git 仓库')
+    .option('--json', '以 JSON 格式输出')
     .action(async (id: string | undefined, options: ContextStoreSetupOptions) => {
       await contextStoreCommand.setup(id, options);
     });
 
   contextStore
     .command('register [path]')
-    .description('Register an existing local context store')
-    .option('--id <id>', 'Context store id; defaults to metadata or folder name')
-    .option('--json', 'Output as JSON')
+    .description('注册现有的本地上下文存储')
+    .option('--id <id>', '上下文存储 ID；默认为元数据或文件夹名称')
+    .option('--json', '以 JSON 格式输出')
     .action(async (inputPath: string | undefined, options: ContextStoreRegisterOptions) => {
       await contextStoreCommand.register(inputPath, options);
     });
 
   contextStore
     .command('unregister <id>')
-    .description('Forget a local context-store registration without deleting files')
-    .option('--json', 'Output as JSON')
+    .description('忘记本地上下文存储注册而不删除文件')
+    .option('--json', '以 JSON 格式输出')
     .action(async (id: string, options: ContextStoreJsonOptions) => {
       await contextStoreCommand.unregister(id, options);
     });
 
   contextStore
     .command('remove <id>')
-    .description('Forget a local context-store registration and delete its local folder')
-    .option('--yes', 'Confirm local context-store folder deletion')
-    .option('--json', 'Output as JSON')
+    .description('忘记本地上下文存储注册并删除其本地文件夹')
+    .option('--yes', '确认删除本地上下文存储文件夹')
+    .option('--json', '以 JSON 格式输出')
     .action(async (id: string, options: ContextStoreRemoveOptions) => {
       await contextStoreCommand.remove(id, options);
     });
@@ -678,16 +678,16 @@ export function registerContextStoreCommand(program: Command): void {
   contextStore
     .command('list')
     .alias('ls')
-    .description('List locally registered context stores')
-    .option('--json', 'Output as JSON')
+    .description('列出本地已注册的上下文存储')
+    .option('--json', '以 JSON 格式输出')
     .action(async (options: ContextStoreJsonOptions) => {
       await contextStoreCommand.list(options);
     });
 
   contextStore
     .command('doctor [id]')
-    .description('Check local context-store registration and metadata')
-    .option('--json', 'Output as JSON')
+    .description('检查本地上下文存储注册和元数据')
+    .option('--json', '以 JSON 格式输出')
     .action(async (id: string | undefined, options: ContextStoreJsonOptions) => {
       await contextStoreCommand.doctor(id, options);
     });

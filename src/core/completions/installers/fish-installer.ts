@@ -4,8 +4,8 @@ import os from 'os';
 import { InstallationResult } from '../factory.js';
 
 /**
- * Installer for Fish completion scripts.
- * Fish automatically loads completions from ~/.config/fish/completions/
+ * Fish 自动补全脚本安装程序。
+ * Fish 自动从 ~/.config/fish/completions/ 加载自动补全。
  */
 export class FishInstaller {
   private readonly homeDir: string;
@@ -15,85 +15,85 @@ export class FishInstaller {
   }
 
   /**
-   * Get the installation path for Fish completions
+   * 获取 Fish 自动补全的安装路径
    *
-   * @returns Installation path
+   * @returns 安装路径
    */
   getInstallationPath(): string {
     return path.join(this.homeDir, '.config', 'fish', 'completions', 'openspec.fish');
   }
 
   /**
-   * Backup an existing completion file if it exists
+   * 如果存在，备份现有的自动补全文件
    *
-   * @param targetPath - Path to the file to backup
-   * @returns Path to the backup file, or undefined if no backup was needed
+   * @param targetPath - 要备份的文件路径
+   * @returns 备份文件路径，如果不需要备份则返回 undefined
    */
   async backupExistingFile(targetPath: string): Promise<string | undefined> {
     try {
       await fs.access(targetPath);
-      // File exists, create a backup
+      // 文件存在，创建备份
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupPath = `${targetPath}.backup-${timestamp}`;
       await fs.copyFile(targetPath, backupPath);
       return backupPath;
     } catch {
-      // File doesn't exist, no backup needed
+      // 文件不存在，无需备份
       return undefined;
     }
   }
 
   /**
-   * Install the completion script
+   * 安装自动补全脚本
    *
-   * @param completionScript - The completion script content to install
-   * @returns Installation result with status and instructions
+   * @param completionScript - 要安装的自动补全脚本内容
+   * @returns 包含状态和说明的安装结果
    */
   async install(completionScript: string): Promise<InstallationResult> {
     try {
       const targetPath = this.getInstallationPath();
 
-      // Check if already installed with same content
+      // 检查是否已安装且内容相同
       let isUpdate = false;
       try {
         const existingContent = await fs.readFile(targetPath, 'utf-8');
         if (existingContent === completionScript) {
-          // Already installed and up to date
+          // 已安装且是最新
           return {
             success: true,
             installedPath: targetPath,
-            message: 'Completion script is already installed (up to date)',
+            message: '自动补全脚本已安装（已是最新）',
             instructions: [
-              'The completion script is already installed and up to date.',
-              'Fish automatically loads completions - they should be available immediately.',
+              '自动补全脚本已安装且已是最新。',
+              'Fish 自动加载自动补全 - 它们应该立即可用。',
             ],
           };
         }
-        // File exists but content is different - this is an update
+        // 文件存在但内容不同 - 这是更新
         isUpdate = true;
       } catch (error: any) {
-        // File doesn't exist or can't be read, proceed with installation
-        console.debug(`Unable to read existing completion file at ${targetPath}: ${error.message}`);
+        // 文件不存在或无法读取，继续安装
+        console.debug(`无法读取位于 ${targetPath} 的现有自动补全文件: ${error.message}`);
       }
 
-      // Ensure the directory exists
+      // 确保目录存在
       const targetDir = path.dirname(targetPath);
       await fs.mkdir(targetDir, { recursive: true });
 
-      // Backup existing file if updating
+      // 如果正在更新，备份现有文件
       const backupPath = isUpdate ? await this.backupExistingFile(targetPath) : undefined;
 
-      // Write the completion script
+      // 写入自动补全脚本
       await fs.writeFile(targetPath, completionScript, 'utf-8');
 
-      // Determine appropriate message
+      // 确定合适的消息
       let message: string;
       if (isUpdate) {
         message = backupPath
-          ? 'Completion script updated successfully (previous version backed up)'
-          : 'Completion script updated successfully';
+          ? '自动补全脚本更新成功（已备份上一版本）'
+          : '自动补全脚本更新成功';
       } else {
-        message = 'Completion script installed successfully for Fish';
+        message = '自动补全脚本为 Fish 安装成功';
       }
 
       return {
@@ -102,50 +102,50 @@ export class FishInstaller {
         backupPath,
         message,
         instructions: [
-          'Fish automatically loads completions from ~/.config/fish/completions/',
-          'Completions are available immediately - no shell restart needed.',
+          'Fish 自动从 ~/.config/fish/completions/ 加载自动补全',
+          '自动补全立即可用 - 无需重启 shell。',
         ],
       };
     } catch (error) {
       return {
         success: false,
-        message: `Failed to install completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `安装自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
 
   /**
-   * Uninstall the completion script
+   * 卸载自动补全脚本
    *
-   * @param options - Optional uninstall options
-   * @param options.yes - Skip confirmation prompt (handled by command layer)
-   * @returns Uninstallation result
+   * @param options - 可选的卸载选项
+   * @param options.yes - 跳过确认提示（由命令层处理）
+   * @returns 卸载结果
    */
   async uninstall(options?: { yes?: boolean }): Promise<{ success: boolean; message: string }> {
     try {
       const targetPath = this.getInstallationPath();
 
-      // Check if installed
+      // 检查是否已安装
       try {
         await fs.access(targetPath);
       } catch {
         return {
           success: false,
-          message: 'Completion script is not installed',
+          message: '自动补全脚本未安装',
         };
       }
 
-      // Remove the completion script
+      // 移除自动补全脚本
       await fs.unlink(targetPath);
 
       return {
         success: true,
-        message: 'Completion script uninstalled successfully',
+        message: '自动补全脚本卸载成功',
       };
     } catch (error) {
       return {
         success: false,
-        message: `Failed to uninstall completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `卸载自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }

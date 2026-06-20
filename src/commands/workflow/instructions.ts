@@ -1,8 +1,8 @@
 /**
- * Instructions Command
+ * Instructions 命令
  *
- * Generates enriched instructions for creating artifacts or applying tasks.
- * Includes both artifact instructions and apply instructions.
+ * 生成用于创建制品或应用任务的增强指令。
+ * 包含制品指令和应用指令两部分。
  */
 
 import ora from 'ora';
@@ -24,7 +24,7 @@ import {
 } from './shared.js';
 
 // -----------------------------------------------------------------------------
-// Types
+// 类型
 // -----------------------------------------------------------------------------
 
 export interface InstructionsOptions {
@@ -40,14 +40,14 @@ export interface ApplyInstructionsOptions {
 }
 
 // -----------------------------------------------------------------------------
-// Artifact Instructions Command
+// 制品指令命令
 // -----------------------------------------------------------------------------
 
 export async function instructionsCommand(
   artifactId: string | undefined,
   options: InstructionsOptions
 ): Promise<void> {
-  const spinner = options.json ? undefined : ora('Generating instructions...').start();
+  const spinner = options.json ? undefined : ora('正在生成指令...').start();
 
   try {
     const planningHome = resolveCurrentPlanningHomeSync();
@@ -58,12 +58,12 @@ export async function instructionsCommand(
       planningHome.changesDir
     );
 
-    // Validate schema if explicitly provided
+    // 若显式提供则校验 Schema
     if (options.schema) {
       validateSchemaExists(options.schema, projectRoot);
     }
 
-    // loadChangeContext will auto-detect schema from metadata if not provided
+    // loadChangeContext 会在未提供时从 metadata 自动检测 Schema
     const context = loadChangeContext(projectRoot, changeName, options.schema, {
       changeDir: getChangeDir(planningHome, changeName),
       planningHome,
@@ -73,7 +73,7 @@ export async function instructionsCommand(
       spinner?.stop();
       const validIds = context.graph.getAllArtifacts().map((a) => a.id);
       throw new Error(
-        `Missing required argument <artifact>. Valid artifacts:\n  ${validIds.join('\n  ')}`
+        `缺少必需的位置参数 <artifact>。可用的制品：\n  ${validIds.join('\n  ')}`
       );
     }
 
@@ -83,7 +83,7 @@ export async function instructionsCommand(
       spinner?.stop();
       const validIds = context.graph.getAllArtifacts().map((a) => a.id);
       throw new Error(
-        `Artifact '${artifactId}' not found in schema '${context.schemaName}'. Valid artifacts:\n  ${validIds.join('\n  ')}`
+        `在 Schema '${context.schemaName}' 中未找到制品 '${artifactId}'。可用的制品：\n  ${validIds.join('\n  ')}`
       );
     }
 
@@ -121,7 +121,7 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
     unlocks,
   } = instructions;
 
-  // Opening tag
+  // 开始标签
   console.log(`<artifact id="${artifactId}" change="${changeName}" schema="${schemaName}">`);
   console.log();
 
@@ -130,36 +130,36 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
     console.log();
   }
 
-  // Warning for blocked artifacts
+  // 被阻塞制品的警告
   if (isBlocked) {
     const missing = dependencies.filter((d) => !d.done).map((d) => d.id);
     console.log('<warning>');
-    console.log('This artifact has unmet dependencies. Complete them first or proceed with caution.');
-    console.log(`Missing: ${missing.join(', ')}`);
+    console.log('该制品存在未满足的依赖。请先完成它们，或谨慎继续。');
+    console.log(`缺失：${missing.join('、')}`);
     console.log('</warning>');
     console.log();
   }
 
-  // Task directive
+  // 任务指令
   console.log('<task>');
-  console.log(`Create the ${artifactId} artifact for change "${changeName}".`);
+  console.log(`为变更 "${changeName}" 创建 ${artifactId} 制品。`);
   console.log(description);
   console.log('</task>');
   console.log();
 
-  // Project context (AI constraint - do not include in output)
+  // 项目上下文（AI 约束 - 不要包含在输出中）
   if (context) {
     console.log('<project_context>');
-    console.log('<!-- This is background information for you. Do NOT include this in your output. -->');
+    console.log('<!-- 这是供你参考的背景信息。请勿将其包含在你的输出中。-->');
     console.log(context);
     console.log('</project_context>');
     console.log();
   }
 
-  // Rules (AI constraint - do not include in output)
+  // 规则（AI 约束 - 不要包含在输出中）
   if (rules && rules.length > 0) {
     console.log('<rules>');
-    console.log('<!-- These are constraints for you to follow. Do NOT include this in your output. -->');
+    console.log('<!-- 这是你需要遵循的约束。请勿将其包含在你的输出中。-->');
     for (const rule of rules) {
       console.log(`- ${rule}`);
     }
@@ -167,10 +167,10 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
     console.log();
   }
 
-  // Dependencies (files to read for context)
+  // 依赖（用于上下文的待读取文件）
   if (dependencies.length > 0) {
     console.log('<dependencies>');
-    console.log('Read these files for context before creating this artifact:');
+    console.log('在创建此制品之前，请先阅读以下文件获取上下文：');
     console.log();
     for (const dep of dependencies) {
       const status = dep.done ? 'done' : 'missing';
@@ -184,13 +184,13 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
     console.log();
   }
 
-  // Output location
+  // 输出位置
   console.log('<output>');
-  console.log(`Write to: ${resolvedOutputPath}`);
+  console.log(`写入到：${resolvedOutputPath}`);
   console.log('</output>');
   console.log();
 
-  // Instruction (guidance)
+  // 指令（引导）
   if (instruction) {
     console.log('<instruction>');
     console.log(instruction.trim());
@@ -198,37 +198,37 @@ export function printInstructionsText(instructions: ArtifactInstructions, isBloc
     console.log();
   }
 
-  // Template
+  // 模板
   console.log('<template>');
-  console.log('<!-- Use this as the structure for your output file. Fill in the sections. -->');
+  console.log('<!-- 将其作为输出文件的结构，填写各部分内容。-->');
   console.log(template.trim());
   console.log('</template>');
   console.log();
 
-  // Success criteria placeholder
+  // 成功标准占位
   console.log('<success_criteria>');
-  console.log('<!-- To be defined in schema validation rules -->');
+  console.log('<!-- 待由 Schema 校验规则定义 -->');
   console.log('</success_criteria>');
   console.log();
 
-  // Unlocks
+  // 解锁
   if (unlocks.length > 0) {
     console.log('<unlocks>');
-    console.log(`Completing this artifact enables: ${unlocks.join(', ')}`);
+    console.log(`完成此制品后将启用：${unlocks.join('、')}`);
     console.log('</unlocks>');
     console.log();
   }
 
-  // Closing tag
+  // 结束标签
   console.log('</artifact>');
 }
 
 // -----------------------------------------------------------------------------
-// Apply Instructions Command
+// 应用指令命令
 // -----------------------------------------------------------------------------
 
 /**
- * Parses tasks.md content and extracts task items with their completion status.
+ * 解析 tasks.md 内容并提取任务项及其完成状态。
  */
 function parseTasksFile(content: string): TaskItem[] {
   const tasks: TaskItem[] = [];
@@ -236,7 +236,7 @@ function parseTasksFile(content: string): TaskItem[] {
   let taskIndex = 0;
 
   for (const line of lines) {
-    // Match checkbox patterns: - [ ] or - [x] or - [X]
+    // 匹配复选框模式：- [ ] 或 - [x] 或 - [X]
     const checkboxMatch = line.match(/^[-*]\s*\[([ xX])\]\s*(.+)\s*$/);
     if (checkboxMatch) {
       taskIndex++;
@@ -254,9 +254,9 @@ function parseTasksFile(content: string): TaskItem[] {
 }
 
 /**
- * Generates apply instructions for implementing tasks from a change.
- * Schema-aware: reads apply phase configuration from schema to determine
- * required artifacts, tracking file, and instruction.
+ * 生成用于实现变更中任务的应用指令。
+ * 感知 Schema：从 Schema 中读取 apply 阶段配置，以确定
+ * 所需的制品、跟踪文件及指令。
  */
 export async function generateApplyInstructions(
   projectRoot: string,
@@ -264,24 +264,24 @@ export async function generateApplyInstructions(
   schemaName?: string,
   planningHome = resolveCurrentPlanningHomeSync({ startPath: projectRoot })
 ): Promise<ApplyInstructions> {
-  // loadChangeContext will auto-detect schema from metadata if not provided
+  // loadChangeContext 会在未提供时从 metadata 自动检测 Schema
   const context = loadChangeContext(projectRoot, changeName, schemaName, {
     changeDir: getChangeDir(planningHome, changeName),
     planningHome,
   });
   const changeDir = context.changeDir;
 
-  // Get the full schema to access the apply phase configuration
+  // 获取完整的 Schema 以访问 apply 阶段配置
   const schema = resolveSchema(context.schemaName, projectRoot);
   const applyConfig = schema.apply;
 
-  // Determine required artifacts and tracking file from schema
-  // Fallback: if no apply block, require all artifacts
+  // 根据 Schema 确定所需的制品和跟踪文件
+  // 回退：若没有 apply 块，则要求所有制品
   const requiredArtifactIds = applyConfig?.requires ?? schema.artifacts.map((a) => a.id);
   const tracksFile = applyConfig?.tracks ?? null;
   const schemaInstruction = applyConfig?.instruction ?? null;
 
-  // Check which required artifacts are missing
+  // 检查哪些所需制品缺失
   const missingArtifacts: string[] = [];
   for (const artifactId of requiredArtifactIds) {
     const artifact = schema.artifacts.find((a) => a.id === artifactId);
@@ -290,7 +290,7 @@ export async function generateApplyInstructions(
     }
   }
 
-  // Build context files from all existing artifacts in schema
+  // 根据 Schema 中所有已存在的制品构建上下文文件
   const contextFiles: Record<string, string[]> = {};
   for (const artifact of schema.artifacts) {
     const outputs = resolveArtifactOutputs(changeDir, artifact.generates);
@@ -299,7 +299,7 @@ export async function generateApplyInstructions(
     }
   }
 
-  // Parse tasks if tracking file exists
+  // 如果跟踪文件存在，则解析任务
   let tasks: TaskItem[] = [];
   let tracksFileExists = false;
   if (tracksFile) {
@@ -311,38 +311,38 @@ export async function generateApplyInstructions(
     }
   }
 
-  // Calculate progress
+  // 计算进度
   const total = tasks.length;
   const complete = tasks.filter((t) => t.done).length;
   const remaining = total - complete;
 
-  // Determine state and instruction
+  // 确定状态和指令
   let state: ApplyInstructions['state'];
   let instruction: string;
 
   if (missingArtifacts.length > 0) {
     state = 'blocked';
-    instruction = `Cannot apply this change yet. Missing artifacts: ${missingArtifacts.join(', ')}.\nUse the openspec-continue-change skill to create the missing artifacts first.`;
+    instruction = `暂时无法应用此变更。缺失的制品：${missingArtifacts.join('、')}。\n请先使用 openspec-continue-change 技能创建缺失的制品。`;
   } else if (tracksFile && !tracksFileExists) {
-    // Tracking file configured but doesn't exist yet
+    // 已配置跟踪文件但尚未存在
     const tracksFilename = path.basename(tracksFile);
     state = 'blocked';
-    instruction = `The ${tracksFilename} file is missing and must be created.\nUse openspec-continue-change to generate the tracking file.`;
+    instruction = `文件 ${tracksFilename} 缺失，需要创建。\n请使用 openspec-continue-change 生成跟踪文件。`;
   } else if (tracksFile && tracksFileExists && total === 0) {
-    // Tracking file exists but contains no tasks
+    // 跟踪文件存在但不包含任何任务
     const tracksFilename = path.basename(tracksFile);
     state = 'blocked';
-    instruction = `The ${tracksFilename} file exists but contains no tasks.\nAdd tasks to ${tracksFilename} or regenerate it with openspec-continue-change.`;
+    instruction = `文件 ${tracksFilename} 已存在但不包含任何任务。\n请向 ${tracksFilename} 添加任务，或使用 openspec-continue-change 重新生成。`;
   } else if (tracksFile && remaining === 0 && total > 0) {
     state = 'all_done';
-    instruction = 'All tasks are complete! This change is ready to be archived.\nConsider running tests and reviewing the changes before archiving.';
+    instruction = '所有任务已完成！此变更可以归档。\n建议在归档前运行测试并复核变更。';
   } else if (!tracksFile) {
-    // No tracking file configured in schema - ready to apply
+    // Schema 中未配置跟踪文件 - 可以应用
     state = 'ready';
-    instruction = schemaInstruction?.trim() ?? 'All required artifacts complete. Proceed with implementation.';
+    instruction = schemaInstruction?.trim() ?? '所有所需制品已完成。可以继续实现。';
   } else {
     state = 'ready';
-    instruction = schemaInstruction?.trim() ?? 'Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.';
+    instruction = schemaInstruction?.trim() ?? '阅读上下文文件，逐步完成待办任务，完成后及时标记。\n遇到阻碍或需要澄清时请暂停。';
   }
 
   return {
@@ -360,7 +360,7 @@ export async function generateApplyInstructions(
 }
 
 export async function applyInstructionsCommand(options: ApplyInstructionsOptions): Promise<void> {
-  const spinner = options.json ? undefined : ora('Generating apply instructions...').start();
+  const spinner = options.json ? undefined : ora('正在生成应用指令...').start();
 
   try {
     const planningHome = resolveCurrentPlanningHomeSync();
@@ -371,12 +371,12 @@ export async function applyInstructionsCommand(options: ApplyInstructionsOptions
       planningHome.changesDir
     );
 
-    // Validate schema if explicitly provided
+    // 若显式提供则校验 Schema
     if (options.schema) {
       validateSchemaExists(options.schema, projectRoot);
     }
 
-    // generateApplyInstructions uses loadChangeContext which auto-detects schema
+    // generateApplyInstructions 使用 loadChangeContext，会自动检测 Schema
     const instructions = await generateApplyInstructions(
       projectRoot,
       changeName,
@@ -401,48 +401,48 @@ export async function applyInstructionsCommand(options: ApplyInstructionsOptions
 export function printApplyInstructionsText(instructions: ApplyInstructions): void {
   const { changeName, schemaName, initiative, contextFiles, progress, tasks, state, missingArtifacts, instruction } = instructions;
 
-  console.log(`## Apply: ${changeName}`);
-  console.log(`Schema: ${schemaName}`);
+  console.log(`## 应用：${changeName}`);
+  console.log(`Schema：${schemaName}`);
   if (initiative) {
-    console.log(`Initiative: ${initiative.store}/${initiative.id}`);
+    console.log(`计划：${initiative.store}/${initiative.id}`);
   }
   console.log();
 
-  // Warning for blocked state
+  // 被阻塞状态的警告
   if (state === 'blocked' && missingArtifacts) {
-    console.log('### ⚠️ Blocked');
+    console.log('### ⚠️ 已阻塞');
     console.log();
-    console.log(`Missing artifacts: ${missingArtifacts.join(', ')}`);
-    console.log('Use the openspec-continue-change skill to create these first.');
+    console.log(`缺失的制品：${missingArtifacts.join('、')}`);
+    console.log('请先使用 openspec-continue-change 技能创建这些制品。');
     console.log();
   }
 
-  // Context files (dynamically from schema)
+  // 上下文文件（动态从 Schema 获取）
   const contextFileEntries = Object.entries(contextFiles);
   if (contextFileEntries.length > 0) {
-    console.log('### Context Files');
+    console.log('### 上下文文件');
     for (const [artifactId, filePaths] of contextFileEntries) {
       for (const filePath of filePaths) {
-        console.log(`- ${artifactId}: ${filePath}`);
+        console.log(`- ${artifactId}：${filePath}`);
       }
     }
     console.log();
   }
 
-  // Progress (only show if we have tracking)
+  // 进度（仅在存在跟踪时显示）
   if (progress.total > 0 || tasks.length > 0) {
-    console.log('### Progress');
+    console.log('### 进度');
     if (state === 'all_done') {
-      console.log(`${progress.complete}/${progress.total} complete ✓`);
+      console.log(`${progress.complete}/${progress.total} 已完成 ✓`);
     } else {
-      console.log(`${progress.complete}/${progress.total} complete`);
+      console.log(`${progress.complete}/${progress.total} 已完成`);
     }
     console.log();
   }
 
-  // Tasks
+  // 任务
   if (tasks.length > 0) {
-    console.log('### Tasks');
+    console.log('### 任务');
     for (const task of tasks) {
       const checkbox = task.done ? '[x]' : '[ ]';
       console.log(`- ${checkbox} ${task.description}`);
@@ -450,7 +450,7 @@ export function printApplyInstructionsText(instructions: ApplyInstructions): voi
     console.log();
   }
 
-  // Instruction
-  console.log('### Instruction');
+  // 指令
+  console.log('### 指令');
   console.log(instruction);
 }

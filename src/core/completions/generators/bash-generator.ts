@@ -7,23 +7,23 @@ import {
 import { BASH_DYNAMIC_HELPERS } from '../templates/bash-templates.js';
 
 /**
- * Generates Bash completion scripts for the OpenSpec CLI.
- * Follows Bash completion conventions using complete builtin and COMPREPLY array.
+ * 为 OpenSpec CLI 生成 Bash 自动补全脚本。
+ * 遵循 Bash 补全约定，使用 complete 内置命令和 COMPREPLY 数组。
  */
 export class BashGenerator implements CompletionGenerator {
   readonly shell = 'bash' as const;
 
   /**
-   * Generate a Bash completion script
+   * 生成 Bash 自动补全脚本
    *
-   * @param commands - Command definitions to generate completions for
-   * @returns Bash completion script as a string
+   * @param commands - 要为其生成补全的命令定义
+   * @returns Bash 自动补全脚本字符串
    */
   generate(commands: CommandDefinition[]): string {
-    // Build command list for top-level completions
+    // 构建顶层补全的命令列表
     const commandList = commands.map(c => this.escapeCommandName(c.name)).join(' ');
 
-    // Build command cases using push() for loop clarity
+    // 使用 push() 构建命令 case 以增强循环清晰度
     const caseLines: string[] = [];
     for (const cmd of commands) {
       caseLines.push(`    ${cmd.name})`);
@@ -32,10 +32,10 @@ export class BashGenerator implements CompletionGenerator {
     }
     const commandCases = caseLines.join('\n');
 
-    // Dynamic completion helpers from template
+    // 来自模板的动态补全辅助函数
     const helpers = BASH_DYNAMIC_HELPERS;
 
-    // Assemble final script with template literal
+    // 使用模板字面量组装最终脚本
     return `# Bash completion script for OpenSpec CLI
 # Auto-generated - do not edit manually
 
@@ -81,14 +81,14 @@ complete -F _openspec_completion openspec
   }
 
   /**
-   * Generate completion case logic for a command
+   * 为命令生成补全 case 逻辑
    */
   private generateCommandCase(cmd: CommandDefinition, indent: string): string[] {
     const lines: string[] = [];
 
-    // Handle subcommands
+    // 处理子命令
     if (cmd.subcommands && cmd.subcommands.length > 0) {
-      // First, check if user is typing a flag for the parent command
+      // 首先，检查用户是否在输入父命令的标志
       if (cmd.flags.length > 0) {
         lines.push(`${indent}if [[ "$cur" == -* ]]; then`);
         const flags = cmd.flags.map(f => {
@@ -120,7 +120,7 @@ complete -F _openspec_completion openspec
 
       lines.push(`${indent}esac`);
     } else {
-      // No subcommands, just complete arguments
+      // 没有子命令，仅补全参数
       lines.push(...this.generateArgumentCompletion(cmd, indent, 2));
     }
 
@@ -128,7 +128,7 @@ complete -F _openspec_completion openspec
   }
 
   /**
-   * Generate argument completion (flags and positional arguments)
+   * 生成参数补全（标志和位置参数）
    */
   private generateArgumentCompletion(
     cmd: CommandDefinition,
@@ -137,7 +137,7 @@ complete -F _openspec_completion openspec
   ): string[] {
     const lines: string[] = [];
 
-    // Check for flag completion
+    // 检查标志补全
     if (cmd.flags.length > 0) {
       lines.push(`${indent}if [[ "$cur" == -* ]]; then`);
       const flags = cmd.flags.map(f => {
@@ -153,7 +153,7 @@ complete -F _openspec_completion openspec
       lines.push('');
     }
 
-    // Handle positional completions
+    // 处理位置参数补全
     if (cmd.positionals && cmd.positionals.length > 0) {
       lines.push(...this.generateIndexedPositionalCompletion(
         cmd.positionals,
@@ -169,7 +169,7 @@ complete -F _openspec_completion openspec
   }
 
   /**
-   * Generate positional argument completion based on type
+   * 根据类型生成位置参数补全
    */
   private generatePositionalCompletion(positionalType: string | undefined, indent: string): string[] {
     const lines: string[] = [];
@@ -268,10 +268,10 @@ complete -F _openspec_completion openspec
 
 
   /**
-   * Escape command/subcommand names for safe use in Bash scripts
+   * 转义命令/子命令名称以在 Bash 脚本中安全使用
    */
   private escapeCommandName(name: string): string {
-    // Escape shell metacharacters to prevent command injection
+    // 转义 shell 元字符以防止命令注入
     return name.replace(/["\$`\\]/g, '\\$&');
   }
 }

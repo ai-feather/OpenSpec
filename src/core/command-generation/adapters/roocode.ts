@@ -1,17 +1,17 @@
 /**
- * RooCode Command Adapter
+ * RooCode 命令适配器
  *
- * Formats commands for RooCode following its workflow specification.
- * RooCode uses markdown headers instead of YAML frontmatter.
+ * 按照 RooCode 的工作流规范格式化命令。
+ * RooCode 使用 Markdown 标题而非 YAML 前置元数据。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * RooCode adapter for command generation.
- * File path: .roo/commands/opsx-<id>.md
- * Format: Markdown header with description
+ * RooCode 命令生成适配器。
+ * 文件路径：.roo/commands/opsx-<id>.md
+ * 格式：包含描述的 Markdown 标题
  */
 export const roocodeAdapter: ToolCommandAdapter = {
   toolId: 'roocode',

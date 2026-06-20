@@ -5,14 +5,14 @@ import { FileSystemUtils } from '../../../utils/file-system.js';
 import { InstallationResult } from '../factory.js';
 
 /**
- * Installer for Bash completion scripts.
- * Supports bash-completion package and standalone installations.
+ * Bash 自动补全脚本安装程序。
+ * 支持 bash-completion 包和独立安装。
  */
 export class BashInstaller {
   private readonly homeDir: string;
 
   /**
-   * Markers for .bashrc configuration management
+   * .bashrc 配置管理标记
    */
   private readonly BASHRC_MARKERS = {
     start: '# OPENSPEC:START',
@@ -24,17 +24,17 @@ export class BashInstaller {
   }
 
   /**
-   * Check if bash-completion is installed
+   * 检查是否安装了 bash-completion
    *
-   * @returns true if bash-completion directories exist
+   * @returns 如果 bash-completion 目录存在则返回 true
    */
   async isBashCompletionInstalled(): Promise<boolean> {
     const paths = [
-      '/usr/share/bash-completion',              // Linux system-wide
-      '/usr/local/share/bash-completion',        // Homebrew Intel (main)
+      '/usr/share/bash-completion',              // Linux 系统范围
+      '/usr/local/share/bash-completion',        // Homebrew Intel (主)
       '/opt/homebrew/etc/bash_completion.d',     // Homebrew Apple Silicon
-      '/usr/local/etc/bash_completion.d',        // Homebrew Intel (alt path)
-      '/etc/bash_completion.d',                   // Legacy fallback
+      '/usr/local/etc/bash_completion.d',        // Homebrew Intel (备用路径)
+      '/etc/bash_completion.d',                   // 遗留回退
     ];
 
     for (const p of paths) {
@@ -44,7 +44,7 @@ export class BashInstaller {
           return true;
         }
       } catch {
-        // Continue checking other paths
+        // 继续检查其他路径
       }
     }
 
@@ -52,52 +52,52 @@ export class BashInstaller {
   }
 
   /**
-   * Get the appropriate installation path for the completion script
+   * 获取自动补全脚本的合适安装路径
    *
-   * @returns Installation path
+   * @returns 安装路径
    */
   async getInstallationPath(): Promise<string> {
-    // Try user-local bash-completion directory first
+    // 首先尝试用户本地 bash-completion 目录
     const localCompletionDir = path.join(this.homeDir, '.local', 'share', 'bash-completion', 'completions');
 
-    // For user installation, use local directory
+    // 对于用户安装，使用本地目录
     return path.join(localCompletionDir, 'openspec');
   }
 
   /**
-   * Backup an existing completion file if it exists
+   * 如果存在，备份现有的自动补全文件
    *
-   * @param targetPath - Path to the file to backup
-   * @returns Path to the backup file, or undefined if no backup was needed
+   * @param targetPath - 要备份的文件路径
+   * @returns 备份文件路径，如果不需要备份则返回 undefined
    */
   async backupExistingFile(targetPath: string): Promise<string | undefined> {
     try {
       await fs.access(targetPath);
-      // File exists, create a backup
+      // 文件存在，创建备份
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupPath = `${targetPath}.backup-${timestamp}`;
       await fs.copyFile(targetPath, backupPath);
       return backupPath;
     } catch {
-      // File doesn't exist, no backup needed
+      // 文件不存在，无需备份
       return undefined;
     }
   }
 
   /**
-   * Get the path to .bashrc file
+   * 获取 .bashrc 文件路径
    *
-   * @returns Path to .bashrc
+   * @returns .bashrc 路径
    */
   private getBashrcPath(): string {
     return path.join(this.homeDir, '.bashrc');
   }
 
   /**
-   * Generate .bashrc configuration content
+   * 生成 .bashrc 配置内容
    *
-   * @param completionsDir - Directory containing completion scripts
-   * @returns Configuration content
+   * @param completionsDir - 包含自动补全脚本的目录
+   * @returns 配置内容
    */
   private generateBashrcConfig(completionsDir: string): string {
     return [
@@ -111,13 +111,13 @@ export class BashInstaller {
   }
 
   /**
-   * Configure .bashrc to enable completions
+   * 配置 .bashrc 以启用自动补全
    *
-   * @param completionsDir - Directory containing completion scripts
-   * @returns true if configured successfully, false otherwise
+   * @param completionsDir - 包含自动补全脚本的目录
+   * @returns 如果配置成功则返回 true，否则返回 false
    */
   async configureBashrc(completionsDir: string): Promise<boolean> {
-    // Check if auto-configuration is disabled
+    // 检查是否禁用了自动配置
     if (process.env.OPENSPEC_NO_AUTO_CONFIG === '1') {
       return false;
     }
@@ -126,13 +126,13 @@ export class BashInstaller {
       const bashrcPath = this.getBashrcPath();
       const config = this.generateBashrcConfig(completionsDir);
 
-      // Check write permissions
+      // 检查写入权限
       const canWrite = await FileSystemUtils.canWriteFile(bashrcPath);
       if (!canWrite) {
         return false;
       }
 
-      // Use marker-based update
+      // 使用基于标记的更新
       await FileSystemUtils.updateFileWithMarkers(
         bashrcPath,
         config,
@@ -142,145 +142,145 @@ export class BashInstaller {
 
       return true;
     } catch (error: any) {
-      // Fail gracefully - don't break installation
-      console.debug(`Unable to configure .bashrc for completions: ${error.message}`);
+      // 优雅失败 - 不要中断安装
+      console.debug(`无法为自动补全配置 .bashrc: ${error.message}`);
       return false;
     }
   }
 
   /**
-   * Remove .bashrc configuration
-   * Used during uninstallation
+   * 移除 .bashrc 配置
+   * 在卸载期间使用
    *
-   * @returns true if removed successfully, false otherwise
+   * @returns 如果移除成功则返回 true，否则返回 false
    */
   async removeBashrcConfig(): Promise<boolean> {
     try {
       const bashrcPath = this.getBashrcPath();
 
-      // Check if file exists
+      // 检查文件是否存在
       try {
         await fs.access(bashrcPath);
       } catch {
-        // File doesn't exist, nothing to remove
+        // 文件不存在，无需移除
         return true;
       }
 
-      // Read file content
+      // 读取文件内容
       const content = await fs.readFile(bashrcPath, 'utf-8');
 
-      // Check if markers exist
+      // 检查标记是否存在
       if (!content.includes(this.BASHRC_MARKERS.start) || !content.includes(this.BASHRC_MARKERS.end)) {
-        // Markers don't exist, nothing to remove
+        // 标记不存在，无需移除
         return true;
       }
 
-      // Remove content between markers (including markers)
+      // 移除标记之间的内容（包括标记）
       const lines = content.split('\n');
       const startIndex = lines.findIndex((line) => line.trim() === this.BASHRC_MARKERS.start);
       const endIndex = lines.findIndex((line) => line.trim() === this.BASHRC_MARKERS.end);
 
       if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
-        // Invalid marker placement
+        // 无效的标记位置
         return false;
       }
 
-      // Remove lines between markers (inclusive)
+      // 移除标记之间的行（包括标记）
       lines.splice(startIndex, endIndex - startIndex + 1);
 
-      // Remove trailing empty lines
+      // 移除尾部空行
       while (lines.length > 0 && lines[lines.length - 1].trim() === '') {
         lines.pop();
       }
 
-      // Write back
+      // 写回
       await fs.writeFile(bashrcPath, lines.join('\n'), 'utf-8');
 
       return true;
     } catch (error: any) {
-      // Fail gracefully
-      console.debug(`Unable to remove .bashrc configuration: ${error.message}`);
+      // 优雅失败
+      console.debug(`无法移除 .bashrc 配置: ${error.message}`);
       return false;
     }
   }
 
   /**
-   * Install the completion script
+   * 安装自动补全脚本
    *
-   * @param completionScript - The completion script content to install
-   * @returns Installation result with status and instructions
+   * @param completionScript - 要安装的自动补全脚本内容
+   * @returns 包含状态和说明的安装结果
    */
   async install(completionScript: string): Promise<InstallationResult> {
     try {
       const targetPath = await this.getInstallationPath();
 
-      // Check for bash-completion package
+      // 检查 bash-completion 包
       const hasBashCompletion = await this.isBashCompletionInstalled();
 
-      // Check if already installed with same content
+      // 检查是否已安装且内容相同
       let isUpdate = false;
       try {
         const existingContent = await fs.readFile(targetPath, 'utf-8');
         if (existingContent === completionScript) {
-          // Already installed and up to date
+          // 已安装且是最新
           return {
             success: true,
             installedPath: targetPath,
-            message: 'Completion script is already installed (up to date)',
+            message: '自动补全脚本已安装（已是最新）',
             instructions: [
-              'The completion script is already installed and up to date.',
-              'If completions are not working, try: exec bash',
+              '自动补全脚本已安装且已是最新。',
+              '如果自动补全不起作用，请尝试: exec bash',
             ],
           };
         }
-        // File exists but content is different - this is an update
+        // 文件存在但内容不同 - 这是更新
         isUpdate = true;
       } catch (error: any) {
-        // File doesn't exist or can't be read, proceed with installation
-        console.debug(`Unable to read existing completion file at ${targetPath}: ${error.message}`);
+        // 文件不存在或无法读取，继续安装
+        console.debug(`无法读取位于 ${targetPath} 的现有自动补全文件: ${error.message}`);
       }
 
-      // Ensure the directory exists
+      // 确保目录存在
       const targetDir = path.dirname(targetPath);
       await fs.mkdir(targetDir, { recursive: true });
 
-      // Backup existing file if updating
+      // 如果正在更新，备份现有文件
       const backupPath = isUpdate ? await this.backupExistingFile(targetPath) : undefined;
 
-      // Write the completion script
+      // 写入自动补全脚本
       await fs.writeFile(targetPath, completionScript, 'utf-8');
 
-      // Auto-configure .bashrc
+      // 自动配置 .bashrc
       const bashrcConfigured = await this.configureBashrc(targetDir);
 
-      // Generate instructions if .bashrc wasn't auto-configured
+      // 如果 .bashrc 未自动配置，生成说明
       const instructions = bashrcConfigured ? undefined : this.generateInstructions(targetPath);
 
-      // Collect warnings
+      // 收集警告
       const warnings: string[] = [];
       if (!hasBashCompletion) {
         warnings.push(
-          '⚠️  Warning: bash-completion package not detected',
+          '⚠️  警告: 未检测到 bash-completion 包',
           '',
-          'The completion script requires bash-completion to function.',
-          'Install it with:',
+          '自动补全脚本需要 bash-completion 才能工作。',
+          '请使用以下命令安装:',
           '  brew install bash-completion@2',
           '',
-          'Then add to your ~/.bash_profile:',
+          '然后添加到您的 ~/.bash_profile:',
           '  [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"'
         );
       }
 
-      // Determine appropriate message
+      // 确定合适的消息
       let message: string;
       if (isUpdate) {
         message = backupPath
-          ? 'Completion script updated successfully (previous version backed up)'
-          : 'Completion script updated successfully';
+          ? '自动补全脚本更新成功（已备份上一版本）'
+          : '自动补全脚本更新成功';
       } else {
         message = bashrcConfigured
-          ? 'Completion script installed and .bashrc configured successfully'
-          : 'Completion script installed successfully for Bash';
+          ? '自动补全脚本安装成功且 .bashrc 配置成功'
+          : '自动补全脚本为 Bash 安装成功';
       }
 
       return {
@@ -295,24 +295,24 @@ export class BashInstaller {
     } catch (error) {
       return {
         success: false,
-        message: `Failed to install completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `安装自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
 
   /**
-   * Generate user instructions for enabling completions
+   * 生成启用自动补全的用户说明
    *
-   * @param installedPath - Path where the script was installed
-   * @returns Array of instruction strings
+   * @param installedPath - 脚本安装的路径
+   * @returns 说明字符串数组
    */
   private generateInstructions(installedPath: string): string[] {
     const completionsDir = path.dirname(installedPath);
 
     return [
-      'Completion script installed successfully.',
+      '自动补全脚本安装成功。',
       '',
-      'To enable completions, add the following to your ~/.bashrc file:',
+      '要启用自动补全，请将以下内容添加到您的 ~/.bashrc 文件:',
       '',
       `  # Source OpenSpec completions`,
       `  if [ -d "${completionsDir}" ]; then`,
@@ -321,45 +321,45 @@ export class BashInstaller {
       '    done',
       '  fi',
       '',
-      'Then restart your shell or run: exec bash',
+      '然后重启您的 shell 或运行: exec bash',
     ];
   }
 
   /**
-   * Uninstall the completion script
+   * 卸载自动补全脚本
    *
-   * @param options - Optional uninstall options
-   * @param options.yes - Skip confirmation prompt (handled by command layer)
-   * @returns Uninstallation result
+   * @param options - 可选的卸载选项
+   * @param options.yes - 跳过确认提示（由命令层处理）
+   * @returns 卸载结果
    */
   async uninstall(options?: { yes?: boolean }): Promise<{ success: boolean; message: string }> {
     try {
       const targetPath = await this.getInstallationPath();
 
-      // Check if installed
+      // 检查是否已安装
       try {
         await fs.access(targetPath);
       } catch {
         return {
           success: false,
-          message: 'Completion script is not installed',
+          message: '自动补全脚本未安装',
         };
       }
 
-      // Remove the completion script
+      // 移除自动补全脚本
       await fs.unlink(targetPath);
 
-      // Remove .bashrc configuration
+      // 移除 .bashrc 配置
       await this.removeBashrcConfig();
 
       return {
         success: true,
-        message: 'Completion script uninstalled successfully',
+        message: '自动补全脚本卸载成功',
       };
     } catch (error) {
       return {
         success: false,
-        message: `Failed to uninstall completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `卸载自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }

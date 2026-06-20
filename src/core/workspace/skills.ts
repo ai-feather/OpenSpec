@@ -75,7 +75,7 @@ function resolveWorkspaceSkillProfileContext(): WorkspaceSkillProfileContext {
   const deliveryNotice =
     delivery === 'skills'
       ? null
-      : 'Workspace setup installs skills only; workspace command generation is not part of this slice.';
+      : '工作区设置仅安装技能；工作区命令生成不属于此切片范围。';
 
   return {
     profile,
@@ -164,7 +164,7 @@ export function parseWorkspaceSkillToolsValue(rawTools: string): string[] {
   const raw = rawTools.trim();
   if (raw.length === 0) {
     throw new Error(
-      'The --tools option requires a value. Use "all", "none", or a comma-separated list of agent IDs.'
+      '--tools 选项需要一个值。请使用 "all"、"none" 或以逗号分隔的智能体 ID 列表。'
     );
   }
 
@@ -188,14 +188,14 @@ export function parseWorkspaceSkillToolsValue(rawTools: string): string[] {
 
   if (tokens.length === 0) {
     throw new Error(
-      'The --tools option requires at least one agent ID when not using "all" or "none".'
+      '当不使用 "all" 或 "none" 时，--tools 选项需要至少一个智能体 ID。'
     );
   }
 
   const normalizedTokens = tokens.map((token) => token.toLowerCase());
 
   if (normalizedTokens.some((token) => token === 'all' || token === 'none')) {
-    throw new Error('Cannot combine reserved values "all" or "none" with specific agent IDs.');
+    throw new Error('不能将保留值 "all" 或 "none" 与特定智能体 ID 组合使用。');
   }
 
   const invalidTokens = tokens.filter(
@@ -203,7 +203,7 @@ export function parseWorkspaceSkillToolsValue(rawTools: string): string[] {
   );
 
   if (invalidTokens.length > 0) {
-    throw new Error(`Invalid agent(s): ${invalidTokens.join(', ')}. Available values: ${availableList}`);
+    throw new Error(`无效的智能体：${invalidTokens.join(', ')}。可用值：${availableList}`);
   }
 
   const deduped: string[] = [];
@@ -231,7 +231,7 @@ export function createWorkspaceSkillSkippedReport(
 function getWorkspaceSkillTool(toolId: string): WorkspaceSkillCapableTool {
   const tool = getWorkspaceSkillCapableTools().find((candidate) => candidate.value === toolId);
   if (!tool) {
-    throw new Error(`Unknown workspace skill agent '${toolId}'.`);
+    throw new Error(`未知的工作区技能智能体 '${toolId}'。`);
   }
 
   return tool;
@@ -327,7 +327,7 @@ export async function generateWorkspaceAgentSkills(
   if (selectedAgentIds.length === 0) {
     report.skipped.push({
       reason: 'no_agents_selected',
-      message: 'No workspace agent skills were selected.',
+      message: '未选择任何工作区智能体技能。',
     });
     return report;
   }
@@ -341,7 +341,7 @@ export async function generateWorkspaceAgentSkills(
         tool_id: tool.value,
         name: tool.name,
         reason: 'no_profile_workflows',
-        message: 'The active global profile does not select any workflows.',
+        message: '当前活跃的全局配置方案未选择任何工作流。',
       });
     }
     return report;
@@ -423,8 +423,8 @@ export async function updateWorkspaceAgentSkills(
       report.skipped.push({
         reason: previousSkillState ? 'no_agents_selected' : 'no_stored_agent_selection',
         message: previousSkillState
-          ? 'No workspace agent skills were selected.'
-          : 'No workspace agent skill selection is stored. Pass --tools <ids> to install skills.',
+          ? '未选择任何工作区智能体技能。'
+          : '未存储工作区智能体技能选择。请传递 --tools <ids> 来安装技能。',
       });
     }
     return report;
@@ -454,7 +454,7 @@ export async function updateWorkspaceAgentSkills(
         tool_id: tool.value,
         name: tool.name,
         reason: 'no_profile_workflows',
-        message: 'The active global profile does not select any workflows.',
+        message: '当前活跃的全局配置方案未选择任何工作流。',
       });
     }
     return report;

@@ -16,7 +16,7 @@ import {
 } from '../../core/workspace/index.js';
 import { SelectedWorkspace, WorkspaceCliError, asErrorMessage } from './types.js';
 
-export const WORKSPACE_OPEN_MINIMAL_PROMPT = 'Open this OpenSpec workspace.';
+export const WORKSPACE_OPEN_MINIMAL_PROMPT = '打开此 OpenSpec 工作区。';
 const CODEX_CLI_WRITABLE_ROOT_SANDBOX_ARGS = ['--sandbox', 'workspace-write'] as const;
 const require = createRequire(import.meta.url);
 const spawn = require('cross-spawn') as typeof nodeSpawn;
@@ -115,15 +115,15 @@ export function assertWorkspaceOpenerAvailable(
 
   const openerLabel = getWorkspaceOpenerLabel(opener);
   const manualPath = executable === 'code'
-    ? ` You can open the workspace file manually: ${codeWorkspacePath}`
+    ? ` 您可以手动打开工作区文件: ${codeWorkspacePath}`
     : '';
 
   throw new WorkspaceCliError(
-    `${openerLabel} requires '${executable}', but '${executable}' was not found on PATH.${manualPath}`,
+    `${openerLabel} 需要 '${executable}'，但在 PATH 中未找到 '${executable}'。${manualPath}`,
     'workspace_opener_unavailable',
     {
       target: 'workspace.opener',
-      fix: `Install '${executable}' or choose another opener.`,
+      fix: `安装 '${executable}' 或选择其他启动器。`,
     }
   );
 }
@@ -188,7 +188,7 @@ export async function launchWorkspaceOpenCommand(
     child.on('error', (error) => {
       reject(
         new WorkspaceCliError(
-          `Could not launch ${command.openerLabel}: ${asErrorMessage(error)}`,
+          `无法启动 ${command.openerLabel}: ${asErrorMessage(error)}`,
           'workspace_opener_launch_failed',
           {
             target: 'workspace.opener',
@@ -203,10 +203,10 @@ export async function launchWorkspaceOpenCommand(
         return;
       }
 
-      const reason = signal ? `signal ${signal}` : `exit code ${code}`;
+      const reason = signal ? `信号 ${signal}` : `退出码 ${code}`;
       reject(
         new WorkspaceCliError(
-          `${command.openerLabel} exited with ${reason}.`,
+          `${command.openerLabel} 以 ${reason} 退出。`,
           'workspace_opener_launch_failed',
           {
             target: 'workspace.opener',

@@ -11,10 +11,10 @@ const SPECS_DIR = 'openspec/specs';
 
 interface ShowOptions {
   json?: boolean;
-  // JSON-only filters (raw-first text has no filters)
+  // 仅 JSON 过滤器（原始文本模式无过滤器）
   requirements?: boolean;
-  scenarios?: boolean; // --no-scenarios sets this to false (JSON only)
-  requirement?: string; // JSON only
+  scenarios?: boolean; // --no-scenarios 将此设为 false（仅 JSON）
+  requirement?: string; // 仅 JSON
   noInteractive?: boolean;
 }
 
@@ -28,9 +28,9 @@ function validateRequirementIndex(spec: Spec, requirementOpt?: string): number |
   if (!requirementOpt) return undefined;
   const index = Number.parseInt(requirementOpt, 10);
   if (!Number.isInteger(index) || index < 1 || index > spec.requirements.length) {
-    throw new Error(`Requirement ${requirementOpt} not found`);
+    throw new Error(`需求 ${requirementOpt} 未找到`);
   }
-  return index - 1; // convert to 0-based
+  return index - 1; // 转换为从 0 开始的索引
 }
 
 function filterSpec(spec: Spec, options: ShowOptions): Spec {
@@ -56,8 +56,8 @@ function filterSpec(spec: Spec, options: ShowOptions): Spec {
 }
 
 /**
- * Print the raw markdown content for a spec file without any formatting.
- * Raw-first behavior ensures text mode is a passthrough for deterministic output.
+ * 打印规格文件的原始 Markdown 内容，不进行任何格式化。
+ * 原始优先模式确保文本模式作为确定性输出的透传。
  */
 function printSpecTextRaw(specPath: string): void {
   const content = readFileSync(specPath, 'utf-8');
@@ -74,22 +74,22 @@ export class SpecCommand {
       if (canPrompt && specIds.length > 0) {
         const { select } = await import('@inquirer/prompts');
         specId = await select({
-          message: 'Select a spec to show',
+          message: '选择要查看的规格',
           choices: specIds.map(id => ({ name: id, value: id })),
         });
       } else {
-        throw new Error('Missing required argument <spec-id>');
+        throw new Error('缺少必需参数 <spec-id>');
       }
     }
 
     const specPath = join(this.SPECS_DIR, specId, 'spec.md');
     if (!existsSync(specPath)) {
-      throw new Error(`Spec '${specId}' not found at openspec/specs/${specId}/spec.md`);
+      throw new Error(`规格 '${specId}' 未找到，路径：openspec/specs/${specId}/spec.md`);
     }
 
     if (options.json) {
       if (options.requirements && options.requirement) {
-        throw new Error('Options --requirements and --requirement cannot be used together');
+        throw new Error('选项 --requirements 和 --requirement 不能同时使用');
       }
       const parsed = parseSpecFromFile(specPath, specId);
       const filtered = filterSpec(parsed, options);
@@ -111,40 +111,40 @@ export class SpecCommand {
 export function registerSpecCommand(rootProgram: typeof program) {
   const specCommand = rootProgram
     .command('spec')
-    .description('Manage and view OpenSpec specifications');
+    .description('管理和查看 OpenSpec 规格');
 
-  // Deprecation notice for noun-based commands
+  // 基于名词的命令的弃用提示
   specCommand.hook('preAction', () => {
-    console.error('Warning: The "openspec spec ..." commands are deprecated. Prefer verb-first commands (e.g., "openspec show", "openspec validate --specs").');
+    console.error('警告："openspec spec ..." 命令已弃用。请使用动词优先的命令（例如 "openspec show"、"openspec validate --specs"）。');
   });
 
   specCommand
     .command('show [spec-id]')
-    .description('Display a specific specification')
-    .option('--json', 'Output as JSON')
-    .option('--requirements', 'JSON only: Show only requirements (exclude scenarios)')
-    .option('--no-scenarios', 'JSON only: Exclude scenario content')
-    .option('-r, --requirement <id>', 'JSON only: Show specific requirement by ID (1-based)')
-    .option('--no-interactive', 'Disable interactive prompts')
+    .description('显示特定规格')
+    .option('--json', '以 JSON 格式输出')
+    .option('--requirements', '仅 JSON：仅显示需求（排除场景）')
+    .option('--no-scenarios', '仅 JSON：排除场景内容')
+    .option('-r, --requirement <id>', '仅 JSON：按 ID 显示特定需求（从 1 开始）')
+    .option('--no-interactive', '禁用交互式提示')
     .action(async (specId: string | undefined, options: ShowOptions & { noInteractive?: boolean }) => {
       try {
         const cmd = new SpecCommand();
         await cmd.show(specId, options as any);
       } catch (error) {
-        console.error(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        console.error(`错误：${error instanceof Error ? error.message : '未知错误'}`);
         process.exitCode = 1;
       }
     });
 
   specCommand
     .command('list')
-    .description('List all available specifications')
-    .option('--json', 'Output as JSON')
-    .option('--long', 'Show id and title with counts')
+    .description('列出所有可用规格')
+    .option('--json', '以 JSON 格式输出')
+    .option('--long', '显示 ID、标题和数量')
     .action((options: { json?: boolean; long?: boolean }) => {
       try {
         if (!existsSync(SPECS_DIR)) {
-          console.log('No items found');
+          console.log('未找到项目');
           return;
         }
 
@@ -178,7 +178,7 @@ export function registerSpecCommand(rootProgram: typeof program) {
           console.log(JSON.stringify(specs, null, 2));
         } else {
           if (specs.length === 0) {
-            console.log('No items found');
+            console.log('未找到项目');
             return;
           }
           if (!options.long) {
@@ -190,17 +190,17 @@ export function registerSpecCommand(rootProgram: typeof program) {
           });
         }
       } catch (error) {
-        console.error(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        console.error(`错误：${error instanceof Error ? error.message : '未知错误'}`);
         process.exitCode = 1;
       }
     });
 
   specCommand
     .command('validate [spec-id]')
-    .description('Validate a specification structure')
-    .option('--strict', 'Enable strict validation mode')
-    .option('--json', 'Output validation report as JSON')
-    .option('--no-interactive', 'Disable interactive prompts')
+    .description('校验规格结构')
+    .option('--strict', '启用严格校验模式')
+    .option('--json', '以 JSON 格式输出校验报告')
+    .option('--no-interactive', '禁用交互式提示')
     .action(async (specId: string | undefined, options: { strict?: boolean; json?: boolean; noInteractive?: boolean }) => {
       try {
         if (!specId) {
@@ -209,18 +209,18 @@ export function registerSpecCommand(rootProgram: typeof program) {
           if (canPrompt && specIds.length > 0) {
             const { select } = await import('@inquirer/prompts');
             specId = await select({
-              message: 'Select a spec to validate',
+              message: '选择要校验的规格',
               choices: specIds.map(id => ({ name: id, value: id })),
             });
           } else {
-            throw new Error('Missing required argument <spec-id>');
+            throw new Error('缺少必需参数 <spec-id>');
           }
         }
 
         const specPath = join(SPECS_DIR, specId, 'spec.md');
-        
+
         if (!existsSync(specPath)) {
-          throw new Error(`Spec '${specId}' not found at openspec/specs/${specId}/spec.md`);
+          throw new Error(`规格 '${specId}' 未找到，路径：openspec/specs/${specId}/spec.md`);
         }
 
         const validator = new Validator(options.strict);
@@ -230,11 +230,11 @@ export function registerSpecCommand(rootProgram: typeof program) {
           console.log(JSON.stringify(report, null, 2));
         } else {
           if (report.valid) {
-            console.log(`Specification '${specId}' is valid`);
+            console.log(`规格 '${specId}' 校验通过`);
           } else {
-            console.error(`Specification '${specId}' has issues`);
+            console.error(`规格 '${specId}' 存在问题`);
             report.issues.forEach(issue => {
-              const label = issue.level === 'ERROR' ? 'ERROR' : issue.level;
+              const label = issue.level === 'ERROR' ? '错误' : issue.level;
               const prefix = issue.level === 'ERROR' ? '✗' : issue.level === 'WARNING' ? '⚠' : 'ℹ';
               console.error(`${prefix} [${label}] ${issue.path}: ${issue.message}`);
             });
@@ -242,7 +242,7 @@ export function registerSpecCommand(rootProgram: typeof program) {
         }
         process.exitCode = report.valid ? 0 : 1;
       } catch (error) {
-        console.error(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        console.error(`错误：${error instanceof Error ? error.message : '未知错误'}`);
         process.exitCode = 1;
       }
     });

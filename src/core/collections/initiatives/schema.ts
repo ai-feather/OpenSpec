@@ -48,13 +48,13 @@ const INITIATIVE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 function assertNoNul(value: string, label: string): void {
   if (value.includes('\0')) {
-    throw new Error(`${label} must not contain NUL bytes`);
+    throw new Error(`${label} 不得包含 NUL 字节`);
   }
 }
 
 function nonBlankString(label: string): z.ZodString {
   return z.string().refine((value) => value.trim().length > 0, {
-    message: `${label} must not be empty`,
+    message: `${label} 不得为空`,
   });
 }
 
@@ -74,13 +74,13 @@ const InitiativeMetadataSchema = z.record(z.string(), InitiativeMetadataValueSch
 const InitiativeStateSchema = z.object({
   version: z.literal(1),
   id: z.string(),
-  title: nonBlankString('title'),
-  summary: nonBlankString('summary'),
+  title: nonBlankString('标题'),
+  summary: nonBlankString('摘要'),
   status: z.enum(INITIATIVE_STATUSES),
   created: z.string().regex(INITIATIVE_DATE_PATTERN, {
-    message: 'created must be YYYY-MM-DD format',
+    message: 'created 必须为 YYYY-MM-DD 格式',
   }),
-  owners: z.array(nonBlankString('owner')).default([]),
+  owners: z.array(nonBlankString('所有者')).default([]),
   metadata: InitiativeMetadataSchema.default({}),
 }).strict();
 
@@ -90,7 +90,7 @@ export type InitiativeState = z.output<typeof InitiativeStateSchema>;
 function formatZodIssues(error: z.ZodError): string {
   return error.issues
     .map((issue) => {
-      const location = issue.path.length > 0 ? issue.path.join('.') : 'root';
+      const location = issue.path.length > 0 ? issue.path.join('.') : '根';
       return `${location}: ${issue.message}`;
     })
     .join('; ');
@@ -101,28 +101,28 @@ function parseYamlObject(content: string, label: string): unknown {
     return parseYaml(content);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Invalid ${label}: ${message}`);
+    throw new Error(`无效的 ${label}：${message}`);
   }
 }
 
 export function validateInitiativeId(id: string): string {
-  assertNoNul(id, 'Initiative id');
+  assertNoNul(id, '计划 id');
 
   if (id.length === 0) {
-    throw new Error('Initiative id must not be empty');
+    throw new Error('计划 id 不得为空');
   }
 
   if (id === '.' || id === '..') {
-    throw new Error(`Initiative id must not be '${id}'`);
+    throw new Error(`计划 id 不得为 '${id}'`);
   }
 
   if (/[\\/]/u.test(id)) {
-    throw new Error('Initiative id must not contain path separators');
+    throw new Error('计划 id 不得包含路径分隔符');
   }
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id)) {
     throw new Error(
-      'Initiative id must be kebab-case with lowercase letters, numbers, and single hyphen separators'
+      '计划 id 必须为 kebab-case 格式，使用小写字母、数字以及单连字符作为分隔符'
     );
   }
 
@@ -142,7 +142,7 @@ function parseInitiativeStateInput(raw: unknown): InitiativeState {
   const result = InitiativeStateSchema.safeParse(raw);
 
   if (!result.success) {
-    throw new Error(`Invalid initiative state: ${formatZodIssues(result.error)}`);
+    throw new Error(`无效的计划状态：${formatZodIssues(result.error)}`);
   }
 
   validateInitiativeId(result.data.id);
@@ -160,7 +160,7 @@ function parseInitiativeStateInput(raw: unknown): InitiativeState {
 }
 
 export function parseInitiativeState(content: string): InitiativeState {
-  return parseInitiativeStateInput(parseYamlObject(content, 'initiative state'));
+  return parseInitiativeStateInput(parseYamlObject(content, '计划状态'));
 }
 
 export function serializeInitiativeState(state: InitiativeStateInput): string {

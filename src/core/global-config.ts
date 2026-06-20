@@ -2,16 +2,16 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
 
-// Constants
+// 常量
 export const GLOBAL_CONFIG_DIR_NAME = 'openspec';
 export const GLOBAL_CONFIG_FILE_NAME = 'config.json';
 export const GLOBAL_DATA_DIR_NAME = 'openspec';
 
-// TypeScript types
+// TypeScript 类型
 export type Profile = 'core' | 'custom';
 export type Delivery = 'both' | 'skills' | 'commands';
 
-// TypeScript interfaces
+// TypeScript 接口
 export interface GlobalConfig {
   featureFlags?: Record<string, boolean>;
   profile?: Profile;
@@ -26,14 +26,14 @@ const DEFAULT_CONFIG: GlobalConfig = {
 };
 
 /**
- * Gets the global configuration directory path following XDG Base Directory Specification.
+ * 获取全局配置目录路径，遵循 XDG 基础目录规范。
  *
- * - All platforms: $XDG_CONFIG_HOME/openspec/ if XDG_CONFIG_HOME is set
- * - Unix/macOS fallback: ~/.config/openspec/
- * - Windows fallback: %APPDATA%/openspec/
+ * - 所有平台: 如果设置了 XDG_CONFIG_HOME 则为 $XDG_CONFIG_HOME/openspec/
+ * - Unix/macOS 回退: ~/.config/openspec/
+ * - Windows 回退: %APPDATA%/openspec/
  */
 export function getGlobalConfigDir(): string {
-  // XDG_CONFIG_HOME takes precedence on all platforms when explicitly set
+  // 当显式设置时，XDG_CONFIG_HOME 在所有平台上优先
   const xdgConfigHome = process.env.XDG_CONFIG_HOME;
   if (xdgConfigHome) {
     return path.join(xdgConfigHome, GLOBAL_CONFIG_DIR_NAME);
@@ -42,26 +42,26 @@ export function getGlobalConfigDir(): string {
   const platform = os.platform();
 
   if (platform === 'win32') {
-    // Windows: use %APPDATA%
+    // Windows: 使用 %APPDATA%
     const appData = process.env.APPDATA;
     if (appData) {
       return path.join(appData, GLOBAL_CONFIG_DIR_NAME);
     }
-    // Fallback for Windows if APPDATA is not set
+    // 如果 APPDATA 未设置，Windows 的回退路径
     return path.join(os.homedir(), 'AppData', 'Roaming', GLOBAL_CONFIG_DIR_NAME);
   }
 
-  // Unix/macOS fallback: ~/.config
+  // Unix/macOS 回退: ~/.config
   return path.join(os.homedir(), '.config', GLOBAL_CONFIG_DIR_NAME);
 }
 
 /**
- * Gets the global data directory path following XDG Base Directory Specification.
- * Used for user data like schema overrides.
+ * 获取全局数据目录路径，遵循 XDG 基础目录规范。
+ * 用于用户数据，如模式覆盖。
  *
- * - All platforms: $XDG_DATA_HOME/openspec/ if XDG_DATA_HOME is set
- * - Unix/macOS fallback: ~/.local/share/openspec/
- * - Windows fallback: %LOCALAPPDATA%/openspec/
+ * - 所有平台: 如果设置了 XDG_DATA_HOME 则为 $XDG_DATA_HOME/openspec/
+ * - Unix/macOS 回退: ~/.local/share/openspec/
+ * - Windows 回退: %LOCALAPPDATA%/openspec/
  */
 export interface GlobalDataDirOptions {
   env?: NodeJS.ProcessEnv;
@@ -79,7 +79,7 @@ export function getGlobalDataDir(options: GlobalDataDirOptions = {}): string {
   const env = options.env ?? process.env;
   const platform = options.platform ?? os.platform();
 
-  // XDG_DATA_HOME takes precedence on all platforms when explicitly set
+  // 当显式设置时，XDG_DATA_HOME 在所有平台上优先
   const xdgDataHome = env.XDG_DATA_HOME;
   if (xdgDataHome) {
     return joinGlobalDataPath(platform, xdgDataHome, GLOBAL_DATA_DIR_NAME);
@@ -88,30 +88,30 @@ export function getGlobalDataDir(options: GlobalDataDirOptions = {}): string {
   const homedir = options.homedir ?? os.homedir();
 
   if (platform === 'win32') {
-    // Windows: use %LOCALAPPDATA%
+    // Windows: 使用 %LOCALAPPDATA%
     const localAppData = env.LOCALAPPDATA;
     if (localAppData) {
       return joinGlobalDataPath(platform, localAppData, GLOBAL_DATA_DIR_NAME);
     }
-    // Fallback for Windows if LOCALAPPDATA is not set
+    // 如果 LOCALAPPDATA 未设置，Windows 的回退路径
     return joinGlobalDataPath(platform, homedir, 'AppData', 'Local', GLOBAL_DATA_DIR_NAME);
   }
 
-  // Unix/macOS fallback: ~/.local/share
+  // Unix/macOS 回退: ~/.local/share
   return joinGlobalDataPath(platform, homedir, '.local', 'share', GLOBAL_DATA_DIR_NAME);
 }
 
 /**
- * Gets the path to the global config file.
+ * 获取全局配置文件的路径。
  */
 export function getGlobalConfigPath(): string {
   return path.join(getGlobalConfigDir(), GLOBAL_CONFIG_FILE_NAME);
 }
 
 /**
- * Loads the global configuration from disk.
- * Returns default configuration if file doesn't exist or is invalid.
- * Merges loaded config with defaults to ensure new fields are available.
+ * 从磁盘加载全局配置。
+ * 如果文件不存在或无效，返回默认配置。
+ * 将加载的配置与默认值合并，以确保新字段可用。
  */
 export function getGlobalConfig(): GlobalConfig {
   const configPath = getGlobalConfigPath();
@@ -124,18 +124,18 @@ export function getGlobalConfig(): GlobalConfig {
     const content = fs.readFileSync(configPath, 'utf-8');
     const parsed = JSON.parse(content);
 
-    // Merge with defaults (loaded values take precedence)
+    // 与默认值合并（加载的值优先）
     const merged: GlobalConfig = {
       ...DEFAULT_CONFIG,
       ...parsed,
-      // Deep merge featureFlags
+      // 深度合并 featureFlags
       featureFlags: {
         ...DEFAULT_CONFIG.featureFlags,
         ...(parsed.featureFlags || {})
       }
     };
 
-    // Schema evolution: apply defaults for new fields if not present in loaded config
+    // 模式演进: 如果加载的配置中不存在新字段，则应用默认值
     if (parsed.profile === undefined) {
       merged.profile = DEFAULT_CONFIG.profile;
     }
@@ -145,23 +145,23 @@ export function getGlobalConfig(): GlobalConfig {
 
     return merged;
   } catch (error) {
-    // Log warning for parse errors, but not for missing files
+    // 对解析错误记录警告，但不记录缺失文件
     if (error instanceof SyntaxError) {
-      console.error(`Warning: Invalid JSON in ${configPath}, using defaults`);
+      console.error(`警告: ${configPath} 中的 JSON 无效，使用默认值`);
     }
     return { ...DEFAULT_CONFIG };
   }
 }
 
 /**
- * Saves the global configuration to disk.
- * Creates the config directory if it doesn't exist.
+ * 将全局配置保存到磁盘。
+ * 如果配置目录不存在则创建。
  */
 export function saveGlobalConfig(config: GlobalConfig): void {
   const configDir = getGlobalConfigDir();
   const configPath = getGlobalConfigPath();
 
-  // Create directory if it doesn't exist
+  // 如果目录不存在则创建
   if (!fs.existsSync(configDir)) {
     fs.mkdirSync(configDir, { recursive: true });
   }

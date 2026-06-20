@@ -61,7 +61,7 @@ function parseYamlObject(content: string, label: string): unknown {
     return parseYaml(content);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Invalid ${label}: ${message}`);
+    throw new Error(`无效的 ${label}：${message}`);
   }
 }
 
@@ -75,7 +75,7 @@ function assertValidMapKeys(
       validator(key);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid ${label} '${key}': ${message}`);
+      throw new Error(`无效的 ${label} '${key}'：${message}`);
     }
   }
 }
@@ -102,17 +102,17 @@ export function getWorkspaceRegistryPath(options: WorkspacePathOptions = {}): st
 }
 
 export function parseWorkspaceRegistryState(content: string): WorkspaceRegistryState {
-  const raw = parseYamlObject(content, 'workspace registry state');
+  const raw = parseYamlObject(content, '工作区注册表状态');
   const result = RegistryStateSchema.safeParse(raw);
 
   if (!result.success) {
-    throw new Error(`Invalid workspace registry state: ${formatZodIssues(result.error)}`);
+    throw new Error(`无效的工作区注册表状态：${formatZodIssues(result.error)}`);
   }
 
   assertValidMapKeys(
     Object.keys(result.data.workspaces),
     validateWorkspaceName,
-    'workspace registry name'
+    '工作区注册表名称'
   );
 
   return {
@@ -125,12 +125,12 @@ export function serializeWorkspaceRegistryState(state: WorkspaceRegistryState): 
   assertValidMapKeys(
     Object.keys(state.workspaces),
     validateWorkspaceName,
-    'workspace registry name'
+    '工作区注册表名称'
   );
 
   for (const [workspaceName, workspaceRoot] of Object.entries(state.workspaces)) {
     if (typeof workspaceRoot !== 'string') {
-      throw new Error(`Invalid workspace registry entry '${workspaceName}': path must be a string`);
+      throw new Error(`无效的工作区注册表条目 '${workspaceName}'：路径必须为字符串`);
     }
   }
 

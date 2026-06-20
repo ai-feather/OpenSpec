@@ -1,4 +1,4 @@
-// Types
+// 类型
 export {
   ArtifactSchema,
   SchemaYamlSchema,
@@ -8,17 +8,17 @@ export {
   type BlockedArtifacts,
 } from './types.js';
 
-// Schema loading and validation
+// 模式加载和校验
 export { loadSchema, parseSchema, SchemaValidationError } from './schema.js';
 
-// Graph operations
+// 图操作
 export { ArtifactGraph } from './graph.js';
 
-// State detection
+// 状态检测
 export { detectCompleted } from './state.js';
 export { artifactOutputExists, isGlobPattern, resolveArtifactOutputs } from './outputs.js';
 
-// Schema resolution
+// 模式解析
 export {
   resolveSchema,
   listSchemas,
@@ -30,7 +30,7 @@ export {
   type SchemaInfo,
 } from './resolver.js';
 
-// Instruction loading
+// 指令加载
 export {
   loadTemplate,
   loadChangeContext,

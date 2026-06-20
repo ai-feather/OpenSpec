@@ -18,8 +18,8 @@ interface ListOptions {
 }
 
 /**
- * Get the most recent modification time of any file in a directory (recursive).
- * Falls back to the directory's own mtime if no files are found.
+ * 获取目录中任何文件的最近修改时间（递归）。
+ * 如果未找到文件，回退到目录本身的修改时间。
  */
 async function getLastModified(dirPath: string): Promise<Date> {
   let latest: Date | null = null;
@@ -41,7 +41,7 @@ async function getLastModified(dirPath: string): Promise<Date> {
 
   await walk(dirPath);
 
-  // If no files found, use the directory's own modification time
+  // 如果未找到文件，使用目录本身的修改时间
   if (latest === null) {
     const dirStat = await fs.stat(dirPath);
     return dirStat.mtime;
@@ -51,7 +51,7 @@ async function getLastModified(dirPath: string): Promise<Date> {
 }
 
 /**
- * Format a date as relative time (e.g., "2 hours ago", "3 days ago")
+ * 将日期格式化为相对时间（例如 "2小时前"、"3天前"）
  */
 function formatRelativeTime(date: Date): string {
   const now = new Date();
@@ -64,13 +64,13 @@ function formatRelativeTime(date: Date): string {
   if (diffDays > 30) {
     return date.toLocaleDateString();
   } else if (diffDays > 0) {
-    return `${diffDays}d ago`;
+    return `${diffDays}天前`;
   } else if (diffHours > 0) {
-    return `${diffHours}h ago`;
+    return `${diffHours}小时前`;
   } else if (diffMins > 0) {
-    return `${diffMins}m ago`;
+    return `${diffMins}分钟前`;
   } else {
-    return 'just now';
+    return '刚刚';
   }
 }
 
@@ -81,14 +81,14 @@ export class ListCommand {
     if (mode === 'changes') {
       const changesDir = path.join(targetPath, 'openspec', 'changes');
 
-      // Check if changes directory exists
+      // 检查 changes 目录是否存在
       try {
         await fs.access(changesDir);
       } catch {
-        throw new Error("No OpenSpec changes directory found. Run 'openspec init' first.");
+        throw new Error("未找到 OpenSpec changes 目录。请先运行 'openspec init'。");
       }
 
-      // Get all directories in changes (excluding archive)
+      // 获取 changes 中的所有目录（排除 archive）
       const entries = await fs.readdir(changesDir, { withFileTypes: true });
       const changeDirs = entries
         .filter(entry => entry.isDirectory() && entry.name !== 'archive')
@@ -98,12 +98,12 @@ export class ListCommand {
         if (json) {
           console.log(JSON.stringify({ changes: [] }));
         } else {
-          console.log('No active changes found.');
+          console.log('未找到活动的变更。');
         }
         return;
       }
 
-      // Collect information about each change
+      // 收集每个变更的信息
       const changes: ChangeInfo[] = [];
 
       for (const changeDir of changeDirs) {
@@ -118,14 +118,14 @@ export class ListCommand {
         });
       }
 
-      // Sort by preference (default: recent first)
+      // 按偏好排序（默认: 最近优先）
       if (sort === 'recent') {
         changes.sort((a, b) => b.lastModified.getTime() - a.lastModified.getTime());
       } else {
         changes.sort((a, b) => a.name.localeCompare(b.name));
       }
 
-      // JSON output for programmatic use
+      // 以 JSON 格式输出供程序化使用
       if (json) {
         const jsonOutput = changes.map(c => ({
           name: c.name,
@@ -138,8 +138,8 @@ export class ListCommand {
         return;
       }
 
-      // Display results
-      console.log('Changes:');
+      // 显示结果
+      console.log('变更:');
       const padding = '  ';
       const nameWidth = Math.max(...changes.map(c => c.name.length));
       for (const change of changes) {
@@ -151,19 +151,19 @@ export class ListCommand {
       return;
     }
 
-    // specs mode
+    // 规格模式
     const specsDir = path.join(targetPath, 'openspec', 'specs');
     try {
       await fs.access(specsDir);
     } catch {
-      console.log('No specs found.');
+      console.log('未找到规格。');
       return;
     }
 
     const entries = await fs.readdir(specsDir, { withFileTypes: true });
     const specDirs = entries.filter(e => e.isDirectory()).map(e => e.name);
     if (specDirs.length === 0) {
-      console.log('No specs found.');
+      console.log('未找到规格。');
       return;
     }
 
@@ -177,18 +177,18 @@ export class ListCommand {
         const spec = parser.parseSpec(id);
         specs.push({ id, requirementCount: spec.requirements.length });
       } catch {
-        // If spec cannot be read or parsed, include with 0 count
+        // 如果规格无法读取或解析，以 0 计数包含
         specs.push({ id, requirementCount: 0 });
       }
     }
 
     specs.sort((a, b) => a.id.localeCompare(b.id));
-    console.log('Specs:');
+    console.log('规格:');
     const padding = '  ';
     const nameWidth = Math.max(...specs.map(s => s.id.length));
     for (const spec of specs) {
       const padded = spec.id.padEnd(nameWidth);
-      console.log(`${padding}${padded}     requirements ${spec.requirementCount}`);
+      console.log(`${padding}${padded}     需求 ${spec.requirementCount}`);
     }
   }
 }

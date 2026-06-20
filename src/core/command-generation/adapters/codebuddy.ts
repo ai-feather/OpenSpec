@@ -1,16 +1,16 @@
 /**
- * CodeBuddy Command Adapter
+ * CodeBuddy 命令适配器
  *
- * Formats commands for CodeBuddy following its frontmatter specification.
+ * 按照 CodeBuddy 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * CodeBuddy adapter for command generation.
- * File path: .codebuddy/commands/opsx/<id>.md
- * Frontmatter: name, description, argument-hint
+ * CodeBuddy 命令生成适配器。
+ * 文件路径：.codebuddy/commands/opsx/<id>.md
+ * 前置元数据：name, description, argument-hint
  */
 export const codebuddyAdapter: ToolCommandAdapter = {
   toolId: 'codebuddy',

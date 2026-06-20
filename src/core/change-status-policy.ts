@@ -93,10 +93,10 @@ export function buildActionContext(input: ActionContextInput): ActionContext {
       allowedEditRoots: [],
       requiresAffectedAreaSelection: true,
       constraints: [
-        'Treat workspace-local planning artifacts as compatibility context for this local view.',
-        'Use initiatives for durable coordination when initiative context exists.',
-        'Treat linked repos and folders as context until an explicit edit root is selected.',
-        'Do not make implementation edits without an explicit allowed edit root.',
+        '将工作区本地的规划制品视为此本地视图的兼容性上下文。',
+        '当存在计划上下文时，使用计划进行持久协调。',
+        '在选择明确的编辑根目录之前，将关联的仓库和文件夹视为上下文。',
+        '在没有明确允许的编辑根目录时，不要进行实现编辑。',
       ],
     };
   }
@@ -108,7 +108,7 @@ export function buildActionContext(input: ActionContextInput): ActionContext {
     linkedContext: [],
     allowedEditRoots: [input.projectRoot],
     requiresAffectedAreaSelection: false,
-    constraints: ['Repo-local change artifacts and implementation edits are scoped to this project.'],
+    constraints: ['仓库本地的变更制品和实现编辑限定在此项目范围内。'],
   };
 }
 
@@ -118,17 +118,17 @@ export function buildNextSteps(input: ChangeNextStepsInput): string[] {
 
   if (readyArtifact) {
     steps.push(
-      `Run openspec instructions ${readyArtifact.id} --change "${input.changeName}" --json before writing that artifact.`
+      `在编写该制品之前运行 openspec instructions ${readyArtifact.id} --change "${input.changeName}" --json。`
     );
   } else if (input.allArtifactsComplete) {
-    steps.push('All planning artifacts are complete; review tasks before implementation.');
+    steps.push('所有规划制品已完成；在实现之前请审查任务。');
   }
 
   if (input.planningHome?.kind === 'workspace') {
     if (input.affectedAreas?.unresolved) {
-      steps.push('Identify affected areas in change metadata or coordination tasks as planning continues.');
+      steps.push('在规划继续时，在变更元数据或协调任务中确定受影响区域。');
     }
-    steps.push('Select an affected area and allowed edit root before implementation edits.');
+    steps.push('在实现编辑之前选择受影响区域和允许的编辑根目录。');
   }
 
   return steps;

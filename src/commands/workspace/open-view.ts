@@ -102,33 +102,33 @@ export interface WorkspaceOpenJsonPayload {
 export function assertWorkspaceOpenSupportedOptions(options: WorkspaceOpenOptions): void {
   if (!options.initiative && (options.store || options.storePath)) {
     throw new WorkspaceCliError(
-      'workspace open accepts --store or --store-path only with --initiative.',
+      'workspace open 仅在与 --initiative 一起使用时接受 --store 或 --store-path。',
       'workspace_open_store_without_initiative',
       {
         target: 'workspace.initiative',
-        fix: 'Use openspec workspace open --initiative <id> --store <store>.',
+        fix: '使用 openspec workspace open --initiative <id> --store <store>。',
       }
     );
   }
 
   if (options.prepareOnly) {
     throw new WorkspaceCliError(
-      'workspace open supports launching through a selected opener; preview output is reserved for a future context/query surface.',
+      'workspace open 支持通过选定的启动器启动；预览输出保留给未来的上下文/查询界面。',
       'workspace_open_prepare_only_unsupported',
       {
         target: 'workspace.open',
-        fix: 'Run openspec workspace open with --agent <tool> or --editor.',
+        fix: '运行 openspec workspace open 并指定 --agent <tool> 或 --editor。',
       }
     );
   }
 
   if (options.change) {
     throw new WorkspaceCliError(
-      'workspace open currently supports root workspace open only; change-scoped open belongs to future workspace change planning.',
+      'workspace open 目前仅支持根工作区打开；变更范围的打开属于未来的工作区变更规划。',
       'workspace_open_change_unsupported',
       {
         target: 'workspace.change',
-        fix: 'Open the root workspace, then start implementation from an explicit change workflow.',
+        fix: '打开根工作区，然后通过显式的变更工作流开始实施。',
       }
     );
   }
@@ -140,11 +140,11 @@ function resolveOpenWorkspaceName(
 ): string | undefined {
   if (positionalName && options.workspace && positionalName !== options.workspace) {
     throw new WorkspaceCliError(
-      `Conflicting workspace selectors: positional '${positionalName}' and --workspace '${options.workspace}'.`,
+      `冲突的工作区选择器：位置参数 '${positionalName}' 和 --workspace '${options.workspace}'。`,
       'workspace_selection_conflict',
       {
         target: 'workspace.name',
-        fix: 'Use either the positional workspace name or --workspace with the same value.',
+        fix: '使用位置参数工作区名或 --workspace 指定相同的值。',
       }
     );
   }
@@ -205,13 +205,13 @@ async function resolveStoredWorkspaceInitiative(
     }
 
     throw new WorkspaceCliError(
-      `Workspace context store '${formatContextStoreBinding(context.store)}' could not be read: ${asErrorMessage(error)}`,
+      `工作区上下文存储 '${formatContextStoreBinding(context.store)}' 无法读取: ${asErrorMessage(error)}`,
       'workspace_context_store_unavailable',
       {
         target: 'workspace.context.store',
         fix: context.store.selector.kind === 'registry'
           ? 'openspec context-store doctor'
-          : 'Check the path in .openspec-workspace/view.yaml.',
+          : '检查 .openspec-workspace/view.yaml 中的路径。',
       }
     );
   }
@@ -262,11 +262,11 @@ function buildSkippedRootWarnings(
   skipped: PreparedWorkspaceOpen['skipped']
 ): WorkspaceStatus[] {
   return skipped.map((link) => {
-    const location = link.path ?? '(no local path recorded)';
+    const location = link.path ?? '(无本地路径记录)';
     return {
       severity: 'warning',
       code: 'workspace_open_link_skipped',
-      message: `Skipped linked repo or folder '${link.name}' because ${location} is not available.`,
+      message: `已跳过链接的仓库或文件夹 '${link.name}'，因为 ${location} 不可用。`,
       target: `links.${link.name}.path`,
       fix: `openspec workspace relink ${link.name} /path/to/${link.name}`,
     };
@@ -301,15 +301,15 @@ export async function prepareWorkspaceOpen(
           preferredOpener: openerOverride,
           linksForNewWorkspace: interactiveCreate
             ? () => promptSetupLinks({
-                heading: 'Link repos or folders for this workspace',
-                intro: 'Choose local repos or folders to include when opening this initiative, or create the view without links for now.',
+                heading: '为此工作区链接仓库或文件夹',
+                intro: '选择打开此计划时要包含的本地仓库或文件夹，或者暂时创建不带链接的视图。',
                 allowEmpty: true,
-                emptyName: 'Create without linked repos',
-                emptyShort: 'Create without links',
-                emptyDescription: 'Create the local workspace view and add repos or folders later',
-                finishName: 'Create and open workspace',
-                finishShort: 'Create and open',
-                finishDescription: 'Create the local workspace view and continue opening it',
+                emptyName: '不链接仓库直接创建',
+                emptyShort: '不链接直接创建',
+                emptyDescription: '创建本地工作区视图，稍后再添加仓库或文件夹',
+                finishName: '创建并打开工作区',
+                finishShort: '创建并打开',
+                finishDescription: '创建本地工作区视图并继续打开',
               })
             : undefined,
         })

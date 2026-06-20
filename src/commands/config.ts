@@ -53,48 +53,48 @@ interface WorkspaceConfigProfileContext {
 
 const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
   propose: {
-    name: 'Propose change',
-    description: 'Create proposal, design, and tasks from a request',
+    name: '提案变更',
+    description: '根据请求创建提案、设计和任务',
   },
   explore: {
-    name: 'Explore ideas',
-    description: 'Investigate a problem before implementation',
+    name: '探索想法',
+    description: '在实施前调查问题',
   },
   new: {
-    name: 'New change',
-    description: 'Create a new change scaffold quickly',
+    name: '新建变更',
+    description: '快速创建新的变更脚手架',
   },
   continue: {
-    name: 'Continue change',
-    description: 'Resume work on an existing change',
+    name: '继续变更',
+    description: '恢复对现有变更的工作',
   },
   apply: {
-    name: 'Apply tasks',
-    description: 'Implement tasks from the current change',
+    name: '应用任务',
+    description: '实施当前变更中的任务',
   },
   ff: {
-    name: 'Fast-forward',
-    description: 'Run a faster implementation workflow',
+    name: '快速前进',
+    description: '运行更快的实施工作流',
   },
   sync: {
-    name: 'Sync specs',
-    description: 'Sync change artifacts with specs',
+    name: '同步规格',
+    description: '将变更制品与规格同步',
   },
   archive: {
-    name: 'Archive change',
-    description: 'Finalize and archive a completed change',
+    name: '归档变更',
+    description: '完成并归档已完成的变更',
   },
   'bulk-archive': {
-    name: 'Bulk archive',
-    description: 'Archive multiple completed changes together',
+    name: '批量归档',
+    description: '一起归档多个已完成的变更',
   },
   verify: {
-    name: 'Verify change',
-    description: 'Run verification checks against a change',
+    name: '验证变更',
+    description: '对变更运行验证检查',
   },
   onboard: {
-    name: 'Onboard',
-    description: 'Guided onboarding flow for OpenSpec',
+    name: '引导接入',
+    description: 'OpenSpec 引导接入流程',
   },
 };
 
@@ -106,7 +106,7 @@ function isPromptCancellationError(error: unknown): boolean {
 }
 
 /**
- * Resolve the effective current profile state from global config defaults.
+ * 从全局配置默认值中解析当前有效的配置方案状态。
  */
 export function resolveCurrentProfileState(config: GlobalConfig): ProfileState {
   const profile = config.profile || 'core';
@@ -118,7 +118,7 @@ export function resolveCurrentProfileState(config: GlobalConfig): ProfileState {
 }
 
 /**
- * Derive profile type from selected workflows.
+ * 从选定的工作流中推导配置方案类型。
  */
 export function deriveProfileFromWorkflowSelection(selectedWorkflows: string[]): Profile {
   const isCoreMatch =
@@ -128,10 +128,10 @@ export function deriveProfileFromWorkflowSelection(selectedWorkflows: string[]):
 }
 
 /**
- * Format a compact workflow summary for the profile header.
+ * 为配置方案头部生成简洁的工作流摘要。
  */
 export function formatWorkflowSummary(workflows: readonly string[], profile: Profile): string {
-  return `${workflows.length} selected (${profile})`;
+  return `${workflows.length} 已选择 (${profile})`;
 }
 
 function stableWorkflowOrder(workflows: readonly string[]): string[] {
@@ -158,7 +158,7 @@ function stableWorkflowOrder(workflows: readonly string[]): string[] {
 }
 
 /**
- * Build a user-facing diff summary between two profile states.
+ * 构建两个配置方案状态之间的面向用户的差异摘要。
  */
 export function diffProfileState(before: ProfileState, after: ProfileState): ProfileStateDiff {
   const lines: string[] = [];
@@ -182,10 +182,10 @@ export function diffProfileState(before: ProfileState, after: ProfileState): Pro
   if (added.length > 0 || removed.length > 0) {
     const tokens: string[] = [];
     if (added.length > 0) {
-      tokens.push(`added ${added.join(', ')}`);
+      tokens.push(`添加 ${added.join(', ')}`);
     }
     if (removed.length > 0) {
-      tokens.push(`removed ${removed.join(', ')}`);
+      tokens.push(`移除 ${removed.join(', ')}`);
     }
     lines.push(`workflows: ${tokens.join('; ')}`);
   }
@@ -222,7 +222,7 @@ function maybeWarnProjectConfigDrift(
   if (!hasProjectConfigDrift(projectDir, state.workflows, state.delivery)) {
     return;
   }
-  console.log(colorize('Warning: Global config is not applied to this project. Run `openspec update` to sync.'));
+  console.log(colorize('警告：全局配置未应用到此项目。运行 `openspec update` 进行同步。'));
 }
 
 async function maybeWarnConfigDrift(
@@ -241,7 +241,7 @@ async function maybeWarnConfigDrift(
     if (hasWorkspaceSkillProfileDrift(viewState)) {
       console.log(
         colorize(
-          'Warning: Workspace-local agent skills are out of sync with the active global profile. Run `openspec workspace update` to sync.'
+          '警告：工作区本地智能体技能与当前活跃的全局配置方案不同步。运行 `openspec workspace update` 进行同步。'
         )
       );
     }
@@ -253,27 +253,27 @@ async function maybeWarnConfigDrift(
 
 function printConfigProfileApplyGuidance(workspaceContext: WorkspaceConfigProfileContext | null): void {
   if (workspaceContext) {
-    console.log('Config updated. Run `openspec workspace update` to apply it to workspace-local skills.');
+    console.log('配置已更新。运行 `openspec workspace update` 将其应用到工作区本地技能。');
     return;
   }
 
-  console.log('Config updated. Run `openspec update` in your projects to apply.');
+  console.log('配置已更新。在项目中运行 `openspec update` 进行应用。');
 }
 
 /**
- * Register the config command and all its subcommands.
+ * 注册 config 命令及其所有子命令。
  *
- * @param program - The Commander program instance
+ * @param program - Commander 程序实例
  */
 export function registerConfigCommand(program: Command): void {
   const configCmd = program
     .command('config')
-    .description('View and modify global OpenSpec configuration')
-    .option('--scope <scope>', 'Config scope (only "global" supported currently)')
+    .description('查看和修改 OpenSpec 全局配置')
+    .option('--scope <scope>', '配置范围（当前仅支持 "global"）')
     .hook('preAction', (thisCommand) => {
       const opts = thisCommand.opts();
       if (opts.scope && opts.scope !== 'global') {
-        console.error('Error: Project-local config is not yet implemented');
+        console.error('错误：项目本地配置尚未实现');
         process.exit(1);
       }
     });
@@ -281,7 +281,7 @@ export function registerConfigCommand(program: Command): void {
   // config path
   configCmd
     .command('path')
-    .description('Show config file location')
+    .description('显示配置文件位置')
     .action(() => {
       console.log(getGlobalConfigPath());
     });
@@ -289,15 +289,15 @@ export function registerConfigCommand(program: Command): void {
   // config list
   configCmd
     .command('list')
-    .description('Show all current settings')
-    .option('--json', 'Output as JSON')
+    .description('显示所有当前设置')
+    .option('--json', '以 JSON 格式输出')
     .action((options: { json?: boolean }) => {
       const config = getGlobalConfig();
 
       if (options.json) {
         console.log(JSON.stringify(config, null, 2));
       } else {
-        // Read raw config to determine which values are explicit vs defaults
+        // 读取原始配置以确定哪些值是显式设置的，哪些是默认值
         const configPath = getGlobalConfigPath();
         let rawConfig: Record<string, unknown> = {};
         try {
@@ -305,23 +305,23 @@ export function registerConfigCommand(program: Command): void {
             rawConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
           }
         } catch {
-          // If reading fails, treat all as defaults
+          // 如果读取失败，全部视为默认值
         }
 
         console.log(formatValueYaml(config));
 
-        // Annotate profile settings
-        const profileSource = rawConfig.profile !== undefined ? '(explicit)' : '(default)';
-        const deliverySource = rawConfig.delivery !== undefined ? '(explicit)' : '(default)';
-        console.log(`\nProfile settings:`);
+        // 标注配置方案设置来源
+        const profileSource = rawConfig.profile !== undefined ? '(显式)' : '(默认)';
+        const deliverySource = rawConfig.delivery !== undefined ? '(显式)' : '(默认)';
+        console.log(`\n配置方案设置：`);
         console.log(`  profile: ${config.profile} ${profileSource}`);
         console.log(`  delivery: ${config.delivery} ${deliverySource}`);
         if (config.profile === 'core') {
-          console.log(`  workflows: ${CORE_WORKFLOWS.join(', ')} (from core profile)`);
+          console.log(`  workflows: ${CORE_WORKFLOWS.join(', ')} (来自 core 配置方案)`);
         } else if (config.workflows && config.workflows.length > 0) {
-          console.log(`  workflows: ${config.workflows.join(', ')} (explicit)`);
+          console.log(`  workflows: ${config.workflows.join(', ')} (显式)`);
         } else {
-          console.log(`  workflows: (none)`);
+          console.log(`  workflows: (无)`);
         }
       }
     });
@@ -329,7 +329,7 @@ export function registerConfigCommand(program: Command): void {
   // config get
   configCmd
     .command('get <key>')
-    .description('Get a specific value (raw, scriptable)')
+    .description('获取特定值（原始值，可脚本化）')
     .action((key: string) => {
       const config = getGlobalConfig();
       const value = getNestedValue(config as Record<string, unknown>, key);
@@ -349,17 +349,17 @@ export function registerConfigCommand(program: Command): void {
   // config set
   configCmd
     .command('set <key> <value>')
-    .description('Set a value (auto-coerce types)')
-    .option('--string', 'Force value to be stored as string')
-    .option('--allow-unknown', 'Allow setting unknown keys')
+    .description('设置值（自动转换类型）')
+    .option('--string', '强制将值存储为字符串')
+    .option('--allow-unknown', '允许设置未知的键')
     .action((key: string, value: string, options: { string?: boolean; allowUnknown?: boolean }) => {
       const allowUnknown = Boolean(options.allowUnknown);
       const keyValidation = validateConfigKeyPath(key);
       if (!keyValidation.valid && !allowUnknown) {
-        const reason = keyValidation.reason ? ` ${keyValidation.reason}.` : '';
-        console.error(`Error: Invalid configuration key "${key}".${reason}`);
-        console.error('Use "openspec config list" to see available keys.');
-        console.error('Pass --allow-unknown to bypass this check.');
+        const reason = keyValidation.reason ? ` ${keyValidation.reason}。` : '';
+        console.error(`错误：无效的配置键 "${key}"。${reason}`);
+        console.error('使用 "openspec config list" 查看可用的键。');
+        console.error('传递 --allow-unknown 可跳过此检查。');
         process.exitCode = 1;
         return;
       }
@@ -367,53 +367,53 @@ export function registerConfigCommand(program: Command): void {
       const config = getGlobalConfig() as Record<string, unknown>;
       const coercedValue = coerceValue(value, options.string || false);
 
-      // Create a copy to validate before saving
+      // 创建副本以便在保存前进行校验
       const newConfig = JSON.parse(JSON.stringify(config));
       setNestedValue(newConfig, key, coercedValue);
 
-      // Validate the new config
+      // 校验新配置
       const validation = validateConfig(newConfig);
       if (!validation.success) {
-        console.error(`Error: Invalid configuration - ${validation.error}`);
+        console.error(`错误：无效的配置 - ${validation.error}`);
         process.exitCode = 1;
         return;
       }
 
-      // Apply changes and save
+      // 应用更改并保存
       setNestedValue(config, key, coercedValue);
       saveGlobalConfig(config as GlobalConfig);
 
       const displayValue =
         typeof coercedValue === 'string' ? `"${coercedValue}"` : String(coercedValue);
-      console.log(`Set ${key} = ${displayValue}`);
+      console.log(`已设置 ${key} = ${displayValue}`);
     });
 
   // config unset
   configCmd
     .command('unset <key>')
-    .description('Remove a key (revert to default)')
+    .description('移除键（恢复为默认值）')
     .action((key: string) => {
       const config = getGlobalConfig() as Record<string, unknown>;
       const existed = deleteNestedValue(config, key);
 
       if (existed) {
         saveGlobalConfig(config as GlobalConfig);
-        console.log(`Unset ${key} (reverted to default)`);
+        console.log(`已取消设置 ${key}（已恢复为默认值）`);
       } else {
-        console.log(`Key "${key}" was not set`);
+        console.log(`键 "${key}" 未被设置`);
       }
     });
 
   // config reset
   configCmd
     .command('reset')
-    .description('Reset configuration to defaults')
-    .option('--all', 'Reset all configuration (required)')
-    .option('-y, --yes', 'Skip confirmation prompts')
+    .description('将配置重置为默认值')
+    .option('--all', '重置所有配置（必需）')
+    .option('-y, --yes', '跳过确认提示')
     .action(async (options: { all?: boolean; yes?: boolean }) => {
       if (!options.all) {
-        console.error('Error: --all flag is required for reset');
-        console.error('Usage: openspec config reset --all [-y]');
+        console.error('错误：重置需要 --all 标志');
+        console.error('用法：openspec config reset --all [-y]');
         process.exitCode = 1;
         return;
       }
@@ -423,12 +423,12 @@ export function registerConfigCommand(program: Command): void {
         let confirmed: boolean;
         try {
           confirmed = await confirm({
-            message: 'Reset all configuration to defaults?',
+            message: '将所有配置重置为默认值？',
             default: false,
           });
         } catch (error) {
           if (isPromptCancellationError(error)) {
-            console.log('Reset cancelled.');
+            console.log('重置已取消。');
             process.exitCode = 130;
             return;
           }
@@ -436,40 +436,39 @@ export function registerConfigCommand(program: Command): void {
         }
 
         if (!confirmed) {
-          console.log('Reset cancelled.');
+          console.log('重置已取消。');
           return;
         }
       }
 
       saveGlobalConfig({ ...DEFAULT_CONFIG });
-      console.log('Configuration reset to defaults');
+      console.log('配置已重置为默认值');
     });
 
   // config edit
   configCmd
     .command('edit')
-    .description('Open config in $EDITOR')
+    .description('在 $EDITOR 中打开配置')
     .action(async () => {
       const editor = process.env.EDITOR || process.env.VISUAL;
 
       if (!editor) {
-        console.error('Error: No editor configured');
-        console.error('Set the EDITOR or VISUAL environment variable to your preferred editor');
-        console.error('Example: export EDITOR=vim');
+        console.error('错误：未配置编辑器');
+        console.error('将 EDITOR 或 VISUAL 环境变量设置为你偏好的编辑器');
+        console.error('示例：export EDITOR=vim');
         process.exitCode = 1;
         return;
       }
 
       const configPath = getGlobalConfigPath();
 
-      // Ensure config file exists with defaults
+      // 确保配置文件存在并包含默认值
       if (!fs.existsSync(configPath)) {
         saveGlobalConfig({ ...DEFAULT_CONFIG });
       }
 
-      // Spawn editor and wait for it to close
-      // Avoid shell parsing to correctly handle paths with spaces in both
-      // the editor path and config path
+      // 启动编辑器并等待其关闭
+      // 避免 shell 解析以正确处理编辑器路径和配置路径中的空格
       const child = spawn(editor, [configPath], {
         stdio: 'inherit',
         shell: false,
@@ -480,7 +479,7 @@ export function registerConfigCommand(program: Command): void {
           if (code === 0) {
             resolve();
           } else {
-            reject(new Error(`Editor exited with code ${code}`));
+            reject(new Error(`编辑器退出，代码为 ${code}`));
           }
         });
         child.on('error', reject);
@@ -492,17 +491,17 @@ export function registerConfigCommand(program: Command): void {
         const validation = validateConfig(parsedConfig);
 
         if (!validation.success) {
-          console.error(`Error: Invalid configuration - ${validation.error}`);
+          console.error(`错误：无效的配置 - ${validation.error}`);
           process.exitCode = 1;
         }
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-          console.error(`Error: Config file not found at ${configPath}`);
+          console.error(`错误：配置文件未在 ${configPath} 找到`);
         } else if (error instanceof SyntaxError) {
-          console.error(`Error: Invalid JSON in ${configPath}`);
+          console.error(`错误：${configPath} 中的 JSON 无效`);
           console.error(error.message);
         } else {
-          console.error(`Error: Unable to validate configuration - ${error instanceof Error ? error.message : String(error)}`);
+          console.error(`错误：无法校验配置 - ${error instanceof Error ? error.message : String(error)}`);
         }
         process.exitCode = 1;
       }
@@ -511,14 +510,14 @@ export function registerConfigCommand(program: Command): void {
   // config profile [preset]
   configCmd
     .command('profile [preset]')
-    .description('Configure workflow profile (interactive picker or preset shortcut)')
+    .description('配置工作流配置方案（交互式选择器或预设快捷方式）')
     .action(async (preset?: string) => {
-      // Preset shortcut: `openspec config profile core`
+      // 预设快捷方式：`openspec config profile core`
       if (preset === 'core') {
         const config = getGlobalConfig();
         config.profile = 'core';
         config.workflows = [...CORE_WORKFLOWS];
-        // Preserve delivery setting
+        // 保留 delivery 设置
         saveGlobalConfig(config);
         const workspaceContext = await resolveWorkspaceConfigProfileContext();
         printConfigProfileApplyGuidance(workspaceContext);
@@ -526,19 +525,19 @@ export function registerConfigCommand(program: Command): void {
       }
 
       if (preset) {
-        console.error(`Error: Unknown profile preset "${preset}". Available presets: core`);
+        console.error(`错误：未知的配置方案预设 "${preset}"。可用预设：core`);
         process.exitCode = 1;
         return;
       }
 
-      // Non-interactive check
+      // 非交互式检查
       if (!process.stdout.isTTY) {
-        console.error('Interactive mode required. Use `openspec config profile core` or set config via environment/flags.');
+        console.error('需要交互模式。使用 `openspec config profile core` 或通过环境变量/标志设置配置。');
         process.exitCode = 1;
         return;
       }
 
-      // Interactive picker
+      // 交互式选择器
       const { select, checkbox, confirm } = await import('@inquirer/prompts');
       const chalk = (await import('chalk')).default;
 
@@ -546,41 +545,41 @@ export function registerConfigCommand(program: Command): void {
         const config = getGlobalConfig();
         const currentState = resolveCurrentProfileState(config);
 
-        console.log(chalk.bold('\nCurrent profile settings'));
+        console.log(chalk.bold('\n当前配置方案设置'));
         console.log(`  Delivery: ${currentState.delivery}`);
         console.log(`  Workflows: ${formatWorkflowSummary(currentState.workflows, currentState.profile)}`);
-        console.log(chalk.dim('  Delivery = where workflows are installed (skills, commands, or both)'));
-        console.log(chalk.dim('  Workflows = which actions are available (propose, explore, apply, etc.)'));
+        console.log(chalk.dim('  Delivery = 工作流的安装位置（技能、命令或两者）'));
+        console.log(chalk.dim('  Workflows = 可用的操作（propose、explore、apply 等）'));
         console.log();
 
         const action = await select<ProfileAction>({
-          message: 'What do you want to configure?',
+          message: '你想配置什么？',
           choices: [
             {
               value: 'both',
-              name: 'Delivery and workflows',
-              description: 'Update install mode and available actions together',
+              name: 'Delivery 和 Workflows',
+              description: '同时更新安装模式和可用操作',
             },
             {
               value: 'delivery',
-              name: 'Delivery only',
-              description: 'Change where workflows are installed',
+              name: '仅 Delivery',
+              description: '更改工作流的安装位置',
             },
             {
               value: 'workflows',
-              name: 'Workflows only',
-              description: 'Change which workflow actions are available',
+              name: '仅 Workflows',
+              description: '更改可用的工作流操作',
             },
             {
               value: 'keep',
-              name: 'Keep current settings (exit)',
-              description: 'Leave configuration unchanged and exit',
+              name: '保留当前设置（退出）',
+              description: '不更改配置并退出',
             },
           ],
         });
 
         if (action === 'keep') {
-          console.log('No config changes.');
+          console.log('配置无更改。');
           await maybeWarnConfigDrift(currentState, chalk.yellow);
           return;
         }
@@ -595,28 +594,28 @@ export function registerConfigCommand(program: Command): void {
           const deliveryChoices: { value: Delivery; name: string; description: string }[] = [
             {
               value: 'both' as Delivery,
-              name: 'Both (skills + commands)',
-              description: 'Install workflows as both skills and slash commands',
+              name: '两者（技能 + 命令）',
+              description: '将工作流同时安装为技能和斜杠命令',
             },
             {
               value: 'skills' as Delivery,
-              name: 'Skills only',
-              description: 'Install workflows only as skills',
+              name: '仅技能',
+              description: '仅将工作流安装为技能',
             },
             {
               value: 'commands' as Delivery,
-              name: 'Commands only',
-              description: 'Install workflows only as slash commands',
+              name: '仅命令',
+              description: '仅将工作流安装为斜杠命令',
             },
           ];
           for (const choice of deliveryChoices) {
             if (choice.value === currentState.delivery) {
-              choice.name += ' [current]';
+              choice.name += ' [当前]';
             }
           }
 
           nextState.delivery = await select<Delivery>({
-            message: 'Delivery mode (how workflows are installed):',
+            message: 'Delivery 模式（工作流的安装方式）：',
             choices: deliveryChoices,
             default: currentState.delivery,
           });
@@ -626,7 +625,7 @@ export function registerConfigCommand(program: Command): void {
           const formatWorkflowChoice = (workflow: string) => {
             const metadata = WORKFLOW_PROMPT_META[workflow] ?? {
               name: workflow,
-              description: `Workflow: ${workflow}`,
+              description: `工作流：${workflow}`,
             };
             return {
               value: workflow,
@@ -638,8 +637,8 @@ export function registerConfigCommand(program: Command): void {
           };
 
           const selectedWorkflows = await checkbox<string>({
-            message: 'Select workflows to make available:',
-            instructions: 'Space to toggle, Enter to confirm',
+            message: '选择要启用的工作流：',
+            instructions: '空格切换，回车确认',
             pageSize: ALL_WORKFLOWS.length,
             theme: {
               icon: {
@@ -655,12 +654,12 @@ export function registerConfigCommand(program: Command): void {
 
         const diff = diffProfileState(currentState, nextState);
         if (!diff.hasChanges) {
-          console.log('No config changes.');
+          console.log('配置无更改。');
           await maybeWarnConfigDrift(nextState, chalk.yellow);
           return;
         }
 
-        console.log(chalk.bold('\nConfig changes:'));
+        console.log(chalk.bold('\n配置更改：'));
         for (const line of diff.lines) {
           console.log(`  ${line}`);
         }
@@ -674,7 +673,7 @@ export function registerConfigCommand(program: Command): void {
         const workspaceContext = await resolveWorkspaceConfigProfileContext();
         if (workspaceContext) {
           const applyNow = await confirm({
-            message: 'Apply changes to this workspace now?',
+            message: '是否立即将更改应用到此工作区？',
             default: true,
           });
 
@@ -684,9 +683,9 @@ export function registerConfigCommand(program: Command): void {
                 stdio: 'inherit',
                 cwd: workspaceContext.commandCwd,
               });
-              console.log('Run `openspec workspace update` in your other workspaces to apply.');
+              console.log('在其他工作区中运行 `openspec workspace update` 进行应用。');
             } catch {
-              console.error('`openspec workspace update` failed. Please run it manually to apply the profile changes.');
+              console.error('`openspec workspace update` 失败。请手动运行以应用配置方案更改。');
               process.exitCode = 1;
             }
             return;
@@ -696,21 +695,21 @@ export function registerConfigCommand(program: Command): void {
           return;
         }
 
-        // Check if inside an OpenSpec project
+        // 检查是否在 OpenSpec 项目内
         const projectDir = process.cwd();
         const openspecDir = path.join(projectDir, OPENSPEC_DIR_NAME);
         if (fs.existsSync(openspecDir)) {
           const applyNow = await confirm({
-            message: 'Apply changes to this project now?',
+            message: '是否立即将更改应用到此项目？',
             default: true,
           });
 
           if (applyNow) {
             try {
               execSync('npx openspec update', { stdio: 'inherit', cwd: projectDir });
-              console.log('Run `openspec update` in your other projects to apply.');
+              console.log('在其他项目中运行 `openspec update` 进行应用。');
             } catch {
-              console.error('`openspec update` failed. Please run it manually to apply the profile changes.');
+              console.error('`openspec update` 失败。请手动运行以应用配置方案更改。');
               process.exitCode = 1;
             }
             return;
@@ -720,7 +719,7 @@ export function registerConfigCommand(program: Command): void {
         printConfigProfileApplyGuidance(null);
       } catch (error) {
         if (isPromptCancellationError(error)) {
-          console.log('Config profile cancelled.');
+          console.log('配置方案设置已取消。');
           process.exitCode = 130;
           return;
         }

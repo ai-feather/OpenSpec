@@ -94,22 +94,22 @@ export function assertNoRegisteredStoreConflict(
 
     if (entry.id === id) {
       throw new ContextStoreError(
-        `Context store '${id}' is already registered at ${getStoreRootForBackend(entry.backend)}.`,
+        `上下文存储 '${id}' 已在 ${getStoreRootForBackend(entry.backend)} 注册。`,
         'context_store_id_conflict',
         {
           target: 'context_store.id',
-          fix: 'Use the existing registration or choose a different context store id.',
+          fix: '请使用现有注册或选择不同的上下文存储 ID。',
         }
       );
     }
 
     if (entryPath === nextPath) {
       throw new ContextStoreError(
-        `Context store path is already registered as '${entry.id}'.`,
+        `上下文存储路径已注册为 '${entry.id}'。`,
         'context_store_path_conflict',
         {
           target: 'context_store.root',
-          fix: `Use the existing '${entry.id}' registration or choose a different path.`,
+          fix: `请使用现有的 '${entry.id}' 注册或选择不同的路径。`,
         }
       );
     }
@@ -144,9 +144,9 @@ function getRegisteredStoreOrThrow(
 ): ContextStoreRegistryEntry {
   const entry = registry?.stores[id];
   if (!entry) {
-    throw new ContextStoreError(`Unknown context store '${id}'`, 'context_store_not_found', {
+    throw new ContextStoreError(`未知的上下文存储 '${id}'`, 'context_store_not_found', {
       target: 'context_store.id',
-      fix: 'Run openspec context-store list to see registered stores.',
+      fix: '请运行 openspec context-store list 查看已注册的存储。',
     });
   }
 
@@ -177,11 +177,11 @@ function assertExpectedRegisteredBackend(
   if (!expected || contextStoreBackendsMatch(actual, expected)) return;
 
   throw new ContextStoreError(
-    `Context store '${id}' changed before cleanup completed.`,
+    `上下文存储 '${id}' 在清理完成前发生了变更。`,
     'context_store_registry_changed',
     {
       target: 'context_store.registry',
-      fix: 'Retry the cleanup command after reviewing the current context-store registration.',
+      fix: '请在检查当前上下文存储注册后重试清理命令。',
     }
   );
 }
@@ -217,11 +217,11 @@ async function ensureStoreMetadata(
   if (!metadata) {
     if (!options.writeIfMissing) {
       throw new ContextStoreError(
-        `Registered context store '${id}' is missing metadata at ${getContextStoreMetadataPath(storeRoot)}`,
+        `已注册的上下文存储 '${id}' 在 ${getContextStoreMetadataPath(storeRoot)} 处缺失元数据`,
         'context_store_metadata_missing',
         {
           target: 'context_store.metadata',
-          fix: `Create ${getContextStoreMetadataPath(storeRoot)} or rerun context-store register.`,
+          fix: `请创建 ${getContextStoreMetadataPath(storeRoot)} 或重新运行 context-store register。`,
         }
       );
     }
@@ -235,11 +235,11 @@ async function ensureStoreMetadata(
 
   if (metadata.id !== id) {
     throw new ContextStoreError(
-      `Context store metadata id '${metadata.id}' does not match registered id '${id}'`,
+      `上下文存储元数据 ID '${metadata.id}' 与已注册的 ID '${id}' 不匹配`,
       'context_store_metadata_id_mismatch',
       {
         target: 'context_store.metadata',
-        fix: 'Repair the local registry or store metadata so the ids match.',
+        fix: '请修复本地注册表或存储元数据，使 ID 匹配。',
       }
     );
   }
@@ -360,9 +360,9 @@ export async function unregisterContextStoreRegistration(
   );
 
   if (!removed) {
-    throw new ContextStoreError(`Unknown context store '${id}'`, 'context_store_not_found', {
+    throw new ContextStoreError(`未知的上下文存储 '${id}'`, 'context_store_not_found', {
       target: 'context_store.id',
-      fix: 'Run openspec context-store list to see registered stores.',
+      fix: '请运行 openspec context-store list 查看已注册的存储。',
     });
   }
 
@@ -381,9 +381,9 @@ export async function resolveRegisteredContextStore(
   });
 
   if (!registry) {
-    throw new ContextStoreError('No context store registry found', 'no_context_store_registry', {
+    throw new ContextStoreError('未找到上下文存储注册表', 'no_context_store_registry', {
       target: 'context_store.id',
-      fix: 'Register a context store before using --store, or pass --store-path <path>.',
+      fix: '请在使用 --store 之前注册上下文存储，或传递 --store-path <path>。',
     });
   }
 

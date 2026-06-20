@@ -1,16 +1,16 @@
 /**
- * Amazon Q Developer Command Adapter
+ * Amazon Q Developer 命令适配器
  *
- * Formats commands for Amazon Q Developer following its frontmatter specification.
+ * 按照 Amazon Q Developer 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Amazon Q adapter for command generation.
- * File path: .amazonq/prompts/opsx-<id>.md
- * Frontmatter: description
+ * Amazon Q 命令生成适配器。
+ * 文件路径：.amazonq/prompts/opsx-<id>.md
+ * 前置元数据：description
  */
 export const amazonQAdapter: ToolCommandAdapter = {
   toolId: 'amazon-q',

@@ -1,31 +1,31 @@
 import { SupportedShell } from '../../utils/shell-detection.js';
 
 /**
- * Definition of a command-line flag/option
+ * 命令行标志/选项的定义
  */
 export interface FlagDefinition {
   /**
-   * Flag name without dashes (e.g., "json", "strict", "no-interactive")
+   * 不带破折号的标志名称（例如 "json"、"strict"、"no-interactive"）
    */
   name: string;
 
   /**
-   * Short flag name without dash (e.g., "y" for "-y")
+   * 不带破折号的短标志名称（例如 "-y" 的 "y"）
    */
   short?: string;
 
   /**
-   * Human-readable description of what the flag does
+   * 标志作用的可读描述
    */
   description: string;
 
   /**
-   * Whether the flag takes an argument value
+   * 标志是否接受参数值
    */
   takesValue?: boolean;
 
   /**
-   * Possible values for the flag (for completion suggestions)
+   * 标志的可能值（用于补全建议）
    */
   values?: string[];
 }
@@ -39,86 +39,86 @@ export type PositionalType =
   | 'schema-name';
 
 /**
- * Definition of a positional argument.
+ * 位置参数的定义。
  */
 export interface PositionalDefinition {
   /**
-   * Positional name used in generated shell metadata.
+   * 在生成的 shell 元数据中使用的位置参数名称。
    */
   name: string;
 
   /**
-   * Type of positional argument for dynamic completion.
+   * 用于动态补全的位置参数类型。
    */
   type?: PositionalType;
 
   /**
-   * Whether this positional is optional in the CLI syntax.
+   * 此位置参数在 CLI 语法中是否可选。
    */
   optional?: boolean;
 }
 
 /**
- * Definition of a CLI command
+ * CLI 命令的定义
  */
 export interface CommandDefinition {
   /**
-   * Command name (e.g., "init", "validate", "show")
+   * 命令名称（例如 "init"、"validate"、"show"）
    */
   name: string;
 
   /**
-   * Human-readable description of the command
+   * 命令的可读描述
    */
   description: string;
 
   /**
-   * Flags/options supported by this command
+   * 此命令支持的标志/选项
    */
   flags: FlagDefinition[];
 
   /**
-   * Subcommands (e.g., "change show", "spec validate")
+   * 子命令（例如 "change show"、"spec validate"）
    */
   subcommands?: CommandDefinition[];
 
   /**
-   * Whether this command accepts a positional argument (e.g., item name, path)
+   * 此命令是否接受位置参数（例如项目名称、路径）
    */
   acceptsPositional?: boolean;
 
   /**
-   * Type of positional argument for dynamic completion
-   * - 'change-id': Complete with active change IDs
-   * - 'spec-id': Complete with spec IDs
-   * - 'change-or-spec-id': Complete with both changes and specs
-   * - 'path': Complete with file paths
-   * - 'shell': Complete with supported shell names
-   * - 'schema-name': Complete with available schema names
-   * - undefined: No specific completion
+   * 用于动态补全的位置参数类型
+   * - 'change-id': 使用活动变更 ID 补全
+   * - 'spec-id': 使用规格 ID 补全
+   * - 'change-or-spec-id': 使用变更和规格两者补全
+   * - 'path': 使用文件路径补全
+   * - 'shell': 使用受支持的 shell 名称补全
+   * - 'schema-name': 使用可用模式名称补全
+   * - undefined: 无特定补全
    */
   positionalType?: PositionalType;
 
   /**
-   * Ordered positional arguments when a command accepts more than one.
+   * 当命令接受多个位置参数时的有序位置参数。
    */
   positionals?: PositionalDefinition[];
 }
 
 /**
- * Interface for shell-specific completion script generators
+ * Shell 特定的自动补全脚本生成器接口
  */
 export interface CompletionGenerator {
   /**
-   * The shell type this generator targets
+   * 此生成器针对的 shell 类型
    */
   readonly shell: SupportedShell;
 
   /**
-   * Generate the completion script content
+   * 生成自动补全脚本内容
    *
-   * @param commands - Command definitions to generate completions for
-   * @returns The shell-specific completion script as a string
+   * @param commands - 要为其生成补全的命令定义
+   * @returns Shell 特定的自动补全脚本字符串
    */
   generate(commands: CommandDefinition[]): string;
 }

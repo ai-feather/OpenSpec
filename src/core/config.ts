@@ -14,8 +14,8 @@ export interface AIToolOption {
   value: string;
   available: boolean;
   successLabel?: string;
-  skillsDir?: string; // e.g., '.claude' - /skills suffix per Agent Skills spec
-  detectionPaths?: string[]; // Override skillsDir for auto-detection; any path existing triggers detection
+  skillsDir?: string; // 例如 '.claude' - 根据 Agent Skills 规范的 /skills 后缀
+  detectionPaths?: string[]; // 覆盖 skillsDir 进行自动检测；任一路径存在即触发检测
 }
 
 export const AI_TOOLS: AIToolOption[] = [

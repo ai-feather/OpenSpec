@@ -114,8 +114,8 @@ function makeDiagnostic(
   };
 }
 
-const INITIATIVE_ALREADY_EXISTS_PREFIX = "Initiative '";
-const INITIATIVE_ALREADY_EXISTS_MARKER = "' already exists";
+const INITIATIVE_ALREADY_EXISTS_PREFIX = "计划 '";
+const INITIATIVE_ALREADY_EXISTS_MARKER = "' 已存在";
 
 export function initiativeDiagnosticFromError(error: unknown): InitiativeDiagnostic {
   if (error instanceof InitiativeResolutionError) {
@@ -137,21 +137,21 @@ export function initiativeDiagnosticFromError(error: unknown): InitiativeDiagnos
   ) {
     return makeDiagnostic('error', 'initiative_already_exists', message, {
       target: 'initiative.id',
-      fix: 'Choose a new initiative id or list existing initiatives first.',
+      fix: '请更换一个新的计划 id，或先列出现有计划。',
     });
   }
 
-  if (message.startsWith('Initiative id ')) {
+  if (message.startsWith('计划 id ')) {
     return makeDiagnostic('error', 'invalid_initiative_id', message, {
       target: 'initiative.id',
-      fix: 'Use kebab-case with lowercase letters, numbers, and single hyphen separators.',
+      fix: '请使用 kebab-case 格式，包含小写字母、数字以及单连字符作为分隔符。',
     });
   }
 
-  if (message.startsWith('Invalid initiative')) {
+  if (message.startsWith('无效的计划')) {
     return makeDiagnostic('error', 'invalid_initiative', message, {
       target: 'initiative',
-      fix: 'Fix the initiative folder state and retry.',
+      fix: '请修复计划文件夹状态后重试。',
     });
   }
 
@@ -163,7 +163,7 @@ function requireInitiativeId(
   commandName: 'create' | 'show'
 ): string {
   if (id === undefined || id.trim().length === 0) {
-    throw new InitiativeResolutionError('Pass an initiative id.', 'initiative_id_required', {
+    throw new InitiativeResolutionError('请传入计划 id。', 'initiative_id_required', {
       target: 'initiative.id',
       fix: `openspec initiative ${commandName} <id>`,
     });
@@ -185,22 +185,22 @@ export function parseInitiativeReference(
 
   if (parts.length !== 2 || parts[0].length === 0 || parts[1].length === 0) {
     throw new InitiativeResolutionError(
-      `Invalid initiative reference '${initiativeId}'.`,
+      `无效的计划引用 '${initiativeId}'。`,
       'invalid_initiative_reference',
       {
         target: 'initiative.id',
-        fix: 'Use <initiative-id>, <store>/<initiative-id>, or <initiative-id> --store <store>.',
+        fix: '请使用 <计划-id>、<存储>/<计划-id>，或 <计划-id> --store <存储>。',
       }
     );
   }
 
   if (options.store !== undefined || options.storePath !== undefined) {
     throw new InitiativeResolutionError(
-      'Pass either --initiative <store>/<id> or a context store selector, not both.',
+      '请同时使用 --initiative <存储>/<id> 与上下文存储选择器之一，而非两者都用。',
       'context_store_selector_conflict',
       {
         target: 'context_store',
-        fix: 'Use --initiative <store>/<id> or --initiative <id> --store <store>.',
+        fix: '请使用 --initiative <存储>/<id> 或 --initiative <id> --store <存储>。',
       }
     );
   }
@@ -224,16 +224,16 @@ function contextStoreErrorAsInitiativeError(error: unknown): InitiativeResolutio
 
   const message = asErrorMessage(error);
 
-  if (message.startsWith('Context store id ')) {
+  if (message.startsWith('上下文存储 id ')) {
     return new InitiativeResolutionError(message, 'invalid_context_store_id', {
       target: 'context_store.id',
-      fix: 'Use kebab-case with lowercase letters, numbers, and single hyphen separators.',
+      fix: '请使用 kebab-case 格式，包含小写字母、数字以及单连字符作为分隔符。',
     });
   }
 
   return new InitiativeResolutionError(message, 'invalid_context_store', {
     target: 'context_store',
-    fix: 'Fix the context store registry or pass --store-path <path>.',
+    fix: '请修复上下文存储注册，或传入 --store-path <路径>。',
   });
 }
 
@@ -329,7 +329,7 @@ export async function resolveSelectedInitiativeViewReference(
 
   if (!state) {
     throw new InitiativeResolutionError(
-      `Initiative '${initiativeId}' was not found in context store '${selected.id}'.`,
+      `在上下文存储 '${selected.id}' 中未找到计划 '${initiativeId}'。`,
       'initiative_not_found',
       {
         target: 'initiative.id',
@@ -533,18 +533,18 @@ export async function listInitiativeViewReferences(
 
   if (contextStores.length === 0 && invalidCollections.length > 0) {
     throw new InitiativeResolutionError(
-      'No initiatives could be read because registered context stores contain invalid initiatives.',
+      '由于已注册的上下文存储中包含无效计划，无法读取任何计划。',
       'initiative_collections_invalid',
       {
         target: 'initiative',
-        fix: 'Fix the invalid initiative folder state and retry.',
+        fix: '请修复无效计划文件夹的状态后重试。',
       }
     );
   }
 
   if (contextStoreResults.length === 0) {
     throw new InitiativeResolutionError(
-      'No initiatives could be read from registered context stores.',
+      '无法从已注册的上下文存储中读取任何计划。',
       'context_stores_unreadable',
       {
         target: 'context_store',
@@ -559,7 +559,7 @@ export async function listInitiativeViewReferences(
     status.push(makeDiagnostic(
       'warning',
       'context_stores_partially_unreadable',
-      'Some registered context stores could not be read.',
+      '部分已注册的上下文存储无法读取。',
       {
         target: 'context_store',
         fix: 'openspec context-store doctor',
@@ -571,10 +571,10 @@ export async function listInitiativeViewReferences(
     status.push(makeDiagnostic(
       'warning',
       'initiative_collections_partially_invalid',
-      'Some registered context stores contain invalid initiatives.',
+      '部分已注册的上下文存储中包含无效计划。',
       {
         target: 'initiative',
-        fix: 'Fix the invalid initiative folder state and retry.',
+        fix: '请修复无效计划文件夹的状态后重试。',
       }
     ));
   }
@@ -618,7 +618,7 @@ export async function resolveInitiativeViewReference(
 
   if (unreadable.length > 0) {
     throw new InitiativeResolutionError(
-      `Initiative lookup for '${parsed.initiativeId}' is incomplete because some context stores could not be read.`,
+      `由于部分上下文存储无法读取，对 '${parsed.initiativeId}' 的计划查找不完整。`,
       'initiative_lookup_incomplete',
       {
         target: 'context_store',
@@ -632,7 +632,7 @@ export async function resolveInitiativeViewReference(
 
   if (matches.length === 0) {
     throw new InitiativeResolutionError(
-      `Initiative '${parsed.initiativeId}' was not found in registered context stores.`,
+      `在已注册的上下文存储中未找到计划 '${parsed.initiativeId}'。`,
       'initiative_not_found',
       {
         target: 'initiative.id',
@@ -643,11 +643,11 @@ export async function resolveInitiativeViewReference(
 
   if (matches.length > 1) {
     throw new InitiativeResolutionError(
-      `Initiative '${parsed.initiativeId}' exists in multiple context stores.`,
+      `计划 '${parsed.initiativeId}' 存在于多个上下文存储中。`,
       'initiative_ambiguous',
       {
         target: 'initiative.id',
-        fix: `openspec initiative show ${parsed.initiativeId} --store <store>`,
+        fix: `openspec initiative show ${parsed.initiativeId} --store <存储>`,
         details: { matches: matches.map((match) => match.diagnostic) },
       }
     );

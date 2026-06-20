@@ -13,7 +13,7 @@ export async function getActiveChangeIds(root: string = process.cwd()): Promise<
         await fs.access(proposalPath);
         result.push(entry.name);
       } catch {
-        // skip directories without proposal.md
+        // 跳过没有 proposal.md 的目录
       }
     }
     return result.sort();
@@ -34,11 +34,11 @@ export async function getSpecIds(root: string = process.cwd()): Promise<string[]
         await fs.access(specFile);
         result.push(entry.name);
       } catch {
-        // ignore
+        // 忽略
       }
     }
   } catch {
-    // ignore
+    // 忽略
   }
   return result.sort();
 }
@@ -55,7 +55,7 @@ export async function getArchivedChangeIds(root: string = process.cwd()): Promis
         await fs.access(proposalPath);
         result.push(entry.name);
       } catch {
-        // skip directories without proposal.md
+        // 跳过没有 proposal.md 的目录
       }
     }
     return result.sort();
@@ -63,4 +63,3 @@ export async function getArchivedChangeIds(root: string = process.cwd()): Promis
     return [];
   }
 }
-

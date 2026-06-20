@@ -1,9 +1,9 @@
 /**
- * Template exports for OpenSpec.
+ * OpenSpec 模板导出。
  *
- * The old config file templates (AGENTS.md, project.md, claude-template, etc.)
- * have been removed. The skill-based workflow uses skill-templates.ts directly.
+ * 旧的配置文件模板（AGENTS.md、project.md、claude-template 等）
+ * 已被移除。基于技能的工作流直接使用 skill-templates.ts。
  */
 
-// Re-export all skill templates and related types through the compatibility facade.
+// 通过兼容门面重新导出所有技能模板及相关类型。
 export * from './skill-templates.js';

@@ -1,16 +1,16 @@
 /**
- * CoStrict Command Adapter
+ * CoStrict 命令适配器
  *
- * Formats commands for CoStrict following its frontmatter specification.
+ * 按照 CoStrict 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * CoStrict adapter for command generation.
- * File path: .cospec/openspec/commands/opsx-<id>.md
- * Frontmatter: description, argument-hint
+ * CoStrict 命令生成适配器。
+ * 文件路径：.cospec/openspec/commands/opsx-<id>.md
+ * 前置元数据：description, argument-hint
  */
 export const costrictAdapter: ToolCommandAdapter = {
   toolId: 'costrict',

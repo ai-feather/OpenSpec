@@ -94,9 +94,9 @@ export function getWorkspaceCodeWorkspacePath(workspaceRoot: string, workspaceNa
 }
 
 /**
- * @deprecated Managed workspaces no longer create portable ignore rules.
- * This compatibility shim remains for callers that still ask which ignore
- * patterns OpenSpec owns for workspace-local generated files.
+ * @deprecated 托管工作区不再创建可移植忽略规则。
+ * 此兼容垫片保留给仍需要查询 OpenSpec 为工作区本地生成文件
+ * 拥有哪些忽略模式的调用方使用。
  */
 export function getWorkspacePortableIgnorePatterns(_workspaceName?: string): string[] {
   return [];
@@ -104,26 +104,26 @@ export function getWorkspacePortableIgnorePatterns(_workspaceName?: string): str
 
 function validateFolderStyleName(name: string, label: string): string {
   if (name.length === 0) {
-    throw new Error(`${label} must not be empty`);
+    throw new Error(`${label} 不能为空`);
   }
 
   if (name === '.' || name === '..') {
-    throw new Error(`${label} must not be '${name}'`);
+    throw new Error(`${label} 不能为 '${name}'`);
   }
 
   if (/[\\/]/u.test(name)) {
-    throw new Error(`${label} must not contain path separators`);
+    throw new Error(`${label} 不能包含路径分隔符`);
   }
 
   return name;
 }
 
 export function validateWorkspaceName(name: string): string {
-  validateFolderStyleName(name, 'Workspace name');
+  validateFolderStyleName(name, '工作区名称');
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(name)) {
     throw new Error(
-      'Workspace name must be kebab-case with lowercase letters, numbers, and single hyphen separators'
+      '工作区名称必须为 kebab-case 格式，仅包含小写字母、数字和单连字符分隔符'
     );
   }
 
@@ -131,7 +131,7 @@ export function validateWorkspaceName(name: string): string {
 }
 
 export function validateWorkspaceLinkName(name: string): string {
-  return validateFolderStyleName(name, 'Workspace link name');
+  return validateFolderStyleName(name, '工作区链接名称');
 }
 
 export function isValidWorkspaceName(name: string): boolean {
@@ -232,7 +232,7 @@ function parseYamlObject(content: string, label: string): unknown {
     return parseYaml(content);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Invalid ${label}: ${message}`);
+    throw new Error(`无效的 ${label}：${message}`);
   }
 }
 
@@ -246,7 +246,7 @@ function assertValidMapKeys(
       validator(key);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid ${label} '${key}': ${message}`);
+      throw new Error(`无效的 ${label} '${key}'：${message}`);
     }
   }
 }
@@ -294,7 +294,7 @@ export function parseWorkspacePreferredOpenerValue(value: string): WorkspacePref
   }
 
   throw new Error(
-    `Unsupported workspace opener '${value}'. Supported values: ${formatSupportedOpenerValues()}`
+    `不支持的工作区打开方式 '${value}'。支持的值：${formatSupportedOpenerValues()}`
   );
 }
 
@@ -316,7 +316,7 @@ export function validateWorkspacePreferredOpener(
   }
 
   throw new Error(
-    `Unsupported workspace opener '${opener.kind}:${opener.id}'. Supported values: ${formatSupportedOpenerValues()}`
+    `不支持的工作区打开方式 '${opener.kind}:${opener.id}'。支持的值：${formatSupportedOpenerValues()}`
   );
 }
 
@@ -340,7 +340,7 @@ export function createWorkspaceInitiativeContext(
   initiativeId: string
 ): WorkspaceContextState {
   if (initiativeId.length === 0) {
-    throw new Error('Workspace initiative id must not be empty.');
+    throw new Error('工作区计划 ID 不能为空。');
   }
 
   return {
@@ -367,18 +367,18 @@ export function getWorkspaceContextInitiativeId(context: WorkspaceContextState):
 }
 
 export function parseWorkspaceViewState(content: string): WorkspaceViewState {
-  const raw = parseYamlObject(content, 'workspace state');
+  const raw = parseYamlObject(content, '工作区状态');
   const result = ViewStateSchema.safeParse(raw);
 
   if (!result.success) {
-    throw new Error(`Invalid workspace state: ${formatZodIssues(result.error)}`);
+    throw new Error(`无效的工作区状态：${formatZodIssues(result.error)}`);
   }
 
   validateWorkspaceName(result.data.name);
   assertValidMapKeys(
     Object.keys(result.data.links),
     validateWorkspaceLinkName,
-    'workspace link name'
+    '工作区链接名称'
   );
 
   const preferredOpener = result.data.preferred_opener
@@ -400,11 +400,11 @@ export function parseWorkspaceViewState(content: string): WorkspaceViewState {
 
 export function serializeWorkspaceViewState(state: WorkspaceViewState): string {
   validateWorkspaceName(state.name);
-  assertValidMapKeys(Object.keys(state.links), validateWorkspaceLinkName, 'workspace link name');
+  assertValidMapKeys(Object.keys(state.links), validateWorkspaceLinkName, '工作区链接名称');
 
   for (const [linkName, localPath] of Object.entries(state.links)) {
     if (localPath !== null && typeof localPath !== 'string') {
-      throw new Error(`Invalid workspace link '${linkName}': path must be a string or null`);
+      throw new Error(`无效的工作区链接 '${linkName}'：路径必须为字符串或 null`);
     }
   }
 

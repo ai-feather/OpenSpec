@@ -1,7 +1,7 @@
 /**
- * Set Change Command
+ * Set Change 命令
  *
- * Mutates checked-in repo-local change metadata.
+ * 修改已提交的仓库本地变更元数据。
  */
 
 import path from 'node:path';
@@ -70,10 +70,10 @@ function printSetChangeHuman(payload: SetChangeOutput): void {
     return;
   }
 
-  const verb = payload.updated ? 'Linked' : 'Change already linked';
-  console.log(`${verb}: ${payload.change.id}`);
-  console.log(`Initiative: ${formatInitiativeLink(payload.initiative)}`);
-  console.log(`Metadata: ${payload.change.metadataPath}`);
+  const verb = payload.updated ? '已链接' : '变更已处于链接状态';
+  console.log(`${verb}：${payload.change.id}`);
+  console.log(`计划：${formatInitiativeLink(payload.initiative)}`);
+  console.log(`元数据：${payload.change.metadataPath}`);
 }
 
 export async function setChangeCommand(
@@ -82,7 +82,7 @@ export async function setChangeCommand(
 ): Promise<void> {
   try {
     if (!name) {
-      throw new Error('Missing required argument <name>');
+      throw new Error('缺少必需的位置参数 <name>');
     }
 
     assertInitiativeReference(options.initiative);
@@ -117,7 +117,7 @@ export async function setChangeCommand(
 
     if (metadata.initiative) {
       throw new Error(
-        `Change '${changeName}' is already linked to initiative ${formatInitiativeLink(metadata.initiative)}.`
+        `变更 '${changeName}' 已链接到计划 ${formatInitiativeLink(metadata.initiative)}。`
       );
     }
 

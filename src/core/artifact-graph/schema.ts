@@ -10,7 +10,7 @@ export class SchemaValidationError extends Error {
 }
 
 /**
- * Loads and validates an artifact schema from a YAML file.
+ * 从 YAML 文件加载并校验制品模式。
  */
 export function loadSchema(filePath: string): SchemaYaml {
   const content = fs.readFileSync(filePath, 'utf-8');
@@ -18,47 +18,47 @@ export function loadSchema(filePath: string): SchemaYaml {
 }
 
 /**
- * Parses and validates an artifact schema from YAML content.
+ * 从 YAML 内容解析并校验制品模式。
  */
 export function parseSchema(yamlContent: string): SchemaYaml {
   const parsed = parseYaml(yamlContent);
 
-  // Validate with Zod
+  // 使用 Zod 校验
   const result = SchemaYamlSchema.safeParse(parsed);
   if (!result.success) {
     const errors = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
-    throw new SchemaValidationError(`Invalid schema: ${errors}`);
+    throw new SchemaValidationError(`无效的模式: ${errors}`);
   }
 
   const schema = result.data;
 
-  // Check for duplicate artifact IDs
+  // 检查重复的制品 ID
   validateNoDuplicateIds(schema.artifacts);
 
-  // Check that all requires references are valid
+  // 检查所有 requires 引用是否有效
   validateRequiresReferences(schema.artifacts);
 
-  // Check for cycles
+  // 检查循环依赖
   validateNoCycles(schema.artifacts);
 
   return schema;
 }
 
 /**
- * Validates that there are no duplicate artifact IDs.
+ * 校验没有重复的制品 ID。
  */
 function validateNoDuplicateIds(artifacts: Artifact[]): void {
   const seen = new Set<string>();
   for (const artifact of artifacts) {
     if (seen.has(artifact.id)) {
-      throw new SchemaValidationError(`Duplicate artifact ID: ${artifact.id}`);
+      throw new SchemaValidationError(`重复的制品 ID: ${artifact.id}`);
     }
     seen.add(artifact.id);
   }
 }
 
 /**
- * Validates that all `requires` references point to valid artifact IDs.
+ * 校验所有 `requires` 引用指向有效的制品 ID。
  */
 function validateRequiresReferences(artifacts: Artifact[]): void {
   const validIds = new Set(artifacts.map(a => a.id));
@@ -67,7 +67,7 @@ function validateRequiresReferences(artifacts: Artifact[]): void {
     for (const req of artifact.requires) {
       if (!validIds.has(req)) {
         throw new SchemaValidationError(
-          `Invalid dependency reference in artifact '${artifact.id}': '${req}' does not exist`
+          `制品 '${artifact.id}' 中的无效依赖引用: '${req}' 不存在`
         );
       }
     }
@@ -75,8 +75,8 @@ function validateRequiresReferences(artifacts: Artifact[]): void {
 }
 
 /**
- * Validates that there are no cyclic dependencies.
- * Uses DFS to detect cycles and reports the full cycle path.
+ * 校验没有循环依赖。
+ * 使用 DFS 检测循环并报告完整的循环路径。
  */
 function validateNoCycles(artifacts: Artifact[]): void {
   const artifactMap = new Map(artifacts.map(a => [a.id, a]));
@@ -97,7 +97,7 @@ function validateNoCycles(artifacts: Artifact[]): void {
         const cycle = dfs(dep);
         if (cycle) return cycle;
       } else if (inStack.has(dep)) {
-        // Found a cycle - reconstruct the path
+        // 发现循环 - 重构路径
         const cyclePath = [dep];
         let current = id;
         while (current !== dep) {
@@ -117,7 +117,7 @@ function validateNoCycles(artifacts: Artifact[]): void {
     if (!visited.has(artifact.id)) {
       const cycle = dfs(artifact.id);
       if (cycle) {
-        throw new SchemaValidationError(`Cyclic dependency detected: ${cycle}`);
+        throw new SchemaValidationError(`检测到循环依赖: ${cycle}`);
       }
     }
   }

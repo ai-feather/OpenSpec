@@ -1,14 +1,14 @@
 export interface RequirementBlock {
-  headerLine: string; // e.g., '### Requirement: Something'
-  name: string; // e.g., 'Something'
-  raw: string; // full block including headerLine and following content
+  headerLine: string; // 例如 '### Requirement: Something'
+  name: string; // 例如 'Something'
+  raw: string; // 完整块，包括 headerLine 及后续内容
 }
 
 export interface RequirementsSectionParts {
   before: string;
-  headerLine: string; // the '## Requirements' line
-  preamble: string; // content between headerLine and first requirement block
-  bodyBlocks: RequirementBlock[]; // parsed requirement blocks in order
+  headerLine: string; // '## Requirements' 行
+  preamble: string; // headerLine 与首个需求块之间的内容
+  bodyBlocks: RequirementBlock[]; // 按顺序解析出的需求块
   after: string;
 }
 
@@ -19,7 +19,7 @@ export function normalizeRequirementName(name: string): string {
 const REQUIREMENT_HEADER_REGEX = /^###\s*Requirement:\s*(.+)\s*$/i;
 
 /**
- * Extracts the Requirements section from a spec file and parses requirement blocks.
+ * 从规格文件中提取 Requirements 章节并解析其中的需求块。
  */
 export function extractRequirementsSection(content: string): RequirementsSectionParts {
   const normalized = normalizeLineEndings(content);
@@ -27,7 +27,7 @@ export function extractRequirementsSection(content: string): RequirementsSection
   const reqHeaderIndex = lines.findIndex(l => /^##\s+Requirements\s*$/i.test(l));
 
   if (reqHeaderIndex === -1) {
-    // No requirements section; create an empty one at the end
+    // 不存在需求章节；在末尾创建一个空章节
     const before = content.trimEnd();
     const headerLine = '## Requirements';
     return {
@@ -39,7 +39,7 @@ export function extractRequirementsSection(content: string): RequirementsSection
     };
   }
 
-  // Find end of this section: next line that starts with '## ' at same or higher level
+  // 查找本章节结尾：下一个同级或更高级的 '## ' 开头行
   let endIndex = lines.length;
   for (let i = reqHeaderIndex + 1; i < lines.length; i++) {
     if (/^##\s+/.test(lines[i])) {
@@ -52,12 +52,12 @@ export function extractRequirementsSection(content: string): RequirementsSection
   const headerLine = lines[reqHeaderIndex];
   const sectionBodyLines = lines.slice(reqHeaderIndex + 1, endIndex);
 
-  // Parse requirement blocks within section body
+  // 解析章节体内的需求块
   const blocks: RequirementBlock[] = [];
   let cursor = 0;
   let preambleLines: string[] = [];
 
-  // Collect preamble lines until first requirement header
+  // 收集首个需求标题之前的导言行
   while (cursor < sectionBodyLines.length && !REQUIREMENT_HEADER_REGEX.test(sectionBodyLines[cursor])) {
     preambleLines.push(sectionBodyLines[cursor]);
     cursor++;
@@ -68,13 +68,13 @@ export function extractRequirementsSection(content: string): RequirementsSection
     const headerLineCandidate = sectionBodyLines[cursor];
     const headerMatch = headerLineCandidate.match(REQUIREMENT_HEADER_REGEX);
     if (!headerMatch) {
-      // Not a requirement header; skip line defensively
+      // 不是需求标题；防御性地跳过该行
       cursor++;
       continue;
     }
     const name = normalizeRequirementName(headerMatch[1]);
     cursor++;
-    // Gather lines until next requirement header or end of section
+    // 收集直到下一个需求标题或章节结尾的行
     const bodyLines: string[] = [headerLineCandidate];
     while (cursor < sectionBodyLines.length && !REQUIREMENT_HEADER_REGEX.test(sectionBodyLines[cursor]) && !/^##\s+/.test(sectionBodyLines[cursor])) {
       bodyLines.push(sectionBodyLines[cursor]);
@@ -99,7 +99,7 @@ export function extractRequirementsSection(content: string): RequirementsSection
 export interface DeltaPlan {
   added: RequirementBlock[];
   modified: RequirementBlock[];
-  removed: string[]; // requirement names
+  removed: string[]; // 需求名称
   renamed: Array<{ from: string; to: string }>;
   sectionPresence: {
     added: boolean;
@@ -114,7 +114,7 @@ function normalizeLineEndings(content: string): string {
 }
 
 /**
- * Parse a delta-formatted spec change file content into a DeltaPlan with raw blocks.
+ * 将增量格式的规格变更文件内容解析为包含原始块的 DeltaPlan。
  */
 export function parseDeltaSpec(content: string): DeltaPlan {
   const normalized = normalizeLineEndings(content);
@@ -148,7 +148,7 @@ function splitTopLevelSections(content: string): Record<string, string> {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^(##)\s+(.+)$/);
     if (m) {
-      const level = m[1].length; // only care for '##'
+      const level = m[1].length; // 只关注 '##'
       indices.push({ title: m[2].trim(), index: i, level });
     }
   }
@@ -175,7 +175,7 @@ function parseRequirementBlocksFromSection(sectionBody: string): RequirementBloc
   const blocks: RequirementBlock[] = [];
   let i = 0;
   while (i < lines.length) {
-    // Seek next requirement header
+    // 寻找下一个需求标题
     while (i < lines.length && !REQUIREMENT_HEADER_REGEX.test(lines[i])) i++;
     if (i >= lines.length) break;
     const headerLine = lines[i];
@@ -203,7 +203,7 @@ function parseRemovedNames(sectionBody: string): string[] {
       names.push(normalizeRequirementName(m[1]));
       continue;
     }
-    // Also support bullet list of headers
+    // 同时支持标题的项目符号列表形式
     const bullet = line.match(/^\s*-\s*`?###\s*Requirement:\s*(.+?)`?\s*$/);
     if (bullet) {
       names.push(normalizeRequirementName(bullet[1]));

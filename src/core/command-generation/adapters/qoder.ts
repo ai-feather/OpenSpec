@@ -1,16 +1,16 @@
 /**
- * Qoder Command Adapter
+ * Qoder 命令适配器
  *
- * Formats commands for Qoder following its frontmatter specification.
+ * 按照 Qoder 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Qoder adapter for command generation.
- * File path: .qoder/commands/opsx/<id>.md
- * Frontmatter: name, description, category, tags
+ * Qoder 命令生成适配器。
+ * 文件路径：.qoder/commands/opsx/<id>.md
+ * 前置元数据：name, description, category, tags
  */
 export const qoderAdapter: ToolCommandAdapter = {
   toolId: 'qoder',

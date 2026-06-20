@@ -1,16 +1,16 @@
 /**
- * iFlow Command Adapter
+ * iFlow 命令适配器
  *
- * Formats commands for iFlow following its frontmatter specification.
+ * 按照 iFlow 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * iFlow adapter for command generation.
- * File path: .iflow/commands/opsx-<id>.md
- * Frontmatter: name, id, category, description
+ * iFlow 命令生成适配器。
+ * 文件路径：.iflow/commands/opsx-<id>.md
+ * 前置元数据：name, id, category, description
  */
 export const iflowAdapter: ToolCommandAdapter = {
   toolId: 'iflow',

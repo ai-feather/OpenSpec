@@ -121,7 +121,7 @@ function errorMessage(error: unknown): string {
 function assertInitiativesCollection(collection: MountedCollection): void {
   if (collection.collectionId !== INITIATIVE_COLLECTION_ID) {
     throw new Error(
-      `Expected mounted '${INITIATIVE_COLLECTION_ID}' collection, got '${collection.collectionId}'`
+      `期望已挂载 '${INITIATIVE_COLLECTION_ID}' 集合，实际得到 '${collection.collectionId}'`
     );
   }
 }
@@ -165,11 +165,11 @@ async function cleanupCreatedInitiative(
     await fileSystem.rm(initiativeRoot, { recursive: true, force: true });
   } catch (cleanupError) {
     throw new Error(
-      `Failed to create initiative '${initiativeId}' and cleanup failed: ${errorMessage(originalError)}; cleanup: ${errorMessage(cleanupError)}`
+      `创建计划 '${initiativeId}' 失败，且清理也失败：${errorMessage(originalError)}；清理：${errorMessage(cleanupError)}`
     );
   }
 
-  throw new Error(`Failed to create initiative '${initiativeId}': ${errorMessage(originalError)}`);
+  throw new Error(`创建计划 '${initiativeId}' 失败：${errorMessage(originalError)}`);
 }
 
 export async function createInitiative(input: CreateInitiativeInput): Promise<InitiativeState> {
@@ -185,10 +185,10 @@ export async function createInitiative(input: CreateInitiativeInput): Promise<In
     await fileSystem.mkdir(initiativeRoot, { recursive: false });
   } catch (error) {
     if (isPathExistsError(error)) {
-      throw new Error(`Initiative '${state.id}' already exists at ${initiativeRoot}`);
+      throw new Error(`计划 '${state.id}' 已存在于 ${initiativeRoot}`);
     }
 
-    throw new Error(`Failed to create initiative '${state.id}': ${errorMessage(error)}`);
+    throw new Error(`创建计划 '${state.id}' 失败：${errorMessage(error)}`);
   }
 
   try {
@@ -232,7 +232,7 @@ export async function readInitiative(input: ReadInitiativeInput): Promise<Initia
     }
 
     throw new Error(
-      `Invalid initiative '${initiativeId}': failed to read ${INITIATIVE_FILE_NAME}: ${errorMessage(error)}`
+      `无效的计划 '${initiativeId}'：读取 ${INITIATIVE_FILE_NAME} 失败：${errorMessage(error)}`
     );
   }
 
@@ -240,12 +240,12 @@ export async function readInitiative(input: ReadInitiativeInput): Promise<Initia
   try {
     state = parseInitiativeState(content);
   } catch (error) {
-    throw new Error(`Invalid initiative '${initiativeId}': ${errorMessage(error)}`);
+    throw new Error(`无效的计划 '${initiativeId}'：${errorMessage(error)}`);
   }
 
   if (state.id !== initiativeId) {
     throw new Error(
-      `Invalid initiative '${initiativeId}': ${INITIATIVE_FILE_NAME} id '${state.id}' must match folder name`
+      `无效的计划 '${initiativeId}'：${INITIATIVE_FILE_NAME} 中的 id '${state.id}' 必须与文件夹名称一致`
     );
   }
 
@@ -265,7 +265,7 @@ export async function listInitiatives(input: ListInitiativesInput): Promise<Init
       return [];
     }
 
-    throw new Error(`Failed to list initiatives: ${errorMessage(error)}`);
+    throw new Error(`列出计划失败：${errorMessage(error)}`);
   }
 
   const initiatives: InitiativeState[] = [];
@@ -290,7 +290,7 @@ export async function listInitiatives(input: ListInitiativesInput): Promise<Init
       }
 
       throw new Error(
-        `Invalid initiative '${entry.name}': failed to read ${INITIATIVE_FILE_NAME}: ${errorMessage(error)}`
+        `无效的计划 '${entry.name}'：读取 ${INITIATIVE_FILE_NAME} 失败：${errorMessage(error)}`
       );
     }
 
@@ -298,12 +298,12 @@ export async function listInitiatives(input: ListInitiativesInput): Promise<Init
     try {
       state = parseInitiativeState(content);
     } catch (error) {
-      throw new Error(`Invalid initiative '${entry.name}': ${errorMessage(error)}`);
+      throw new Error(`无效的计划 '${entry.name}'：${errorMessage(error)}`);
     }
 
     if (state.id !== entry.name) {
       throw new Error(
-        `Invalid initiative '${entry.name}': ${INITIATIVE_FILE_NAME} id '${state.id}' must match folder name`
+        `无效的计划 '${entry.name}'：${INITIATIVE_FILE_NAME} 中的 id '${state.id}' 必须与文件夹名称一致`
       );
     }
 

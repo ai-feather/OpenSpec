@@ -59,9 +59,9 @@ export async function resolveExistingDirectory(
   cwd = process.cwd()
 ): Promise<string> {
   if (inputPath.length === 0) {
-    throw new WorkspaceCliError('Repo or folder path must not be empty.', 'linked_path_empty', {
+    throw new WorkspaceCliError('仓库或文件夹路径不能为空。', 'linked_path_empty', {
       target: 'link.path',
-      fix: 'Choose an existing repo or folder path.',
+      fix: '选择一个现有的仓库或文件夹路径。',
     });
   }
 
@@ -71,11 +71,11 @@ export async function resolveExistingDirectory(
 
   if (!(await directoryExists(resolvedPath))) {
     throw new WorkspaceCliError(
-      `Path '${inputPath}' is not an existing folder.`,
+      `路径 '${inputPath}' 不是现有文件夹。`,
       'linked_path_missing',
       {
         target: 'link.path',
-        fix: 'Choose an existing repo or folder path.',
+        fix: '选择一个现有的仓库或文件夹路径。',
       }
     );
   }
@@ -119,14 +119,14 @@ function formatDuplicateLinkMessage(
   replacementPath: string
 ): string {
   return [
-    `Cannot use link name '${linkName}' because another link already uses that name.`,
-    'Existing link:',
-    `  ${linkName} -> ${existingPath ?? '(no local path recorded)'}`,
+    `无法使用链接名 '${linkName}'，因为另一个链接已使用该名称。`,
+    '现有链接:',
+    `  ${linkName} -> ${existingPath ?? '(无本地路径记录)'}`,
     '',
-    'Choose a different link name:',
+    '选择一个不同的链接名:',
     `  openspec workspace link archived-${linkName} ${replacementPath}`,
     '',
-    'If you meant to change the existing link path:',
+    '如果您想更改现有链接的路径:',
     `  openspec workspace relink ${linkName} ${replacementPath}`,
   ].join('\n');
 }
@@ -141,7 +141,7 @@ function duplicateLinkError(
     'duplicate_link_name',
     {
       target: `links.${linkName}`,
-      fix: `Choose a different link name or run 'openspec workspace relink ${linkName} ${replacementPath}'.`,
+      fix: `选择一个不同的链接名，或运行 'openspec workspace relink ${linkName} ${replacementPath}'。`,
     }
   );
 }
@@ -160,16 +160,16 @@ function duplicateSetupLinkError(
 ): WorkspaceCliError {
   return new WorkspaceCliError(
     [
-      `Cannot use link name '${linkName}' because another setup link already uses that name.`,
-      'Existing link:',
+      `无法使用链接名 '${linkName}'，因为另一个设置链接已使用该名称。`,
+      '现有链接:',
       `  ${linkName} -> ${existingPath}`,
       '',
-      'Use explicit --link <name>=<path> values with different names.',
+      '使用显式的 --link <name>=<path> 值并指定不同的名称。',
     ].join('\n'),
     'duplicate_link_name',
     {
       target: `links.${linkName}`,
-      fix: `Use explicit --link ${linkName}-alt=${replacementPath} with a different link name.`,
+      fix: `使用显式的 --link ${linkName}-alt=${replacementPath} 并指定不同的链接名。`,
     }
   );
 }
@@ -179,7 +179,7 @@ export function validateWorkspaceNameForSetup(name: string): string {
     return validateWorkspaceName(name);
   } catch {
     throw new WorkspaceCliError(
-      'Workspace name must be kebab-case with lowercase letters, numbers, and single hyphen separators.',
+      '工作区名必须为 kebab-case 格式，使用小写字母、数字和单连字符分隔符。',
       'invalid_workspace_name',
       {
         target: 'workspace.name',
@@ -202,10 +202,10 @@ function localStateInvalidStatus(error: unknown): WorkspaceStatus {
   return makeStatus(
     'error',
     'workspace_local_state_invalid',
-    `Machine-local paths could not be read: ${asErrorMessage(error)}`,
+    `机器本地路径无法读取: ${asErrorMessage(error)}`,
     {
       target: 'workspace.local_state',
-      fix: 'Repair .openspec-workspace/view.yaml, then run openspec workspace relink <name> <path> for affected links.',
+      fix: '修复 .openspec-workspace/view.yaml，然后对受影响的链接运行 openspec workspace relink <name> <path>。',
     }
   );
 }
@@ -214,7 +214,7 @@ function workspaceSkillDriftStatus(workspaceName: string): WorkspaceStatus {
   return makeStatus(
     'warning',
     'workspace_skills_out_of_sync',
-    'Workspace-local agent skills are out of sync with the active global profile.',
+    '工作区本地智能体技能与活动全局配置方案不同步。',
     {
       target: 'workspace.skills',
       fix: `openspec workspace update --workspace ${workspaceName}`,
@@ -245,7 +245,7 @@ export async function createManagedWorkspace(
 
   if (await directoryExists(targetWorkspaceRoot)) {
     throw new WorkspaceCliError(
-      `Workspace '${workspaceName}' already exists at ${targetWorkspaceRoot}.`,
+      `工作区 '${workspaceName}' 已存在于 ${targetWorkspaceRoot}。`,
       'workspace_already_exists',
       {
         target: 'workspace.name',
@@ -275,12 +275,12 @@ export async function createManagedWorkspace(
       try {
         await fs.rm(targetWorkspaceRoot, { recursive: true, force: true });
       } catch {
-        // Preserve the original creation failure; callers can retry or inspect the path.
+        // 保留原始创建失败信息；调用方可以重试或检查路径。
       }
     }
 
     throw new WorkspaceCliError(
-      `Could not create workspace '${workspaceName}': ${asErrorMessage(error)}`,
+      `无法创建工作区 '${workspaceName}': ${asErrorMessage(error)}`,
       'workspace_create_failed',
       {
         target: 'workspace.root',
@@ -337,9 +337,9 @@ export async function loadWorkspaceForList(
       context: null,
       links: [],
       status: [
-        makeStatus('error', 'workspace_root_missing', 'Workspace location does not exist.', {
+        makeStatus('error', 'workspace_root_missing', '工作区位置不存在。', {
           target: 'workspace.root',
-          fix: 'Remove or repair the local workspace view.',
+          fix: '移除或修复本地工作区视图。',
         }),
       ],
     };
@@ -359,10 +359,10 @@ export async function loadWorkspaceForList(
         makeStatus(
           'error',
           'workspace_state_invalid',
-          `Workspace state could not be read: ${asErrorMessage(error)}`,
+          `工作区状态无法读取: ${asErrorMessage(error)}`,
           {
             target: 'workspace.root',
-            fix: 'Repair the workspace state files before using this workspace.',
+            fix: '在使用此工作区之前修复工作区状态文件。',
           }
         ),
       ],
@@ -401,10 +401,10 @@ export async function loadWorkspaceForDoctor(
           makeStatus(
             'error',
             'selected_workspace_root_missing',
-            'Selected workspace location does not exist or is not a valid workspace.',
+            '所选工作区位置不存在或不是有效的工作区。',
             {
               target: 'workspace.root',
-              fix: 'Repair the local workspace view or choose another workspace.',
+              fix: '修复本地工作区视图或选择另一个工作区。',
             }
           ),
         ],
@@ -430,10 +430,10 @@ export async function loadWorkspaceForDoctor(
           makeStatus(
             'error',
             'workspace_state_invalid',
-            `Workspace state could not be read: ${asErrorMessage(error)}`,
+            `工作区状态无法读取: ${asErrorMessage(error)}`,
             {
               target: 'workspace.root',
-              fix: 'Repair .openspec-workspace/view.yaml before using this workspace.',
+              fix: '在使用此工作区之前修复 .openspec-workspace/view.yaml。',
             }
           ),
         ],
@@ -458,7 +458,7 @@ export async function loadWorkspaceForDoctor(
         makeStatus(
           'error',
           'linked_path_missing_from_local_state',
-          'Shared link does not have a local path on this machine.',
+          '共享链接在此机器上没有本地路径。',
           {
             target: `links.${linkName}.path`,
             fix: `openspec workspace relink ${linkName} /path/to/${linkName}`,
@@ -473,7 +473,7 @@ export async function loadWorkspaceForDoctor(
         repoSpecsPath = (await directoryExists(candidateSpecsPath)) ? candidateSpecsPath : null;
       } else {
         linkStatus.push(
-          makeStatus('error', 'linked_path_missing', 'Linked path does not exist.', {
+          makeStatus('error', 'linked_path_missing', '链接路径不存在。', {
             target: `links.${linkName}.path`,
             fix: `openspec workspace relink ${linkName} /path/to/${linkName}`,
           })
@@ -506,11 +506,11 @@ export async function loadWorkspaceForDoctor(
 async function readWorkspaceViewForMutation(selected: SelectedWorkspace): Promise<WorkspaceViewState> {
   if (!(await directoryExists(selected.root)) || !(await isWorkspaceRoot(selected.root))) {
     throw new WorkspaceCliError(
-      `Workspace location does not exist for '${selected.name}': ${selected.root}`,
+      `工作区位置不存在 '${selected.name}': ${selected.root}`,
       'selected_workspace_root_missing',
       {
         target: 'workspace.root',
-        fix: 'Run openspec workspace list to inspect known workspaces.',
+        fix: '运行 openspec workspace list 查看已知工作区。',
       }
     );
   }
@@ -519,11 +519,11 @@ async function readWorkspaceViewForMutation(selected: SelectedWorkspace): Promis
     return await readWorkspaceViewState(selected.root);
   } catch (error) {
     throw new WorkspaceCliError(
-      `Workspace state could not be read: ${asErrorMessage(error)}`,
+      `工作区状态无法读取: ${asErrorMessage(error)}`,
       'workspace_state_invalid',
       {
         target: 'workspace.state',
-        fix: 'Repair .openspec-workspace/view.yaml before using this workspace.',
+        fix: '在使用此工作区之前修复 .openspec-workspace/view.yaml。',
       }
     );
   }
@@ -603,9 +603,9 @@ export async function updateWorkspaceLink(
   const viewState = await readWorkspaceViewForMutation(selected);
 
   if (!hasWorkspaceLink(viewState.links, linkName)) {
-    throw new WorkspaceCliError(`Unknown workspace link '${linkName}'.`, 'unknown_link_name', {
+    throw new WorkspaceCliError(`未知的工作区链接 '${linkName}'。`, 'unknown_link_name', {
       target: `links.${linkName}`,
-      fix: 'Run openspec workspace doctor to see linked repos or folders.',
+      fix: '运行 openspec workspace doctor 查看链接的仓库或文件夹。',
     });
   }
 
@@ -636,7 +636,7 @@ function sameWorkspaceContext(
 function formatWorkspaceContext(context: WorkspaceContextState | null): string {
   return context
     ? `${formatContextStoreBinding(context.store)}/${getWorkspaceContextInitiativeId(context)}`
-    : 'no initiative context';
+    : '无计划上下文';
 }
 
 export function deriveWorkspaceNameForInitiative(initiativeId: string): string {
@@ -654,11 +654,11 @@ async function readExistingManagedWorkspaceView(
 
   if (!(await isWorkspaceRoot(workspaceRoot))) {
     throw new WorkspaceCliError(
-      `Workspace name '${workspaceName}' collides with a non-workspace directory at ${workspaceRoot}.`,
+      `工作区名 '${workspaceName}' 与非工作区目录冲突，位于 ${workspaceRoot}。`,
       'workspace_name_collision',
       {
         target: 'workspace.name',
-        fix: 'Choose an explicit unused workspace name.',
+        fix: '选择一个明确的未使用工作区名。',
       }
     );
   }
@@ -721,21 +721,21 @@ export async function selectOrCreateWorkspaceForInitiativeOpen(input: {
 
     if (!existing.state.context) {
       throw new WorkspaceCliError(
-        `Workspace '${workspaceName}' is not bound to an initiative.`,
+        `工作区 '${workspaceName}' 未绑定到计划。`,
         'workspace_context_bind_required',
         {
           target: 'workspace.context',
-          fix: 'Choose a new workspace name for this initiative or use a future workspace rebind/update surface.',
+          fix: '为此计划选择一个新的工作区名，或使用未来的工作区重绑/更新界面。',
         }
       );
     }
 
     throw new WorkspaceCliError(
-      `Workspace '${workspaceName}' is already bound to ${formatWorkspaceContext(existing.state.context)}.`,
+      `工作区 '${workspaceName}' 已绑定到 ${formatWorkspaceContext(existing.state.context)}。`,
       'workspace_context_conflict',
       {
         target: 'workspace.context',
-        fix: 'Choose a different workspace name or open the initiative already bound to this workspace.',
+        fix: '选择不同的工作区名，或打开已绑定到此工作区的计划。',
       }
     );
   }
@@ -749,8 +749,8 @@ export async function selectOrCreateWorkspaceForInitiativeOpen(input: {
         matches.push({ root: entry.workspaceRoot, state });
       }
     } catch {
-      // Broken workspaces are surfaced by list/doctor; initiative open should not
-      // guess through unreadable local view records.
+      // 损坏的工作区由 list/doctor 暴露；计划打开不应
+      // 猜测无法读取的本地视图记录。
     }
   }
 
@@ -766,11 +766,11 @@ export async function selectOrCreateWorkspaceForInitiativeOpen(input: {
   if (matches.length > 1) {
     const names = matches.map((match) => match.state.name).sort((a, b) => a.localeCompare(b));
     throw new WorkspaceCliError(
-      `Multiple workspaces are already bound to ${formatWorkspaceContext(input.context)}: ${names.join(', ')}.`,
+      `多个工作区已绑定到 ${formatWorkspaceContext(input.context)}: ${names.join(', ')}。`,
       'workspace_initiative_selection_ambiguous',
       {
         target: 'workspace.name',
-        fix: 'Retry with an explicit workspace name.',
+        fix: '使用显式的工作区名重试。',
       }
     );
   }
@@ -788,11 +788,11 @@ export async function selectOrCreateWorkspaceForInitiativeOpen(input: {
     }
 
     throw new WorkspaceCliError(
-      `Default workspace name '${derivedName}' is already used by a workspace with ${formatWorkspaceContext(existingDerived.state.context)}.`,
+      `默认工作区名 '${derivedName}' 已被具有 ${formatWorkspaceContext(existingDerived.state.context)} 的工作区使用。`,
       'workspace_name_collision',
       {
         target: 'workspace.name',
-        fix: `Retry with an explicit workspace name: openspec workspace open <name> --initiative ${getWorkspaceContextStoreId(input.context)}/${getWorkspaceContextInitiativeId(input.context)}`,
+        fix: `使用显式的工作区名重试: openspec workspace open <name> --initiative ${getWorkspaceContextStoreId(input.context)}/${getWorkspaceContextInitiativeId(input.context)}`,
       }
     );
   }

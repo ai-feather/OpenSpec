@@ -81,15 +81,15 @@ export function getContextStoreMetadataPath(storeRoot: string): string {
 
 function validateFolderStyleName(name: string, label: string): string {
   if (name.length === 0) {
-    throw new Error(`${label} must not be empty`);
+    throw new Error(`${label} 不能为空`);
   }
 
   if (name === '.' || name === '..') {
-    throw new Error(`${label} must not be '${name}'`);
+    throw new Error(`${label} 不能为 '${name}'`);
   }
 
   if (/[\\/]/u.test(name)) {
-    throw new Error(`${label} must not contain path separators`);
+    throw new Error(`${label} 不能包含路径分隔符`);
   }
 
   return name;
@@ -97,25 +97,25 @@ function validateFolderStyleName(name: string, label: string): string {
 
 export function validateContextStoreId(id: string): string {
   try {
-    validateFolderStyleName(id, 'Context store id');
+    validateFolderStyleName(id, '上下文存储 ID');
   } catch (error) {
     throw new ContextStoreError(
       error instanceof Error ? error.message : String(error),
       'invalid_context_store_id',
       {
         target: 'context_store.id',
-        fix: 'Use kebab-case with lowercase letters, numbers, and single hyphen separators.',
+        fix: '请使用 kebab-case 格式，仅包含小写字母、数字和单连字符分隔符。',
       }
     );
   }
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id)) {
     throw new ContextStoreError(
-      'Context store id must be kebab-case with lowercase letters, numbers, and single hyphen separators',
+      '上下文存储 ID 必须为 kebab-case 格式，仅包含小写字母、数字和单连字符分隔符',
       'invalid_context_store_id',
       {
         target: 'context_store.id',
-        fix: 'Use kebab-case with lowercase letters, numbers, and single hyphen separators.',
+        fix: '请使用 kebab-case 格式，仅包含小写字母、数字和单连字符分隔符。',
       }
     );
   }
@@ -208,20 +208,20 @@ function contextStoreStateDiagnostic(label: string): {
     return {
       code: 'invalid_context_store_metadata',
       target: 'context_store.metadata',
-      fix: 'Repair .openspec-store/store.yaml.',
+      fix: '请修复 .openspec-store/store.yaml。',
     };
   }
 
   return {
     code: 'invalid_context_store_registry',
     target: 'context_store.registry',
-    fix: 'Repair or remove the context-store registry file.',
+    fix: '请修复或移除上下文存储注册表文件。',
   };
 }
 
 function invalidContextStoreStateError(label: string, message: string): ContextStoreError {
   const diagnostic = contextStoreStateDiagnostic(label);
-  return new ContextStoreError(`Invalid ${label}: ${message}`, diagnostic.code, {
+  return new ContextStoreError(`无效的 ${label}：${message}`, diagnostic.code, {
     target: diagnostic.target,
     fix: diagnostic.fix,
   });
@@ -248,17 +248,17 @@ function assertValidContextStoreIds(ids: string[], label: string): void {
 }
 
 export function parseContextStoreRegistryState(content: string): ContextStoreRegistryState {
-  const raw = parseYamlObject(content, 'context store registry state');
+  const raw = parseYamlObject(content, '上下文存储注册表状态');
   const result = RegistryStateSchema.safeParse(raw);
 
   if (!result.success) {
     throw invalidContextStoreStateError(
-      'context store registry state',
+      '上下文存储注册表状态',
       formatZodIssues(result.error)
     );
   }
 
-  assertValidContextStoreIds(Object.keys(result.data.stores), 'context store id');
+  assertValidContextStoreIds(Object.keys(result.data.stores), '上下文存储 ID');
 
   return {
     version: 1,
@@ -267,12 +267,12 @@ export function parseContextStoreRegistryState(content: string): ContextStoreReg
 }
 
 export function parseContextStoreMetadataState(content: string): ContextStoreMetadataState {
-  const raw = parseYamlObject(content, 'context store metadata state');
+  const raw = parseYamlObject(content, '上下文存储元数据状态');
   const result = MetadataStateSchema.safeParse(raw);
 
   if (!result.success) {
     throw invalidContextStoreStateError(
-      'context store metadata state',
+      '上下文存储元数据状态',
       formatZodIssues(result.error)
     );
   }
@@ -290,12 +290,12 @@ export function serializeContextStoreRegistryState(state: ContextStoreRegistrySt
 
   if (!result.success) {
     throw invalidContextStoreStateError(
-      'context store registry state',
+      '上下文存储注册表状态',
       formatZodIssues(result.error)
     );
   }
 
-  assertValidContextStoreIds(Object.keys(result.data.stores), 'context store id');
+  assertValidContextStoreIds(Object.keys(result.data.stores), '上下文存储 ID');
 
   return stringifyYaml({
     version: 1,
@@ -308,7 +308,7 @@ export function serializeContextStoreMetadataState(state: ContextStoreMetadataSt
 
   if (!result.success) {
     throw invalidContextStoreStateError(
-      'context store metadata state',
+      '上下文存储元数据状态',
       formatZodIssues(result.error)
     );
   }
@@ -389,9 +389,9 @@ async function acquireContextStoreRegistryLock(
       return await fs.open(lockPath, 'wx');
     } catch (error) {
       if (!isNodeErrorCode(error, 'EEXIST') || Date.now() >= deadline) {
-        throw new ContextStoreError('Context store registry is busy.', 'context_store_registry_busy', {
+        throw new ContextStoreError('上下文存储注册表正忙。', 'context_store_registry_busy', {
           target: 'context_store.registry',
-          fix: 'Retry the command after the current registry update finishes.',
+          fix: '请在当前注册表更新完成后重试该命令。',
         });
       }
 
@@ -457,7 +457,7 @@ export async function resolveGitContextStoreBackendConfig(
   cwd = process.cwd()
 ): Promise<ContextStoreGitBackendConfig> {
   if (input.localPath.length === 0) {
-    throw new Error('Context store local path must not be empty.');
+    throw new Error('上下文存储本地路径不能为空。');
   }
 
   const resolvedPath = path.isAbsolute(input.localPath)
@@ -465,15 +465,15 @@ export async function resolveGitContextStoreBackendConfig(
     : path.resolve(cwd, input.localPath);
 
   if (!(await pathIsDirectory(resolvedPath))) {
-    throw new Error(`Context store local path does not exist: ${input.localPath}`);
+    throw new Error(`上下文存储本地路径不存在：${input.localPath}`);
   }
 
   if (input.remote !== undefined && input.remote.length === 0) {
-    throw new Error('Context store remote must not be empty when provided.');
+    throw new Error('提供远程地址时不能为空。');
   }
 
   if (input.branch !== undefined && input.branch.length === 0) {
-    throw new Error('Context store branch must not be empty when provided.');
+    throw new Error('提供分支时不能为空。');
   }
 
   return {

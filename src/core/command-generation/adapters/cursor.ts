@@ -1,22 +1,22 @@
 /**
- * Cursor Command Adapter
+ * Cursor 命令适配器
  *
- * Formats commands for Cursor following its frontmatter specification.
- * Cursor uses a different frontmatter format and file naming convention.
+ * 按照 Cursor 的前置元数据规范格式化命令。
+ * Cursor 使用不同的前置元数据格式和文件命名规范。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Escapes a string value for safe YAML output.
- * Quotes the string if it contains special YAML characters.
+ * 对字符串值进行转义以安全输出为 YAML。
+ * 如果字符串包含特殊 YAML 字符，则用引号包裹。
  */
 function escapeYamlValue(value: string): string {
-  // Check if value needs quoting (contains special YAML characters or starts/ends with whitespace)
+  // 检查值是否需要引号（包含特殊 YAML 字符，或以空白字符开头/结尾）
   const needsQuoting = /[:\n\r#{}[\],&*!|>'"%@`]|^\s|\s$/.test(value);
   if (needsQuoting) {
-    // Use double quotes and escape internal double quotes and backslashes
+    // 使用双引号并转义内部的双引号和反斜杠
     const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
     return `"${escaped}"`;
   }
@@ -24,9 +24,9 @@ function escapeYamlValue(value: string): string {
 }
 
 /**
- * Cursor adapter for command generation.
- * File path: .cursor/commands/opsx-<id>.md
- * Frontmatter: name (as /opsx-<id>), id, category, description
+ * Cursor 命令生成适配器。
+ * 文件路径：.cursor/commands/opsx-<id>.md
+ * 前置元数据：name（以 /opsx-<id> 形式）, id, category, description
  */
 export const cursorAdapter: ToolCommandAdapter = {
   toolId: 'cursor',

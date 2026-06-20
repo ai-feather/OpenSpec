@@ -20,7 +20,7 @@ export interface InitiativeSelectorOptions {
 }
 
 export const REPO_LOCAL_INITIATIVE_LINK_ERROR =
-  'Initiative links are supported only for repo-local changes. Run this command from the repo that owns the implementation plan.';
+  '计划链接仅支持仓库本地变更。请在拥有实施计划的仓库中运行此命令。';
 
 export function printJson(payload: unknown): void {
   console.log(JSON.stringify(payload, null, 2));
@@ -49,17 +49,17 @@ export function statusFromError(
 
 export function assertInitiativeSelectorsHaveReference(options: InitiativeSelectorOptions): void {
   if (!options.initiative && (options.store !== undefined || options.storePath !== undefined)) {
-    throw new Error('Pass --initiative when using --store or --store-path.');
+    throw new Error('使用 --store 或 --store-path 时必须同时传递 --initiative。');
   }
 
   if (options.initiative !== undefined && options.initiative.trim().length === 0) {
-    throw new Error('Pass --initiative <id> to link a change to an initiative.');
+    throw new Error('传递 --initiative <id> 以将变更链接到计划。');
   }
 }
 
 export function assertInitiativeReference(value: string | undefined): asserts value is string {
   if (value === undefined || value.trim().length === 0) {
-    throw new Error('Pass --initiative <id> to set a change initiative link.');
+    throw new Error('传递 --initiative <id> 以设置变更计划链接。');
   }
 }
 

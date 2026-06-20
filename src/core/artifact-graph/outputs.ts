@@ -4,15 +4,15 @@ import fg from 'fast-glob';
 import { FileSystemUtils } from '../../utils/file-system.js';
 
 /**
- * Checks if a path contains glob pattern characters.
+ * 检查路径是否包含 glob 模式字符。
  */
 export function isGlobPattern(pattern: string): boolean {
   return pattern.includes('*') || pattern.includes('?') || pattern.includes('[');
 }
 
 /**
- * Resolves an artifact's output path(s) to concrete files that currently exist.
- * Returns absolute file paths. Glob matches are sorted for deterministic output.
+ * 将制品的输出路径解析为当前存在的具体文件。
+ * 返回绝对文件路径。Glob 匹配结果已排序以确保确定性输出。
  */
 export function resolveArtifactOutputs(changeDir: string, generates: string): string[] {
   if (!isGlobPattern(generates)) {
@@ -35,7 +35,7 @@ export function resolveArtifactOutputs(changeDir: string, generates: string): st
 }
 
 /**
- * Checks if an artifact has at least one resolved output file.
+ * 检查制品是否至少有一个已解析的输出文件。
  */
 export function artifactOutputExists(changeDir: string, generates: string): boolean {
   return resolveArtifactOutputs(changeDir, generates).length > 0;

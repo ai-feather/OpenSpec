@@ -60,7 +60,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 const PlainObjectSchema = z.custom<Record<string, unknown>>(isPlainObject, {
-  message: 'must be an object',
+  message: '必须为对象',
 });
 
 const PreferredOpenerSchema = z
@@ -109,7 +109,7 @@ function parseYamlObject(content: string, label: string): unknown {
     return parseYaml(content);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Invalid ${label}: ${message}`);
+    throw new Error(`无效的 ${label}：${message}`);
   }
 }
 
@@ -123,7 +123,7 @@ function assertValidMapKeys(
       validator(key);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid ${label} '${key}': ${message}`);
+      throw new Error(`无效的 ${label} '${key}'：${message}`);
     }
   }
 }
@@ -189,25 +189,25 @@ export function workspaceStatePartsToViewState(
 }
 
 export function parseWorkspaceSharedState(content: string): WorkspaceSharedState {
-  const raw = parseYamlObject(content, 'workspace shared state');
+  const raw = parseYamlObject(content, '工作区共享状态');
 
   try {
     return workspaceViewToSharedState(parseWorkspaceViewState(content));
   } catch {
-    // Fall through to the legacy shared schema.
+    // 回退到旧版共享模式。
   }
 
   const result = SharedStateSchema.safeParse(raw);
 
   if (!result.success) {
-    throw new Error(`Invalid workspace shared state: ${formatZodIssues(result.error)}`);
+    throw new Error(`无效的工作区共享状态：${formatZodIssues(result.error)}`);
   }
 
   validateWorkspaceName(result.data.name);
   assertValidMapKeys(
     Object.keys(result.data.links),
     validateWorkspaceLinkName,
-    'workspace link name'
+    '工作区链接名称'
   );
 
   return {
@@ -219,24 +219,24 @@ export function parseWorkspaceSharedState(content: string): WorkspaceSharedState
 }
 
 export function parseWorkspaceLocalState(content: string): WorkspaceLocalState {
-  const raw = parseYamlObject(content, 'workspace local state');
+  const raw = parseYamlObject(content, '工作区本地状态');
 
   try {
     return workspaceViewToLocalState(parseWorkspaceViewState(content));
   } catch {
-    // Fall through to the legacy local schema.
+    // 回退到旧版本地模式。
   }
 
   const result = LocalStateSchema.safeParse(raw);
 
   if (!result.success) {
-    throw new Error(`Invalid workspace local state: ${formatZodIssues(result.error)}`);
+    throw new Error(`无效的工作区本地状态：${formatZodIssues(result.error)}`);
   }
 
   assertValidMapKeys(
     Object.keys(result.data.paths),
     validateWorkspaceLinkName,
-    'workspace local path name'
+    '工作区本地路径名称'
   );
 
   const preferredOpener = result.data.preferred_opener
@@ -254,11 +254,11 @@ export function parseWorkspaceLocalState(content: string): WorkspaceLocalState {
 
 export function serializeWorkspaceSharedState(state: WorkspaceSharedState): string {
   validateWorkspaceName(state.name);
-  assertValidMapKeys(Object.keys(state.links), validateWorkspaceLinkName, 'workspace link name');
+  assertValidMapKeys(Object.keys(state.links), validateWorkspaceLinkName, '工作区链接名称');
 
   for (const [linkName, linkState] of Object.entries(state.links)) {
     if (!isPlainObject(linkState)) {
-      throw new Error(`Invalid workspace link '${linkName}': link state must be an object`);
+      throw new Error(`无效的工作区链接 '${linkName}'：链接状态必须为对象`);
     }
   }
 
@@ -274,12 +274,12 @@ export function serializeWorkspaceLocalState(state: WorkspaceLocalState): string
   assertValidMapKeys(
     Object.keys(state.paths),
     validateWorkspaceLinkName,
-    'workspace local path name'
+    '工作区本地路径名称'
   );
 
   for (const [linkName, localPath] of Object.entries(state.paths)) {
     if (typeof localPath !== 'string') {
-      throw new Error(`Invalid workspace local path '${linkName}': path must be a string`);
+      throw new Error(`无效的工作区本地路径 '${linkName}'：路径必须为字符串`);
     }
   }
 

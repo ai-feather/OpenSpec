@@ -5,26 +5,25 @@ const KebabIdentifierSchema = (label: string): z.ZodString =>
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value)) {
       ctx.addIssue({
         code: 'custom',
-        message: `${label} must be kebab-case with lowercase letters, numbers, and single hyphen separators`,
+        message: `${label} 必须为 kebab-case 格式，使用小写字母、数字以及单连字符作为分隔符`,
       });
     }
   });
 
 export const InitiativeLinkSchema = z.object({
-  store: KebabIdentifierSchema('Context store id'),
-  id: KebabIdentifierSchema('Initiative id'),
+  store: KebabIdentifierSchema('上下文存储 id'),
+  id: KebabIdentifierSchema('计划 id'),
 }).strict();
 
 export type InitiativeLink = z.infer<typeof InitiativeLinkSchema>;
 
-// Per-change metadata schema. The schema field is validated against available
-// workflow schemas when metadata is read or written.
+// 每个变更的元数据模式。schema 字段在读写元数据时会依据可用的工作区模式进行校验。
 export const ChangeMetadataSchema = z.object({
-  schema: z.string().min(1, { message: 'schema is required' }),
+  schema: z.string().min(1, { message: 'schema 为必填项' }),
   created: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, {
-      message: 'created must be YYYY-MM-DD format',
+      message: 'created 必须为 YYYY-MM-DD 格式',
     })
     .optional(),
   goal: z.string().min(1).optional(),

@@ -1,20 +1,20 @@
 /**
- * Profile System
+ * 配置方案系统
  *
- * Defines workflow profiles that control which workflows are installed.
- * Profiles determine WHICH workflows; delivery (in global config) determines HOW.
+ * 定义工作流配置方案，控制安装哪些工作流。
+ * 配置方案决定哪些工作流；delivery（在全局配置中）决定如何交付。
  */
 
 import type { Profile } from './global-config.js';
 
 /**
- * Core workflows included in the 'core' profile.
- * These provide the streamlined experience for new users.
+ * 'core' 配置方案中包含的核心工作流。
+ * 这些为新用户提供精简的体验。
  */
 export const CORE_WORKFLOWS = ['propose', 'explore', 'apply', 'sync', 'archive'] as const;
 
 /**
- * All available workflows in the system.
+ * 系统中所有可用的工作流。
  */
 export const ALL_WORKFLOWS = [
   'propose',
@@ -34,10 +34,10 @@ export type WorkflowId = (typeof ALL_WORKFLOWS)[number];
 export type CoreWorkflowId = (typeof CORE_WORKFLOWS)[number];
 
 /**
- * Resolves which workflows should be active for a given profile configuration.
+ * 解析给定配置方案应激活哪些工作流。
  *
- * - 'core' profile always returns CORE_WORKFLOWS
- * - 'custom' profile returns the provided customWorkflows, or empty array if not provided
+ * - 'core' 配置方案始终返回 CORE_WORKFLOWS
+ * - 'custom' 配置方案返回提供的 customWorkflows，如果未提供则返回空数组
  */
 export function getProfileWorkflows(
   profile: Profile,

@@ -1,7 +1,7 @@
 /**
- * Shared Utilities
+ * 共享工具
  *
- * Common code shared between init and update commands.
+ * init 与 update 命令之间共用的通用代码。
  */
 
 export {

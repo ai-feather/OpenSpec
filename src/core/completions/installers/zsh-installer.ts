@@ -5,14 +5,14 @@ import { FileSystemUtils } from '../../../utils/file-system.js';
 import { InstallationResult } from '../factory.js';
 
 /**
- * Installer for Zsh completion scripts.
- * Supports both Oh My Zsh and standard Zsh configurations.
+ * Zsh 自动补全脚本安装程序。
+ * 支持 Oh My Zsh 和标准 Zsh 配置。
  */
 export class ZshInstaller {
   private readonly homeDir: string;
 
   /**
-   * Markers for .zshrc configuration management
+   * .zshrc 配置管理标记
    */
   private readonly ZSHRC_MARKERS = {
     start: '# OPENSPEC:START',
@@ -24,17 +24,17 @@ export class ZshInstaller {
   }
 
   /**
-   * Check if Oh My Zsh is installed
+   * 检查是否安装了 Oh My Zsh
    *
-   * @returns true if Oh My Zsh is detected via $ZSH env var or directory exists
+   * @returns 如果通过 $ZSH 环境变量检测到 Oh My Zsh 或目录存在则返回 true
    */
   async isOhMyZshInstalled(): Promise<boolean> {
-    // First check for $ZSH environment variable (standard OMZ setup)
+    // 首先检查 $ZSH 环境变量（标准 OMZ 设置）
     if (process.env.ZSH) {
       return true;
     }
 
-    // Fall back to checking for ~/.oh-my-zsh directory
+    // 回退到检查 ~/.oh-my-zsh 目录
     const ohMyZshPath = path.join(this.homeDir, '.oh-my-zsh');
 
     try {
@@ -46,21 +46,21 @@ export class ZshInstaller {
   }
 
   /**
-   * Get the appropriate installation path for the completion script
+   * 获取自动补全脚本的合适安装路径
    *
-   * @returns Object with installation path and whether it's Oh My Zsh
+   * @returns 包含安装路径和是否为 Oh My Zsh 的对象
    */
   async getInstallationPath(): Promise<{ path: string; isOhMyZsh: boolean }> {
     const isOhMyZsh = await this.isOhMyZshInstalled();
 
     if (isOhMyZsh) {
-      // Oh My Zsh custom completions directory
+      // Oh My Zsh 自定义自动补全目录
       return {
         path: path.join(this.homeDir, '.oh-my-zsh', 'custom', 'completions', '_openspec'),
         isOhMyZsh: true,
       };
     } else {
-      // Standard Zsh completions directory
+      // 标准 Zsh 自动补全目录
       return {
         path: path.join(this.homeDir, '.zsh', 'completions', '_openspec'),
         isOhMyZsh: false,
@@ -69,39 +69,39 @@ export class ZshInstaller {
   }
 
   /**
-   * Backup an existing completion file if it exists
+   * 如果存在，备份现有的自动补全文件
    *
-   * @param targetPath - Path to the file to backup
-   * @returns Path to the backup file, or undefined if no backup was needed
+   * @param targetPath - 要备份的文件路径
+   * @returns 备份文件路径，如果不需要备份则返回 undefined
    */
   async backupExistingFile(targetPath: string): Promise<string | undefined> {
     try {
       await fs.access(targetPath);
-      // File exists, create a backup
+      // 文件存在，创建备份
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupPath = `${targetPath}.backup-${timestamp}`;
       await fs.copyFile(targetPath, backupPath);
       return backupPath;
     } catch {
-      // File doesn't exist, no backup needed
+      // 文件不存在，无需备份
       return undefined;
     }
   }
 
   /**
-   * Get the path to .zshrc file
+   * 获取 .zshrc 文件路径
    *
-   * @returns Path to .zshrc
+   * @returns .zshrc 路径
    */
   private getZshrcPath(): string {
     return path.join(this.homeDir, '.zshrc');
   }
 
   /**
-   * Generate .zshrc configuration content
+   * 生成 .zshrc 配置内容
    *
-   * @param completionsDir - Directory containing completion scripts
-   * @returns Configuration content
+   * @param completionsDir - 包含自动补全脚本的目录
+   * @returns 配置内容
    */
   private generateZshrcConfig(completionsDir: string): string {
     return [
@@ -113,14 +113,14 @@ export class ZshInstaller {
   }
 
   /**
-   * Configure .zshrc to enable completions
-   * Only applies to standard Zsh (not Oh My Zsh)
+   * 配置 .zshrc 以启用自动补全
+   * 仅适用于标准 Zsh（不适用于 Oh My Zsh）
    *
-   * @param completionsDir - Directory containing completion scripts
-   * @returns true if configured successfully, false otherwise
+   * @param completionsDir - 包含自动补全脚本的目录
+   * @returns 如果配置成功则返回 true，否则返回 false
    */
   async configureZshrc(completionsDir: string): Promise<boolean> {
-    // Check if auto-configuration is disabled
+    // 检查是否禁用了自动配置
     if (process.env.OPENSPEC_NO_AUTO_CONFIG === '1') {
       return false;
     }
@@ -129,13 +129,13 @@ export class ZshInstaller {
       const zshrcPath = this.getZshrcPath();
       const config = this.generateZshrcConfig(completionsDir);
 
-      // Check write permissions
+      // 检查写入权限
       const canWrite = await FileSystemUtils.canWriteFile(zshrcPath);
       if (!canWrite) {
         return false;
       }
 
-      // Use marker-based update
+      // 使用基于标记的更新
       await FileSystemUtils.updateFileWithMarkers(
         zshrcPath,
         config,
@@ -145,16 +145,16 @@ export class ZshInstaller {
 
       return true;
     } catch (error: any) {
-      // Fail gracefully - don't break installation
-      console.debug(`Unable to configure .zshrc for completions: ${error.message}`);
+      // 优雅失败 - 不要中断安装
+      console.debug(`无法为自动补全配置 .zshrc: ${error.message}`);
       return false;
     }
   }
 
   /**
-   * Check if .zshrc has OpenSpec configuration markers
+   * 检查 .zshrc 是否有 OpenSpec 配置标记
    *
-   * @returns true if .zshrc exists and has markers
+   * @returns 如果 .zshrc 存在且有标记则返回 true
    */
   private async hasZshrcConfig(): Promise<boolean> {
     try {
@@ -167,116 +167,116 @@ export class ZshInstaller {
   }
 
   /**
-   * Remove .zshrc configuration
-   * Used during uninstallation
+   * 移除 .zshrc 配置
+   * 在卸载期间使用
    *
-   * @returns true if removed successfully, false otherwise
+   * @returns 如果移除成功则返回 true，否则返回 false
    */
   async removeZshrcConfig(): Promise<boolean> {
     try {
       const zshrcPath = this.getZshrcPath();
 
-      // Check if file exists
+      // 检查文件是否存在
       try {
         await fs.access(zshrcPath);
       } catch {
-        // File doesn't exist, nothing to remove
+        // 文件不存在，无需移除
         return true;
       }
 
-      // Read file content
+      // 读取文件内容
       const content = await fs.readFile(zshrcPath, 'utf-8');
 
-      // Check if markers exist
+      // 检查标记是否存在
       if (!content.includes(this.ZSHRC_MARKERS.start) || !content.includes(this.ZSHRC_MARKERS.end)) {
-        // Markers don't exist, nothing to remove
+        // 标记不存在，无需移除
         return true;
       }
 
-      // Remove content between markers (including markers)
+      // 移除标记之间的内容（包括标记）
       const lines = content.split('\n');
       const startIndex = lines.findIndex((line) => line.trim() === this.ZSHRC_MARKERS.start);
       const endIndex = lines.findIndex((line) => line.trim() === this.ZSHRC_MARKERS.end);
 
       if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
-        // Invalid marker placement
+        // 无效的标记位置
         return false;
       }
 
-      // Remove lines between markers (inclusive)
+      // 移除标记之间的行（包括标记）
       lines.splice(startIndex, endIndex - startIndex + 1);
 
-      // Remove trailing empty lines at the start if the markers were at the top
+      // 如果标记在顶部，移除开头的空行
       while (lines.length > 0 && lines[0].trim() === '') {
         lines.shift();
       }
 
-      // Write back
+      // 写回
       await fs.writeFile(zshrcPath, lines.join('\n'), 'utf-8');
 
       return true;
     } catch (error: any) {
-      // Fail gracefully
-      console.debug(`Unable to remove .zshrc configuration: ${error.message}`);
+      // 优雅失败
+      console.debug(`无法移除 .zshrc 配置: ${error.message}`);
       return false;
     }
   }
 
   /**
-   * Install the completion script
+   * 安装自动补全脚本
    *
-   * @param completionScript - The completion script content to install
-   * @returns Installation result with status and instructions
+   * @param completionScript - 要安装的自动补全脚本内容
+   * @returns 包含状态和说明的安装结果
    */
   async install(completionScript: string): Promise<InstallationResult> {
     try {
       const { path: targetPath, isOhMyZsh } = await this.getInstallationPath();
 
-      // Check if already installed with same content
+      // 检查是否已安装且内容相同
       let isUpdate = false;
       try {
         const existingContent = await fs.readFile(targetPath, 'utf-8');
         if (existingContent === completionScript) {
-          // Already installed and up to date
+          // 已安装且是最新
           return {
             success: true,
             installedPath: targetPath,
             isOhMyZsh,
-            message: 'Completion script is already installed (up to date)',
+            message: '自动补全脚本已安装（已是最新）',
             instructions: [
-              'The completion script is already installed and up to date.',
-              'If completions are not working, try: exec zsh',
+              '自动补全脚本已安装且已是最新。',
+              '如果自动补全不起作用，请尝试: exec zsh',
             ],
           };
         }
-        // File exists but content is different - this is an update
+        // 文件存在但内容不同 - 这是更新
         isUpdate = true;
       } catch (error: any) {
-        // File doesn't exist or can't be read, proceed with installation
-        console.debug(`Unable to read existing completion file at ${targetPath}: ${error.message}`);
+        // 文件不存在或无法读取，继续安装
+        console.debug(`无法读取位于 ${targetPath} 的现有自动补全文件: ${error.message}`);
       }
 
-      // Ensure the directory exists
+      // 确保目录存在
       const targetDir = path.dirname(targetPath);
       await fs.mkdir(targetDir, { recursive: true });
 
-      // Backup existing file if updating
+      // 如果正在更新，备份现有文件
       const backupPath = isUpdate ? await this.backupExistingFile(targetPath) : undefined;
 
-      // Write the completion script
+      // 写入自动补全脚本
       await fs.writeFile(targetPath, completionScript, 'utf-8');
 
-      // Auto-configure .zshrc for standard Zsh only.
-      // Oh My Zsh loads custom/completions and runs compinit itself.
+      // 仅为标准 Zsh 自动配置 .zshrc。
+      // Oh My Zsh 自己加载 custom/completions 并运行 compinit。
       let zshrcConfigured = false;
       if (!isOhMyZsh) {
         zshrcConfigured = await this.configureZshrc(targetDir);
       }
 
-      // Generate instructions (only if .zshrc wasn't auto-configured)
+      // 生成说明（仅当 .zshrc 未自动配置时）
       let instructions = zshrcConfigured ? undefined : this.generateInstructions(isOhMyZsh, targetPath);
 
-      // Add fpath guidance for Oh My Zsh installations
+      // 为 Oh My Zsh 安装添加 fpath 指导
       if (isOhMyZsh) {
         const fpathGuidance = this.generateOhMyZshFpathGuidance(targetDir);
         if (fpathGuidance) {
@@ -284,18 +284,18 @@ export class ZshInstaller {
         }
       }
 
-      // Determine appropriate message based on update status
+      // 根据更新状态确定合适的消息
       let message: string;
       if (isUpdate) {
         message = backupPath
-          ? 'Completion script updated successfully (previous version backed up)'
-          : 'Completion script updated successfully';
+          ? '自动补全脚本更新成功（已备份上一版本）'
+          : '自动补全脚本更新成功';
       } else {
         message = isOhMyZsh
-          ? 'Completion script installed successfully for Oh My Zsh'
+          ? '自动补全脚本为 Oh My Zsh 安装成功'
           : zshrcConfigured
-            ? 'Completion script installed and .zshrc configured successfully'
-            : 'Completion script installed successfully for Zsh';
+            ? '自动补全脚本安装成功且 .zshrc 配置成功'
+            : '自动补全脚本为 Zsh 安装成功';
       }
 
       return {
@@ -311,49 +311,49 @@ export class ZshInstaller {
       return {
         success: false,
         isOhMyZsh: false,
-        message: `Failed to install completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `安装自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
 
   /**
-   * Generate Oh My Zsh fpath verification guidance
+   * 生成 Oh My Zsh fpath 验证指导
    *
-   * @param completionsDir - Custom completions directory path
-   * @returns Array of guidance strings, or undefined if not needed
+   * @param completionsDir - 自定义自动补全目录路径
+   * @returns 指导字符串数组，如果不需要则返回 undefined
    */
   private generateOhMyZshFpathGuidance(completionsDir: string): string[] | undefined {
     return [
-      'Note: Oh My Zsh typically auto-loads completions from custom/completions.',
-      `Verify that ${completionsDir} is in your fpath by running:`,
+      '注意: Oh My Zsh 通常自动从 custom/completions 加载自动补全。',
+      `通过运行以下命令验证 ${completionsDir} 是否在您的 fpath 中:`,
       '  echo $fpath | grep "custom/completions"',
       '',
-      'If not found, completions may not work. Restart your shell to ensure changes take effect.',
+      '如果未找到，自动补全可能不起作用。重启您的 shell 以确保更改生效。',
     ];
   }
 
   /**
-   * Generate user instructions for enabling completions
+   * 生成启用自动补全的用户说明
    *
-   * @param isOhMyZsh - Whether Oh My Zsh is being used
-   * @param installedPath - Path where the script was installed
-   * @returns Array of instruction strings
+   * @param isOhMyZsh - 是否使用 Oh My Zsh
+   * @param installedPath - 脚本安装的路径
+   * @returns 说明字符串数组
    */
   private generateInstructions(isOhMyZsh: boolean, installedPath: string): string[] {
     if (isOhMyZsh) {
       return [
-        'Completion script installed to Oh My Zsh completions directory.',
-        'Restart your shell or run: exec zsh',
-        'Completions should activate automatically.',
+        '自动补全脚本安装到 Oh My Zsh 自动补全目录。',
+        '重启您的 shell 或运行: exec zsh',
+        '自动补全应该自动激活。',
       ];
     } else {
       const completionsDir = path.dirname(installedPath);
       const zshrcPath = path.join(this.homeDir, '.zshrc');
 
       return [
-        'Completion script installed to ~/.zsh/completions/',
+        '自动补全脚本安装到 ~/.zsh/completions/',
         '',
-        'To enable completions, add the following to your ~/.zshrc file:',
+        '要启用自动补全，请将以下内容添加到您的 ~/.zshrc 文件:',
         '',
         `  # Add completions directory to fpath`,
         `  fpath=(${completionsDir} $fpath)`,
@@ -362,33 +362,33 @@ export class ZshInstaller {
         '  autoload -Uz compinit',
         '  compinit',
         '',
-        'Then restart your shell or run: exec zsh',
+        '然后重启您的 shell 或运行: exec zsh',
         '',
-        `Check if these lines already exist in ${zshrcPath} before adding.`,
+        `在添加之前检查这些行是否已存在于 ${zshrcPath} 中。`,
       ];
     }
   }
 
   /**
-   * Uninstall the completion script
+   * 卸载自动补全脚本
    *
-   * @returns true if uninstalled successfully, false otherwise
+   * @returns 如果卸载成功则返回 true，否则返回 false
    */
   async uninstall(): Promise<{ success: boolean; message: string }> {
     try {
       const { path: targetPath, isOhMyZsh } = await this.getInstallationPath();
 
-      // Try to remove completion script
+      // 尝试移除自动补全脚本
       let scriptRemoved = false;
       try {
         await fs.access(targetPath);
         await fs.unlink(targetPath);
         scriptRemoved = true;
       } catch {
-        // Script not installed
+        // 脚本未安装
       }
 
-      // Try to remove .zshrc configuration (only for standard Zsh)
+      // 尝试移除 .zshrc 配置（仅用于标准 Zsh）
       let zshrcWasPresent = false;
       let zshrcCleaned = false;
       if (!isOhMyZsh) {
@@ -401,16 +401,16 @@ export class ZshInstaller {
       if (!scriptRemoved && !zshrcWasPresent) {
         return {
           success: false,
-          message: 'Completion script is not installed',
+          message: '自动补全脚本未安装',
         };
       }
 
       const messages: string[] = [];
       if (scriptRemoved) {
-        messages.push(`Completion script removed from ${targetPath}`);
+        messages.push(`自动补全脚本已从 ${targetPath} 移除`);
       }
       if (zshrcCleaned && !isOhMyZsh) {
-        messages.push('Removed OpenSpec configuration from ~/.zshrc');
+        messages.push('已从 ~/.zshrc 移除 OpenSpec 配置');
       }
 
       return {
@@ -420,15 +420,15 @@ export class ZshInstaller {
     } catch (error) {
       return {
         success: false,
-        message: `Failed to uninstall completion script: ${error instanceof Error ? error.message : String(error)}`,
+        message: `卸载自动补全脚本失败: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
 
   /**
-   * Check if completion script is currently installed
+   * 检查自动补全脚本当前是否已安装
    *
-   * @returns true if the completion script exists
+   * @returns 如果自动补全脚本存在则返回 true
    */
   async isInstalled(): Promise<boolean> {
     try {
@@ -441,9 +441,9 @@ export class ZshInstaller {
   }
 
   /**
-   * Get information about the current installation
+   * 获取当前安装的信息
    *
-   * @returns Installation status information
+   * @returns 安装状态信息
    */
   async getInstallationInfo(): Promise<{
     installed: boolean;

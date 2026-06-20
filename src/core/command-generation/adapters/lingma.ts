@@ -1,16 +1,16 @@
 /**
- * Lingma Command Adapter
+ * Lingma 命令适配器
  *
- * Formats commands for Lingma following its frontmatter specification.
+ * 按照 Lingma 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Lingma adapter for command generation.
- * File path: .lingma/commands/opsx/<id>.md
- * Frontmatter: name, description, category, tags
+ * Lingma 命令生成适配器。
+ * 文件路径：.lingma/commands/opsx/<id>.md
+ * 前置元数据：name, description, category, tags
  */
 export const lingmaAdapter: ToolCommandAdapter = {
   toolId: 'lingma',

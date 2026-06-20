@@ -41,12 +41,12 @@ export async function collectWorkspaceContextStatuses(
       makeStatus(
         'error',
         'workspace_context_store_unavailable',
-        `Workspace context store '${contextStoreLabel}' could not be read: ${asErrorMessage(error)}`,
+        `工作区上下文存储 '${contextStoreLabel}' 无法读取: ${asErrorMessage(error)}`,
         {
           target: 'workspace.context.store',
           fix: context.store.selector.kind === 'registry'
             ? 'openspec context-store doctor'
-            : `Check the path in .openspec-workspace/view.yaml or run openspec initiative show ${initiativeId} ${selector}`,
+            : `检查 .openspec-workspace/view.yaml 中的路径，或运行 openspec initiative show ${initiativeId} ${selector}`,
         }
       ),
     ];
@@ -66,7 +66,7 @@ export async function collectWorkspaceContextStatuses(
         makeStatus(
           'error',
           'workspace_initiative_missing',
-          `Workspace initiative '${contextStoreLabel}/${initiativeId}' was not found.`,
+          `工作区计划 '${contextStoreLabel}/${initiativeId}' 未找到。`,
           {
             target: 'workspace.context.initiative',
             fix: `openspec initiative show ${initiativeId} ${selector}`,
@@ -82,7 +82,7 @@ export async function collectWorkspaceContextStatuses(
       makeStatus(
         'error',
         'workspace_initiative_unavailable',
-        `Workspace initiative '${contextStoreLabel}/${initiativeId}' could not be read: ${asErrorMessage(error)}`,
+        `工作区计划 '${contextStoreLabel}/${initiativeId}' 无法读取: ${asErrorMessage(error)}`,
         {
           target: 'workspace.context.initiative',
           fix: `openspec initiative show ${initiativeId} ${selector}`,

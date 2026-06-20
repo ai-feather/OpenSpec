@@ -2,7 +2,7 @@ import { getActiveChangeIds, getSpecIds } from '../../utils/item-discovery.js';
 import { listSchemas } from '../artifact-graph/index.js';
 
 /**
- * Cache entry for completion data
+ * 补全数据的缓存条目
  */
 interface CacheEntry<T> {
   data: T;
@@ -10,9 +10,8 @@ interface CacheEntry<T> {
 }
 
 /**
- * Provides dynamic completion suggestions for OpenSpec items (changes and specs).
- * Implements a 2-second cache to avoid excessive file system operations during
- * tab completion.
+ * 为 OpenSpec 项目（变更和规格）提供动态补全建议。
+ * 实现 2 秒缓存以避免在 Tab 补全期间过度文件系统操作。
  */
 export class CompletionProvider {
   private readonly cacheTTL: number;
@@ -21,10 +20,10 @@ export class CompletionProvider {
   private schemaCache: CacheEntry<string[]> | null = null;
 
   /**
-   * Creates a new completion provider
+   * 创建新的补全提供程序
    *
-   * @param cacheTTLMs - Cache time-to-live in milliseconds (default: 2000ms)
-   * @param projectRoot - Project root directory (default: process.cwd())
+   * @param cacheTTLMs - 缓存生存时间（毫秒）（默认：2000ms）
+   * @param projectRoot - 项目根目录（默认：process.cwd()）
    */
   constructor(
     private readonly cacheTTLMs: number = 2000,
@@ -34,22 +33,22 @@ export class CompletionProvider {
   }
 
   /**
-   * Get all active change IDs for completion
+   * 获取所有活动变更 ID 用于补全
    *
-   * @returns Array of change IDs
+   * @returns 变更 ID 数组
    */
   async getChangeIds(): Promise<string[]> {
     const now = Date.now();
 
-    // Check if cache is valid
+    // 检查缓存是否有效
     if (this.changeCache && now - this.changeCache.timestamp < this.cacheTTL) {
       return this.changeCache.data;
     }
 
-    // Fetch fresh data
+    // 获取新数据
     const changeIds = await getActiveChangeIds(this.projectRoot);
 
-    // Update cache
+    // 更新缓存
     this.changeCache = {
       data: changeIds,
       timestamp: now,
@@ -59,22 +58,22 @@ export class CompletionProvider {
   }
 
   /**
-   * Get all spec IDs for completion
+   * 获取所有规格 ID 用于补全
    *
-   * @returns Array of spec IDs
+   * @returns 规格 ID 数组
    */
   async getSpecIds(): Promise<string[]> {
     const now = Date.now();
 
-    // Check if cache is valid
+    // 检查缓存是否有效
     if (this.specCache && now - this.specCache.timestamp < this.cacheTTL) {
       return this.specCache.data;
     }
 
-    // Fetch fresh data
+    // 获取新数据
     const specIds = await getSpecIds(this.projectRoot);
 
-    // Update cache
+    // 更新缓存
     this.specCache = {
       data: specIds,
       timestamp: now,
@@ -84,22 +83,22 @@ export class CompletionProvider {
   }
 
   /**
-   * Get all schema names for completion
+   * 获取所有模式名称用于补全
    *
-   * @returns Array of schema names
+   * @returns 模式名称数组
    */
   async getSchemaNames(): Promise<string[]> {
     const now = Date.now();
 
-    // Check if cache is valid
+    // 检查缓存是否有效
     if (this.schemaCache && now - this.schemaCache.timestamp < this.cacheTTL) {
       return this.schemaCache.data;
     }
 
-    // Fetch fresh data
+    // 获取新数据
     const schemaNames = listSchemas(this.projectRoot);
 
-    // Update cache
+    // 更新缓存
     this.schemaCache = {
       data: schemaNames,
       timestamp: now,
@@ -109,9 +108,9 @@ export class CompletionProvider {
   }
 
   /**
-   * Get both change and spec IDs for completion
+   * 获取变更和规格 ID 用于补全
    *
-   * @returns Object with changeIds and specIds arrays
+   * @returns 包含 changeIds 和 specIds 数组的对象
    */
   async getAllIds(): Promise<{ changeIds: string[]; specIds: string[] }> {
     const [changeIds, specIds] = await Promise.all([
@@ -123,7 +122,7 @@ export class CompletionProvider {
   }
 
   /**
-   * Clear all cached data
+   * 清除所有缓存数据
    */
   clearCache(): void {
     this.changeCache = null;
@@ -132,9 +131,9 @@ export class CompletionProvider {
   }
 
   /**
-   * Get cache statistics for debugging
+   * 获取缓存统计信息用于调试
    *
-   * @returns Cache status information
+   * @returns 缓存状态信息
    */
   getCacheStats(): {
     changeCache: { valid: boolean; age?: number };

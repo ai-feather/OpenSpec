@@ -27,10 +27,10 @@ function workspaceNotInKnownViewsWarning(): WorkspaceStatus {
   return makeStatus(
     'warning',
     'workspace_not_in_known_views',
-    'This workspace is not in the managed local workspace views list.',
+    '此工作区不在已管理的本地工作区视图列表中。',
     {
       target: 'workspace.root',
-      fix: 'Use openspec workspace list to inspect managed workspace views.',
+      fix: '使用 openspec workspace list 查看已管理的工作区视图。',
     }
   );
 }
@@ -91,11 +91,11 @@ export async function selectWorkspaceForCommand(
 
     if (!entry) {
       throw new WorkspaceCliError(
-        `Unknown OpenSpec workspace '${workspaceName}'.`,
+        `未知的 OpenSpec 工作区 '${workspaceName}'。`,
         'workspace_not_found',
         {
           target: 'workspace.name',
-          fix: 'Run openspec workspace list to see known workspaces.',
+          fix: '运行 openspec workspace list 查看已知工作区。',
         }
       );
     }
@@ -111,7 +111,7 @@ export async function selectWorkspaceForCommand(
 
   if (entries.length === 0) {
     throw new WorkspaceCliError(
-      "No known OpenSpec workspaces. Run 'openspec workspace setup' first.\nAfter at least one workspace is known locally, you can also pass --workspace <name>.",
+      "没有已知的 OpenSpec 工作区。请先运行 'openspec workspace setup'。\n当本地至少已知一个工作区后，您也可以传递 --workspace <name>。",
       'no_known_workspaces',
       {
         target: 'workspace.name',
@@ -135,8 +135,8 @@ export async function selectWorkspaceForCommand(
 
     throw new WorkspaceCliError(
       usesPositionalName
-        ? `Multiple OpenSpec workspaces are known. Known workspaces: ${knownNames}. Pass a workspace name.`
-        : `Multiple OpenSpec workspaces are known. Known workspaces: ${knownNames}. Pass --workspace <name>.`,
+        ? `存在多个已知的 OpenSpec 工作区。已知工作区: ${knownNames}。请传递工作区名。`
+        : `存在多个已知的 OpenSpec 工作区。已知工作区: ${knownNames}。请传递 --workspace <name>。`,
       'workspace_selection_ambiguous',
       {
         target: 'workspace.name',
@@ -147,7 +147,7 @@ export async function selectWorkspaceForCommand(
 
   const { select } = await import('@inquirer/prompts');
   const selectedName = await select({
-    message: 'Select workspace:',
+    message: '选择工作区:',
     choices: entries.map((entry) => ({
       name: `${entry.name} (${entry.workspaceRoot})`,
       value: entry.name,
@@ -157,11 +157,11 @@ export async function selectWorkspaceForCommand(
 
   if (!selectedEntry) {
     throw new WorkspaceCliError(
-      `Unknown OpenSpec workspace '${selectedName}'.`,
+      `未知的 OpenSpec 工作区 '${selectedName}'。`,
       'workspace_not_found',
       {
         target: 'workspace.name',
-        fix: 'Run openspec workspace list to see known workspaces.',
+        fix: '运行 openspec workspace list 查看已知工作区。',
       }
     );
   }

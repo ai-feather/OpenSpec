@@ -9,7 +9,7 @@ import { COMMAND_IDS, getConfiguredTools } from './shared/index.js';
 type WorkflowId = (typeof ALL_WORKFLOWS)[number];
 
 /**
- * Maps workflow IDs to their skill directory names.
+ * 将工作流 ID 映射到其技能目录名称。
  */
 export const WORKFLOW_TO_SKILL_DIR: Record<WorkflowId, string> = {
   'explore': 'openspec-explore',
@@ -33,7 +33,7 @@ function toKnownWorkflows(workflows: readonly string[]): WorkflowId[] {
 }
 
 /**
- * Checks whether a tool has at least one generated OpenSpec command file.
+ * 检查工具是否至少有一个已生成的 OpenSpec 命令文件。
  */
 export function toolHasAnyConfiguredCommand(projectPath: string, toolId: string): boolean {
   const adapter = CommandAdapterRegistry.get(toolId);
@@ -51,7 +51,7 @@ export function toolHasAnyConfiguredCommand(projectPath: string, toolId: string)
 }
 
 /**
- * Returns tools with at least one generated command file on disk.
+ * 返回在磁盘上至少有一个已生成命令文件的工具。
  */
 export function getCommandConfiguredTools(projectPath: string): string[] {
   return AI_TOOLS
@@ -69,7 +69,7 @@ export function getCommandConfiguredTools(projectPath: string): string[] {
 }
 
 /**
- * Returns tools that are configured via either skills or commands.
+ * 返回通过技能或命令配置的工具。
  */
 export function getConfiguredToolsForProfileSync(projectPath: string): string[] {
   const skillConfigured = getConfiguredTools(projectPath);
@@ -78,12 +78,12 @@ export function getConfiguredToolsForProfileSync(projectPath: string): string[] 
 }
 
 /**
- * Detects if a single tool has profile/delivery drift against the desired state.
+ * 检测单个工具是否存在针对期望状态的模式/交付漂移。
  *
- * This function covers:
- * - required artifacts missing for selected workflows
- * - artifacts that should not exist for the selected delivery mode
- * - artifacts for workflows that were deselected from the current profile
+ * 此函数覆盖：
+ * - 所选工作流缺失的必要制品
+ * - 不应存在于所选交付模式的制品
+ * - 从当前配置方案中取消选择的工作流的制品
  */
 export function hasToolProfileOrDeliveryDrift(
   projectPath: string,
@@ -110,7 +110,7 @@ export function hasToolProfileOrDeliveryDrift(
       }
     }
 
-    // Deselecting workflows in a profile should trigger sync.
+    // 在配置方案中取消选择工作流应触发同步。
     for (const workflow of ALL_WORKFLOWS) {
       if (desiredWorkflowSet.has(workflow)) continue;
       const dirName = WORKFLOW_TO_SKILL_DIR[workflow];
@@ -138,7 +138,7 @@ export function hasToolProfileOrDeliveryDrift(
       }
     }
 
-    // Deselecting workflows in a profile should trigger sync.
+    // 在配置方案中取消选择工作流应触发同步。
     for (const workflow of ALL_WORKFLOWS) {
       if (desiredWorkflowSet.has(workflow)) continue;
       const cmdPath = adapter.getFilePath(workflow);
@@ -161,7 +161,7 @@ export function hasToolProfileOrDeliveryDrift(
 }
 
 /**
- * Returns configured tools that currently need a profile/delivery sync.
+ * 返回当前需要模式/交付同步的已配置工具。
  */
 export function getToolsNeedingProfileSync(
   projectPath: string,
@@ -213,7 +213,7 @@ function getInstalledWorkflowsForTool(
 }
 
 /**
- * Detects whether the current project has any profile/delivery drift.
+ * 检测当前项目是否存在任何模式/交付漂移。
  */
 export function hasProjectConfigDrift(
   projectPath: string,

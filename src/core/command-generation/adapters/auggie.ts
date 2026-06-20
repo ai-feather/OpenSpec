@@ -1,16 +1,16 @@
 /**
- * Auggie (Augment CLI) Command Adapter
+ * Auggie（Augment CLI）命令适配器
  *
- * Formats commands for Auggie following its frontmatter specification.
+ * 按照 Auggie 的前置元数据规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Auggie adapter for command generation.
- * File path: .augment/commands/opsx-<id>.md
- * Frontmatter: description, argument-hint
+ * Auggie 命令生成适配器。
+ * 文件路径：.augment/commands/opsx-<id>.md
+ * 前置元数据：description, argument-hint
  */
 export const auggieAdapter: ToolCommandAdapter = {
   toolId: 'auggie',

@@ -1,16 +1,16 @@
 /**
- * Kiro Command Adapter
+ * Kiro 命令适配器
  *
- * Formats commands for Kiro following its .prompt.md specification.
+ * 按照 Kiro 的 .prompt.md 规范格式化命令。
  */
 
 import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Kiro adapter for command generation.
- * File path: .kiro/prompts/opsx-<id>.prompt.md
- * Frontmatter: description
+ * Kiro 命令生成适配器。
+ * 文件路径：.kiro/prompts/opsx-<id>.prompt.md
+ * 前置元数据：description
  */
 export const kiroAdapter: ToolCommandAdapter = {
   toolId: 'kiro',

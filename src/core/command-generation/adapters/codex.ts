@@ -1,10 +1,10 @@
 /**
- * Codex Command Adapter
+ * Codex 命令适配器
  *
- * Formats commands for Codex following its frontmatter specification.
- * Codex custom prompts live in the global home directory (~/.codex/prompts/)
- * and are not shared through the repository. The CODEX_HOME env var can
- * override the default ~/.codex location.
+ * 按照 Codex 的前置元数据规范格式化命令。
+ * Codex 自定义提示位于全局主目录（~/.codex/prompts/），
+ * 不通过仓库共享。可通过 CODEX_HOME 环境变量覆盖默认的
+ * ~/.codex 位置。
  */
 
 import os from 'os';
@@ -12,8 +12,8 @@ import path from 'path';
 import type { CommandContent, ToolCommandAdapter } from '../types.js';
 
 /**
- * Returns the Codex home directory.
- * Respects the CODEX_HOME env var, defaulting to ~/.codex.
+ * 返回 Codex 主目录。
+ * 遵循 CODEX_HOME 环境变量，默认值为 ~/.codex。
  */
 function getCodexHome(): string {
   const envHome = process.env.CODEX_HOME?.trim();
@@ -21,9 +21,9 @@ function getCodexHome(): string {
 }
 
 /**
- * Codex adapter for command generation.
- * File path: <CODEX_HOME>/prompts/opsx-<id>.md (absolute, global)
- * Frontmatter: description, argument-hint
+ * Codex 命令生成适配器。
+ * 文件路径：<CODEX_HOME>/prompts/opsx-<id>.md（绝对路径，全局作用域）
+ * 前置元数据：description, argument-hint
  */
 export const codexAdapter: ToolCommandAdapter = {
   toolId: 'codex',

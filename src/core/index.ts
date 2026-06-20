@@ -1,4 +1,4 @@
-// Core OpenSpec logic will be implemented here
+// Core OpenSpec 逻辑将在此实现
 export {
   GLOBAL_CONFIG_DIR_NAME,
   GLOBAL_CONFIG_FILE_NAME,

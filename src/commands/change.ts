@@ -7,7 +7,7 @@ import { Change } from '../core/schemas/index.js';
 import { isInteractive } from '../utils/interactive.js';
 import { getActiveChangeIds } from '../utils/item-discovery.js';
 
-// Constants for better maintainability
+// 常量定义，便于维护
 const ARCHIVE_DIR = 'archive';
 const TASK_PATTERN = /^[-*]\s+\[[\sx]\]/i;
 const COMPLETED_TASK_PATTERN = /^[-*]\s+\[x\]/i;
@@ -20,10 +20,10 @@ export class ChangeCommand {
   }
 
   /**
-   * Show a change proposal.
-   * - Text mode: raw markdown passthrough (no filters)
-   * - JSON mode: minimal object with deltas; --deltas-only returns same object with filtered deltas
-   *   Note: --requirements-only is deprecated alias for --deltas-only
+   * 显示一个变更提案。
+   * - 文本模式：原始 Markdown 直通（无过滤器）
+   * - JSON 模式：包含增量的最小对象；--deltas-only 返回相同对象但过滤增量
+   *   注意：--requirements-only 是 --deltas-only 的已弃用别名
    */
   async show(changeName?: string, options?: { json?: boolean; requirementsOnly?: boolean; deltasOnly?: boolean; noInteractive?: boolean }): Promise<void> {
     const changesPath = path.join(process.cwd(), 'openspec', 'changes');
@@ -34,17 +34,17 @@ export class ChangeCommand {
       if (canPrompt && changes.length > 0) {
         const { select } = await import('@inquirer/prompts');
         const selected = await select({
-          message: 'Select a change to show',
+          message: '选择要显示的变更',
           choices: changes.map(id => ({ name: id, value: id })),
         });
         changeName = selected;
       } else {
         if (changes.length === 0) {
-          console.error('No change specified. No active changes found.');
+          console.error('未指定变更。未找到活动的变更。');
         } else {
-          console.error(`No change specified. Available IDs: ${changes.join(', ')}`);
+          console.error(`未指定变更。可用的 ID：${changes.join(', ')}`);
         }
-        console.error('Hint: use "openspec change list" to view available changes.');
+        console.error('提示：使用 "openspec change list" 查看可用的变更。');
         process.exitCode = 1;
         return;
       }
@@ -55,14 +55,14 @@ export class ChangeCommand {
     try {
       await fs.access(proposalPath);
     } catch {
-      throw new Error(`Change "${changeName}" not found at ${proposalPath}`);
+      throw new Error(`在 ${proposalPath} 未找到变更 "${changeName}"`);
     }
 
     if (options?.json) {
       const jsonOutput = await this.converter.convertChangeToJson(proposalPath);
 
       if (options.requirementsOnly) {
-        console.error('Flag --requirements-only is deprecated; use --deltas-only instead.');
+        console.error('标志 --requirements-only 已弃用；请改用 --deltas-only。');
       }
 
       const parsed: Change = JSON.parse(jsonOutput);
@@ -90,38 +90,38 @@ export class ChangeCommand {
   }
 
   /**
-   * List active changes.
-   * - Text default: IDs only; --long prints minimal details (title, counts)
-   * - JSON: array of { id, title, deltaCount, taskStatus }, sorted by id
+   * 列出活动的变更。
+   * - 文本默认：仅显示 ID；--long 打印最简详情（标题、计数）
+   * - JSON：{ id, title, deltaCount, taskStatus } 数组，按 id 排序
    */
   async list(options?: { json?: boolean; long?: boolean }): Promise<void> {
     const changesPath = path.join(process.cwd(), 'openspec', 'changes');
-    
+
     const changes = await this.getActiveChanges(changesPath);
-    
+
     if (options?.json) {
       const changeDetails = await Promise.all(
         changes.map(async (changeName) => {
           const proposalPath = path.join(changesPath, changeName, 'proposal.md');
           const tasksPath = path.join(changesPath, changeName, 'tasks.md');
-          
+
           try {
             const content = await fs.readFile(proposalPath, 'utf-8');
             const changeDir = path.join(changesPath, changeName);
             const parser = new ChangeParser(content, changeDir);
             const change = await parser.parseChangeWithDeltas(changeName);
-            
+
             let taskStatus = { total: 0, completed: 0 };
             try {
               const tasksContent = await fs.readFile(tasksPath, 'utf-8');
               taskStatus = this.countTasks(tasksContent);
             } catch (error) {
-              // Tasks file may not exist, which is okay
+              // 任务文件可能不存在，这是正常的
               if (process.env.DEBUG) {
-                console.error(`Failed to read tasks file at ${tasksPath}:`, error);
+                console.error(`读取任务文件失败，路径 ${tasksPath}：`, error);
               }
             }
-            
+
             return {
               id: changeName,
               title: this.extractTitle(content, changeName),
@@ -131,29 +131,29 @@ export class ChangeCommand {
           } catch (error) {
             return {
               id: changeName,
-              title: 'Unknown',
+              title: '未知',
               deltaCount: 0,
               taskStatus: { total: 0, completed: 0 },
             };
           }
         })
       );
-      
+
       const sorted = changeDetails.sort((a, b) => a.id.localeCompare(b.id));
       console.log(JSON.stringify(sorted, null, 2));
     } else {
       if (changes.length === 0) {
-        console.log('No items found');
+        console.log('未找到项目');
         return;
       }
       const sorted = [...changes].sort();
       if (!options?.long) {
-        // IDs only
+        // 仅显示 ID
         sorted.forEach(id => console.log(id));
         return;
       }
 
-      // Long format: id: title and minimal counts
+      // 长格式：id: 标题及最简计数
       for (const changeName of sorted) {
         const proposalPath = path.join(changesPath, changeName, 'proposal.md');
         const tasksPath = path.join(changesPath, changeName, 'tasks.md');
@@ -164,19 +164,19 @@ export class ChangeCommand {
           try {
             const tasksContent = await fs.readFile(tasksPath, 'utf-8');
             const { total, completed } = this.countTasks(tasksContent);
-            taskStatusText = ` [tasks ${completed}/${total}]`;
+            taskStatusText = ` [任务 ${completed}/${total}]`;
           } catch (error) {
             if (process.env.DEBUG) {
-              console.error(`Failed to read tasks file at ${tasksPath}:`, error);
+              console.error(`读取任务文件失败，路径 ${tasksPath}：`, error);
             }
           }
           const changeDir = path.join(changesPath, changeName);
           const parser = new ChangeParser(await fs.readFile(proposalPath, 'utf-8'), changeDir);
           const change = await parser.parseChangeWithDeltas(changeName);
-          const deltaCountText = ` [deltas ${change.deltas.length}]`;
+          const deltaCountText = ` [增量 ${change.deltas.length}]`;
           console.log(`${changeName}: ${title}${deltaCountText}${taskStatusText}`);
         } catch {
-          console.log(`${changeName}: (unable to read)`);
+          console.log(`${changeName}:（无法读取）`);
         }
       }
     }
@@ -184,53 +184,53 @@ export class ChangeCommand {
 
   async validate(changeName?: string, options?: { strict?: boolean; json?: boolean; noInteractive?: boolean }): Promise<void> {
     const changesPath = path.join(process.cwd(), 'openspec', 'changes');
-    
+
     if (!changeName) {
       const canPrompt = isInteractive(options);
       const changes = await getActiveChangeIds();
       if (canPrompt && changes.length > 0) {
         const { select } = await import('@inquirer/prompts');
         const selected = await select({
-          message: 'Select a change to validate',
+          message: '选择要校验的变更',
           choices: changes.map(id => ({ name: id, value: id })),
         });
         changeName = selected;
       } else {
         if (changes.length === 0) {
-          console.error('No change specified. No active changes found.');
+          console.error('未指定变更。未找到活动的变更。');
         } else {
-          console.error(`No change specified. Available IDs: ${changes.join(', ')}`);
+          console.error(`未指定变更。可用的 ID：${changes.join(', ')}`);
         }
-        console.error('Hint: use "openspec change list" to view available changes.');
+        console.error('提示：使用 "openspec change list" 查看可用的变更。');
         process.exitCode = 1;
         return;
       }
     }
-    
+
     const changeDir = path.join(changesPath, changeName);
-    
+
     try {
       await fs.access(changeDir);
     } catch {
-      throw new Error(`Change "${changeName}" not found at ${changeDir}`);
+      throw new Error(`在 ${changeDir} 未找到变更 "${changeName}"`);
     }
-    
+
     const validator = new Validator(options?.strict || false);
     const report = await validator.validateChangeDeltaSpecs(changeDir);
-    
+
     if (options?.json) {
       console.log(JSON.stringify(report, null, 2));
     } else {
       if (report.valid) {
-        console.log(`Change "${changeName}" is valid`);
+        console.log(`变更 "${changeName}" 校验通过`);
       } else {
-        console.error(`Change "${changeName}" has issues`);
+        console.error(`变更 "${changeName}" 存在问题`);
         report.issues.forEach(issue => {
-          const label = issue.level === 'ERROR' ? 'ERROR' : 'WARNING';
+          const label = issue.level === 'ERROR' ? '错误' : '警告';
           const prefix = issue.level === 'ERROR' ? '✗' : '⚠';
           console.error(`${prefix} [${label}] ${issue.path}: ${issue.message}`);
         });
-        // Next steps footer to guide fixing issues
+        // 后续步骤提示，引导修复问题
         this.printNextSteps();
         if (!options?.json) {
           process.exitCode = 1;
@@ -250,7 +250,7 @@ export class ChangeCommand {
           await fs.access(proposalPath);
           result.push(entry.name);
         } catch {
-          // skip directories without proposal.md
+          // 跳过没有 proposal.md 的目录
         }
       }
       return result.sort();
@@ -268,7 +268,7 @@ export class ChangeCommand {
     const lines = content.split('\n');
     let total = 0;
     let completed = 0;
-    
+
     for (const line of lines) {
       if (line.match(TASK_PATTERN)) {
         total++;
@@ -277,16 +277,16 @@ export class ChangeCommand {
         }
       }
     }
-    
+
     return { total, completed };
   }
 
   private printNextSteps(): void {
     const bullets: string[] = [];
-    bullets.push('- Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements');
-    bullets.push('- Each requirement MUST include at least one #### Scenario: block');
-    bullets.push('- Debug parsed deltas: openspec change show <id> --json --deltas-only');
-    console.error('Next steps:');
+    bullets.push('- 确保变更在 specs/ 中包含增量：使用标题 ## ADDED/MODIFIED/REMOVED/RENAMED Requirements');
+    bullets.push('- 每个需求必须包含至少一个 #### Scenario: 块');
+    bullets.push('- 调试解析后的增量：openspec change show <id> --json --deltas-only');
+    console.error('后续步骤：');
     bullets.forEach(b => console.error(`  ${b}`));
   }
 }

@@ -7,20 +7,20 @@ import {
 import { ZSH_DYNAMIC_HELPERS } from '../templates/zsh-templates.js';
 
 /**
- * Generates Zsh completion scripts for the OpenSpec CLI.
- * Follows Zsh completion system conventions using the _openspec function.
+ * 为 OpenSpec CLI 生成 Zsh 自动补全脚本。
+ * 遵循 Zsh 补全系统约定，使用 _openspec 函数。
  */
 export class ZshGenerator implements CompletionGenerator {
   readonly shell = 'zsh' as const;
 
   /**
-   * Generate a Zsh completion script
+   * 生成 Zsh 自动补全脚本
    *
-   * @param commands - Command definitions to generate completions for
-   * @returns Zsh completion script as a string
+   * @param commands - 要为其生成补全的命令定义
+   * @returns Zsh 自动补全脚本字符串
    */
   generate(commands: CommandDefinition[]): string {
-    // Build command list using push() for loop clarity
+    // 使用 push() 构建命令列表以增强循环清晰度
     const commandLines: string[] = [];
     for (const cmd of commands) {
       const escapedDesc = this.escapeDescription(cmd.description);
@@ -28,7 +28,7 @@ export class ZshGenerator implements CompletionGenerator {
     }
     const commandList = commandLines.join('\n');
 
-    // Build command cases using push() for loop clarity
+    // 使用 push() 构建命令 case 以增强循环清晰度
     const commandCaseLines: string[] = [];
     for (const cmd of commands) {
       commandCaseLines.push(`        ${cmd.name})`);
@@ -37,7 +37,7 @@ export class ZshGenerator implements CompletionGenerator {
     }
     const commandCases = commandCaseLines.join('\n');
 
-    // Build command functions using push() for loop clarity
+    // 使用 push() 构建命令函数以增强循环清晰度
     const commandFunctionLines: string[] = [];
     for (const cmd of commands) {
       commandFunctionLines.push(...this.generateCommandFunction(cmd));
@@ -45,10 +45,10 @@ export class ZshGenerator implements CompletionGenerator {
     }
     const commandFunctions = commandFunctionLines.join('\n');
 
-    // Dynamic completion helpers from template
+    // 来自模板的动态补全辅助函数
     const helpers = ZSH_DYNAMIC_HELPERS;
 
-    // Assemble final script with template literal
+    // 使用模板字面量组装最终脚本
     return `#compdef openspec
 
 # Zsh completion script for OpenSpec CLI
@@ -86,7 +86,7 @@ compdef _openspec openspec
   }
 
   /**
-   * Generate completion function for a specific command
+   * 为特定命令生成补全函数
    */
   private generateCommandFunction(cmd: CommandDefinition): string[] {
     const funcName = `_openspec_${this.sanitizeFunctionName(cmd.name)}`;
@@ -94,7 +94,7 @@ compdef _openspec openspec
 
     lines.push(`${funcName}() {`);
 
-    // If command has subcommands, handle them
+    // 如果命令有子命令，处理它们
     if (cmd.subcommands && cmd.subcommands.length > 0) {
       lines.push('  local context state line');
       lines.push('  typeset -A opt_args');
@@ -111,7 +111,7 @@ compdef _openspec openspec
       lines.push('');
       lines.push('  _arguments -C \\');
 
-      // Add command flags
+      // 添加命令标志
       for (const flag of cmd.flags) {
         lines.push('    ' + this.generateFlagSpec(flag) + ' \\');
       }
@@ -136,10 +136,10 @@ compdef _openspec openspec
       lines.push('      ;;');
       lines.push('  esac');
     } else {
-      // Command without subcommands
+      // 没有子命令的命令
       lines.push('  _arguments \\');
 
-      // Add flags
+      // 添加标志
       for (const flag of cmd.flags) {
         lines.push('    ' + this.generateFlagSpec(flag) + ' \\');
       }
@@ -149,7 +149,7 @@ compdef _openspec openspec
 
     lines.push('}');
 
-    // Generate subcommand functions if they exist
+    // 如果存在子命令，生成子命令函数
     if (cmd.subcommands) {
       for (const subcmd of cmd.subcommands) {
         lines.push('');
@@ -161,7 +161,7 @@ compdef _openspec openspec
   }
 
   /**
-   * Generate completion function for a subcommand
+   * 为子命令生成补全函数
    */
   private generateSubcommandFunction(parentName: string, subcmd: CommandDefinition): string[] {
     const funcName = `_openspec_${this.sanitizeFunctionName(parentName)}_${this.sanitizeFunctionName(subcmd.name)}`;
@@ -170,7 +170,7 @@ compdef _openspec openspec
     lines.push(`${funcName}() {`);
     lines.push('  _arguments \\');
 
-    // Add flags
+    // 添加标志
     for (const flag of subcmd.flags) {
       lines.push('    ' + this.generateFlagSpec(flag) + ' \\');
     }
@@ -183,42 +183,42 @@ compdef _openspec openspec
   }
 
   /**
-   * Generate flag specification for _arguments
+   * 为 _arguments 生成标志规范
    */
   private generateFlagSpec(flag: FlagDefinition): string {
     const parts: string[] = [];
 
-    // Handle mutually exclusive short and long forms
+    // 处理互斥的短格式和长格式
     if (flag.short) {
       parts.push(`'(-${flag.short} --${flag.name})'{-${flag.short},--${flag.name}}'`);
     } else {
       parts.push(`'--${flag.name}`);
     }
 
-    // Add description
+    // 添加描述
     const escapedDesc = this.escapeDescription(flag.description);
     parts.push(`[${escapedDesc}]`);
 
-    // Add value completion if flag takes a value
+    // 如果标志接受值，添加值补全
     if (flag.takesValue) {
       if (flag.values && flag.values.length > 0) {
-        // Provide specific value completions
+        // 提供特定值补全
         const valueList = flag.values.map(v => this.escapeValue(v)).join(' ');
         parts.push(`:value:(${valueList})`);
       } else {
-        // Generic value placeholder
+        // 通用值占位符
         parts.push(':value:');
       }
     }
 
-    // Close the quote (needed for both short and long forms)
+    // 关闭引号（短格式和长格式都需要）
     parts.push("'");
 
     return parts.join('');
   }
 
   /**
-   * Generate positional argument specification
+   * 生成位置参数规范
    */
   private generatePositionalSpec(positionalType?: string): string {
     switch (positionalType) {
@@ -295,7 +295,7 @@ compdef _openspec openspec
   }
 
   /**
-   * Escape special characters in descriptions
+   * 转义描述中的特殊字符
    */
   private escapeDescription(desc: string): string {
     return desc
@@ -307,7 +307,7 @@ compdef _openspec openspec
   }
 
   /**
-   * Escape special characters in values
+   * 转义值中的特殊字符
    */
   private escapeValue(value: string): string {
     return value
@@ -317,7 +317,7 @@ compdef _openspec openspec
   }
 
   /**
-   * Sanitize command names for use in function names
+   * 清理命令名称以用于函数名
    */
   private sanitizeFunctionName(name: string): string {
     return name.replace(/-/g, '_');

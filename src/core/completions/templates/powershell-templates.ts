@@ -1,9 +1,9 @@
 /**
- * Static template strings for PowerShell completion scripts.
- * These are PowerShell-specific helper functions that never change.
+ * PowerShell 自动补全脚本的静态模板字符串。
+ * 这些是 PowerShell 特定的辅助函数，永远不会改变。
  */
 
-export const POWERSHELL_DYNAMIC_HELPERS = `# Dynamic completion helpers
+export const POWERSHELL_DYNAMIC_HELPERS = `# 动态补全辅助函数
 
 function Get-OpenSpecChanges {
     $output = openspec __complete changes 2>$null

@@ -2,8 +2,8 @@ import type { Artifact, SchemaYaml, CompletedSet, BlockedArtifacts } from './typ
 import { loadSchema, parseSchema } from './schema.js';
 
 /**
- * Represents an artifact dependency graph.
- * Provides methods for querying build order, ready artifacts, and completion status.
+ * 表示制品依赖图。
+ * 提供查询构建顺序、就绪制品和完成状态的方法。
  */
 export class ArtifactGraph {
   private artifacts: Map<string, Artifact>;
@@ -15,7 +15,7 @@ export class ArtifactGraph {
   }
 
   /**
-   * Creates an ArtifactGraph from a YAML file path.
+   * 从 YAML 文件路径创建 ArtifactGraph。
    */
   static fromYaml(filePath: string): ArtifactGraph {
     const schema = loadSchema(filePath);
@@ -23,7 +23,7 @@ export class ArtifactGraph {
   }
 
   /**
-   * Creates an ArtifactGraph from YAML content string.
+   * 从 YAML 内容字符串创建 ArtifactGraph。
    */
   static fromYamlContent(yamlContent: string): ArtifactGraph {
     const schema = parseSchema(yamlContent);
@@ -31,62 +31,62 @@ export class ArtifactGraph {
   }
 
   /**
-   * Creates an ArtifactGraph from a pre-validated schema object.
+   * 从预校验的模式对象创建 ArtifactGraph。
    */
   static fromSchema(schema: SchemaYaml): ArtifactGraph {
     return new ArtifactGraph(schema);
   }
 
   /**
-   * Gets a single artifact by ID.
+   * 通过 ID 获取单个制品。
    */
   getArtifact(id: string): Artifact | undefined {
     return this.artifacts.get(id);
   }
 
   /**
-   * Gets all artifacts in the graph.
+   * 获取图中的所有制品。
    */
   getAllArtifacts(): Artifact[] {
     return Array.from(this.artifacts.values());
   }
 
   /**
-   * Gets the schema name.
+   * 获取模式名称。
    */
   getName(): string {
     return this.schema.name;
   }
 
   /**
-   * Gets the schema version.
+   * 获取模式版本。
    */
   getVersion(): number {
     return this.schema.version;
   }
 
   /**
-   * Computes the topological build order using Kahn's algorithm.
-   * Returns artifact IDs in the order they should be built.
+   * 使用 Kahn 算法计算拓扑构建顺序。
+   * 按应构建的顺序返回制品 ID。
    */
   getBuildOrder(): string[] {
     const inDegree = new Map<string, number>();
     const dependents = new Map<string, string[]>();
 
-    // Initialize all artifacts
+    // 初始化所有制品
     for (const artifact of this.artifacts.values()) {
       inDegree.set(artifact.id, artifact.requires.length);
       dependents.set(artifact.id, []);
     }
 
-    // Build reverse adjacency (who depends on whom)
+    // 构建反向邻接表（谁依赖谁）
     for (const artifact of this.artifacts.values()) {
       for (const req of artifact.requires) {
         dependents.get(req)!.push(artifact.id);
       }
     }
 
-    // Start with roots (in-degree 0), sorted for determinism
+    // 从根节点（入度为 0）开始，排序以确保确定性
     const queue = [...this.artifacts.keys()]
       .filter(id => inDegree.get(id) === 0)
       .sort();
@@ -97,7 +97,7 @@ export class ArtifactGraph {
       const current = queue.shift()!;
       result.push(current);
 
-      // Collect newly ready artifacts, then sort before adding
+      // 收集新就绪的制品，排序后再添加
       const newlyReady: string[] = [];
       for (const dep of dependents.get(current)!) {
         const newDegree = inDegree.get(dep)! - 1;
@@ -113,14 +113,14 @@ export class ArtifactGraph {
   }
 
   /**
-   * Gets artifacts that are ready to be created (all dependencies completed).
+   * 获取可以创建的制品（所有依赖已完成）。
    */
   getNextArtifacts(completed: CompletedSet): string[] {
     const ready: string[] = [];
 
     for (const artifact of this.artifacts.values()) {
       if (completed.has(artifact.id)) {
-        continue; // Already completed
+        continue; // 已完成
       }
 
       const allDepsCompleted = artifact.requires.every(req => completed.has(req));
@@ -129,12 +129,12 @@ export class ArtifactGraph {
       }
     }
 
-    // Sort for deterministic ordering
+    // 排序以确保确定性顺序
     return ready.sort();
   }
 
   /**
-   * Checks if all artifacts in the graph are completed.
+   * 检查图中的所有制品是否已完成。
    */
   isComplete(completed: CompletedSet): boolean {
     for (const artifact of this.artifacts.values()) {
@@ -146,14 +146,14 @@ export class ArtifactGraph {
   }
 
   /**
-   * Gets blocked artifacts and their unmet dependencies.
+   * 获取被阻塞的制品及其未满足的依赖。
    */
   getBlocked(completed: CompletedSet): BlockedArtifacts {
     const blocked: BlockedArtifacts = {};
 
     for (const artifact of this.artifacts.values()) {
       if (completed.has(artifact.id)) {
-        continue; // Already completed
+        continue; // 已完成
       }
 
       const unmetDeps = artifact.requires.filter(req => !completed.has(req));

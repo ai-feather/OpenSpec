@@ -1,18 +1,18 @@
 export type InteractiveOptions = {
   /**
-   * Explicit "disable prompts" flag passed by internal callers.
+   * 内部调用者传递的显式"禁用提示"标志。
    */
   noInteractive?: boolean;
   /**
-   * Commander-style negated option: `--no-interactive` sets this to false.
+   * Commander 风格的否定选项：`--no-interactive` 将其设置为 false。
    */
   interactive?: boolean;
 };
 
 /**
- * Resolves whether non-interactive mode is requested.
- * Handles both explicit `noInteractive: true` and Commander.js style `interactive: false`.
- * Use this helper instead of manually checking options.noInteractive to avoid bugs.
+ * 解析是否请求了非交互模式。
+ * 同时处理显式的 `noInteractive: true` 和 Commander.js 风格的 `interactive: false`。
+ * 使用此辅助函数而不是手动检查 options.noInteractive 以避免错误。
  */
 export function resolveNoInteractive(value?: boolean | InteractiveOptions): boolean {
   if (typeof value === 'boolean') return value;
@@ -22,8 +22,7 @@ export function resolveNoInteractive(value?: boolean | InteractiveOptions): bool
 export function isInteractive(value?: boolean | InteractiveOptions): boolean {
   if (resolveNoInteractive(value)) return false;
   if (process.env.OPEN_SPEC_INTERACTIVE === '0') return false;
-  // Respect the standard CI environment variable (set by GitHub Actions, GitLab CI, Travis, etc.)
+  // 尊重标准 CI 环境变量（由 GitHub Actions、GitLab CI、Travis 等设置）
   if ('CI' in process.env) return false;
   return !!process.stdin.isTTY;
 }
-
